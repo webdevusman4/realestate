@@ -16,7 +16,7 @@ export function GET() {
     `Hours: ${SITE.hours}. Phone: ${SITE.phone}.`,
     "",
     "## Pages",
-    `- [Home](${o}/): company overview, project register, featured Twin Tower, buying steps, services, FAQ`,
+    `- [Home](${o}/): company overview, project tiles, featured Twin Tower, payment plans, services, buying steps, FAQ`,
     `- [Projects](${o}/projects): all six projects (filterable by status and type)`,
     `- [Payment plans](${o}/payment-plans): Ali's Twin Tower payment schedules (60 monthly instalments, bank loan option, 10% cash discount); other projects announce plans at launch`,
     `- [Buying guide](${o}/buying-guide): booking steps, payment plan basics, document checklist, possession`,

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import CoShell from "@/components/co/Shell";
-import Register from "@/components/co/Register";
-import { PageHead, Visit } from "@/components/co/Parts";
-import { Featured, FinalCta } from "@/components/co/Sections";
-import s from "@/components/co/co.module.css";
+import CompanyShell from "@/components/company/Shell";
+import ProjectTiles from "@/components/company/ProjectTiles";
+import { CompanyCta, CompanyPageHero, VisitSection } from "@/components/company/Parts";
+import { ProjectTeaser } from "@/components/PageParts";
+import s from "@/components/site.module.css";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -14,21 +14,25 @@ export const metadata: Metadata = pageMeta({
 
 export default function ProjectsPage() {
   return (
-    <CoShell>
-      <PageHead
+    <CompanyShell>
+      <CompanyPageHero
         path="/projects"
-        title="Our projects."
-        text="The project open for booking now, our finished buildings and what comes next."
+        image="/photos/cranes-golden-hour.jpg"
+        imagePos="50% 45%"
+        eyebrow="Projects"
+        title="Every project, finished and coming."
+        text="The project open for booking now, our finished buildings and what comes next. Filter by status or type."
         crumbs={[{ label: "Home", href: "/" }, { label: "Projects" }]}
       />
       <section className={s.sec}>
         <div className={s.wrap}>
-          <Register filters />
+          <h2 className={s.srOnly}>All projects</h2>
+          <ProjectTiles dark={false} />
         </div>
       </section>
-      <Featured />
-      <Visit surface="ivory" />
-      <FinalCta />
-    </CoShell>
+      <ProjectTeaser />
+      <VisitSection />
+      <CompanyCta />
+    </CompanyShell>
   );
 }

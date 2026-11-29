@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import CoShell from "@/components/co/Shell";
-import { Details, PageHead } from "@/components/co/Parts";
-import s from "@/components/co/co.module.css";
+import CompanyShell from "@/components/company/Shell";
+import { CompanyPageHero, ContactCard } from "@/components/company/Parts";
+import s from "@/components/site.module.css";
+import c from "@/components/company/company.module.css";
 import { SITE } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
@@ -13,21 +14,36 @@ export const metadata: Metadata = pageMeta({
 
 export default function CareersPage() {
   return (
-    <CoShell>
-      <PageHead path="/careers" title="Work with us." text="We have no open roles listed right now." crumbs={[{ label: "Home", href: "/" }, { label: "Careers" }]} />
-      <section className={s.sec}>
-        <div className={`${s.wrap} ${s.cols2}`}>
-          <div className={s.prose}>
-            <p>We hire engineers, site supervisors, sales staff and office staff as projects grow. If you want to be considered, call the booking office or email your CV and the role you want.</p>
-            <p>
-              <a className={s.link} href={`mailto:${SITE.email}?subject=Careers`}>
-                {SITE.email}
-              </a>
-            </p>
+    <CompanyShell>
+      <CompanyPageHero
+        path="/careers"
+        image="/photos/structure-concrete.jpg"
+        imagePos="50% 40%"
+        eyebrow="Careers"
+        title="Work with us."
+        text="We have no open roles listed right now."
+        crumbs={[{ label: "Home", href: "/" }, { label: "Careers" }]}
+      />
+      <section className={`${s.sec} ${s.secContact}`}>
+        <div className={`${s.wrap} ${c.split}`}>
+          <div className={c.splitCopy} data-r>
+            <p className={s.eyebrow}>Join the team</p>
+            <h2 className={s.h2}>Send us your details.</h2>
+            <div className={c.prose}>
+              <p>
+                We hire engineers, site supervisors, sales staff and office staff as projects grow. If you want to be considered, call the booking office or email your
+                CV and the role you want.
+              </p>
+              <p>
+                <a href={`mailto:${SITE.email}?subject=Careers`}>{SITE.email}</a>
+              </p>
+            </div>
           </div>
-          <Details />
+          <div data-r>
+            <ContactCard title="Ask about working with us." />
+          </div>
         </div>
       </section>
-    </CoShell>
+    </CompanyShell>
   );
 }

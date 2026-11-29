@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SITE, PROJECT_TYPES } from "@/lib/site";
-import s from "./co.module.css";
+import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
+import { PROJECT_TYPES, SITE } from "@/lib/site";
+import s from "@/components/site.module.css";
+import c from "./company.module.css";
 
 type Status = "idle" | "sending" | "sent" | "error";
 type Errors = Partial<Record<"name" | "phone" | "email", string>>;
@@ -24,17 +26,29 @@ function validate(f: FormData): Errors {
   return e;
 }
 
-/** Enquiry and site-visit form. Posts to Netlify Forms (public/__forms.html); on failure it points to phone and WhatsApp. */
-export default function CoForm({ source = "Company site", project, title = "Book a site visit", visit = true }: { source?: string; project?: string; title?: string; visit?: boolean }) {
+/**
+ * Site-visit and enquiry form in the Twin Tower form style. Validates name, phone and email before sending,
+ * posts to Netlify Forms (public/__forms.html, form "estimate") and points to phone and WhatsApp if sending fails.
+ */
+export default function CompanyForm({
+  source = "Company site",
+  project,
+  title = "Book a site visit",
+  visit = true,
+}: {
+  source?: string;
+  project?: string;
+  title?: string;
+  visit?: boolean;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Errors>({});
   const dateRef = useRef<HTMLInputElement>(null);
-  const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const d = new Date();
     if (dateRef.current) dateRef.current.min = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  }, []);
+  }, [status]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,17 +79,20 @@ export default function CoForm({ source = "Company site", project, title = "Book
 
   if (status === "sent") {
     return (
-      <div className={s.done} role="status">
-        <h2>Thank you. We have your details.</h2>
+      <div className={`${s.form} ${c.formDone}`} role="status">
+        <CircleCheck size={44} strokeWidth={1.6} aria-hidden="true" />
+        <h3>Thank you. We have your details.</h3>
         <p>The booking office will call you within one working day to confirm your visit and share the floor plans.</p>
         <p>
-          Need an immediate answer? Call <a className={s.link} href={SITE.phoneHref}>{SITE.phone}</a> between {SITE.hours}.
+          Need an answer now? Call{" "}
+          <a className={c.formLink} href={SITE.phoneHref}>
+            {SITE.phone}
+          </a>{" "}
+          between {SITE.hours}.
         </p>
-        <div className={s.row}>
-          <button type="button" className={`${s.btn} ${s.btnLine}`} onClick={() => setStatus("idle")}>
-            Send another enquiry
-          </button>
-        </div>
+        <button type="button" className={`${s.btn} ${s.btnDark}`} onClick={() => setStatus("idle")}>
+          Send another enquiry
+        </button>
       </div>
     );
   }
@@ -83,15 +100,15 @@ export default function CoForm({ source = "Company site", project, title = "Book
   const err = (k: keyof Errors) => (errors[k] ? { "aria-invalid": true, "aria-describedby": `err-${k}` } : {});
   const msg = (k: keyof Errors) =>
     errors[k] ? (
-      <span id={`err-${k}`} className={s.fieldErr}>
+      <span id={`err-${k}`} className={c.fieldErr}>
         {errors[k]}
       </span>
     ) : null;
 
   return (
-    <form ref={form} className={s.form} onSubmit={onSubmit} name="estimate" noValidate>
-      <h2>{title}</h2>
-      <p>Fields marked * are required. We reply within one working day.</p>
+    <form className={`${s.form} ${c.form}`} onSubmit={onSubmit} name="estimate" noValidate>
+      <h3>{title}</h3>
+      <p className={s.formNote}>Fields marked * are required. We reply within one working day.</p>
       <input type="hidden" name="source" value={source} />
       {project && <input type="hidden" name="project" value={project} />}
       <p hidden>
@@ -101,22 +118,22 @@ export default function CoForm({ source = "Company site", project, title = "Book
       </p>
       <div className={s.fields}>
         <label>
-          Full name *
-          <input name="name" required autoComplete="name" {...err("name")} />
+          <span>Full name *</span>
+          <input name="name" required autoComplete="name" placeholder="Your name" {...err("name")} />
           {msg("name")}
         </label>
         <label>
-          Phone or WhatsApp *
+          <span>Phone / WhatsApp *</span>
           <input name="phone" required type="tel" inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" {...err("phone")} />
           {msg("phone")}
         </label>
         <label>
-          Email (optional)
-          <input name="email" type="email" autoComplete="email" {...err("email")} />
+          <span>Email (optional)</span>
+          <input name="email" type="email" autoComplete="email" placeholder="name@example.com" {...err("email")} />
           {msg("email")}
         </label>
         <label>
-          I am interested in
+          <span>I am interested in</span>
           <select name="type" defaultValue="">
             <option value="">Not sure yet</option>
             {PROJECT_TYPES.map((t) => (
@@ -127,13 +144,13 @@ export default function CoForm({ source = "Company site", project, title = "Book
         {visit && (
           <>
             <label>
-              Preferred visit date
+              <span>Preferred visit date</span>
               <input name="visit_date" type="date" ref={dateRef} />
             </label>
             <label>
-              Preferred time ({SITE.hours})
+              <span>Preferred time</span>
               <select name="visit_time" defaultValue="">
-                <option value="">Any time</option>
+                <option value="">Any time ({SITE.hours})</option>
                 {SLOTS.map((t) => (
                   <option key={t}>{t}</option>
                 ))}
@@ -141,39 +158,47 @@ export default function CoForm({ source = "Company site", project, title = "Book
             </label>
           </>
         )}
-        <label className={s.wide}>
-          Message
-          <textarea name="message" rows={4} />
+        <label className={s.fieldWide}>
+          <span>Message</span>
+          <textarea name="message" rows={4} placeholder="Which project or apartment type, your budget, when you can visit: anything that helps." />
         </label>
       </div>
       <div aria-live="polite">
         {status === "error" && (
-          <p className={s.err} role="alert">
-            We could not send the form. Please call <a className={s.link} href={SITE.phoneHref}>{SITE.phone}</a> or{" "}
-            <a className={s.link} href={SITE.whatsappHref} target="_blank" rel="noopener noreferrer">
+          <p className={s.formError} role="alert">
+            We could not send the form right now. Please call <a href={SITE.phoneHref}>{SITE.phone}</a> or{" "}
+            <a href={SITE.whatsappHref} target="_blank" rel="noopener noreferrer">
               message us on WhatsApp
             </a>
             .
           </p>
         )}
         {Object.keys(errors).length > 0 && status !== "error" && (
-          <p className={s.err} role="alert">
+          <p className={s.formError} role="alert">
             Please fix the highlighted fields and send again.
           </p>
         )}
       </div>
-      <div className={s.row}>
-        <button type="submit" className={s.btn} disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : visit ? "Book a site visit" : "Register interest"}
-        </button>
-      </div>
-      <p>
+      <p className={s.formNote}>
         We use your details only to contact you about your enquiry. See our{" "}
-        <a className={s.link} href="/privacy">
+        <a className={c.formLink} href="/privacy">
           privacy page
         </a>
         .
       </p>
+      <button type="submit" className={`${s.btn} ${s.btnGold} ${s.btnBlock}`} disabled={status === "sending"}>
+        {status === "sending" ? (
+          <>
+            <LoaderCircle size={18} className={s.spin} aria-hidden="true" />
+            Sending
+          </>
+        ) : (
+          <>
+            {visit ? "Book a site visit" : "Register interest"}
+            <ArrowRight size={18} aria-hidden="true" />
+          </>
+        )}
+      </button>
     </form>
   );
 }

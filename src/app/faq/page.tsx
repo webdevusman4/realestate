@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import CoShell from "@/components/co/Shell";
-import { JsonLd, PageHead, Visit } from "@/components/co/Parts";
-import { FaqList, FinalCta } from "@/components/co/Sections";
-import s from "@/components/co/co.module.css";
+import CompanyShell from "@/components/company/Shell";
+import { CompanyCta, CompanyPageHero, FaqSection, JsonLd } from "@/components/company/Parts";
 import { FAQ } from "@/lib/company";
 import { pageMeta } from "@/lib/seo";
 
@@ -23,23 +21,19 @@ export default function FaqPage() {
     })),
   };
   return (
-    <CoShell>
-      <PageHead
+    <CompanyShell>
+      <CompanyPageHero
         path="/faq"
+        image="/photos/planning-desk.jpg"
+        imagePos="50% 50%"
+        eyebrow="FAQ"
         title="Questions and answers."
-        text="If your question is not here, call the booking office."
+        text="About the company, buying an apartment and the payment plans."
         crumbs={[{ label: "Home", href: "/" }, { label: "FAQ" }]}
       />
-      <section className={s.sec}>
-        <div className={s.wrap}>
-          <div style={{ maxWidth: 860 }}>
-            <FaqList groups />
-          </div>
-        </div>
-      </section>
-      <FinalCta />
-      <Visit surface="ivory" />
+      <FaqSection groups tint={false} title="Good to know before you visit." />
+      <CompanyCta />
       <JsonLd data={ld} />
-    </CoShell>
+    </CompanyShell>
   );
 }

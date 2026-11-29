@@ -1,5 +1,7 @@
 # MEGA PROMPT: Ali Zeeshan Enterprises root website (v2: black-and-gold, project-site depth)
 
+> **Superseded.** The root site no longer uses the black-and-gold theme. It now uses the same navy-and-gold design as the Ali's Twin Tower project site (see the README). The content rules below (real versus sample details, never inventing facts) still apply.
+
 Paste everything below this line into Claude Code, run from the repo root.
 
 ---

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import CoShell from "@/components/co/Shell";
-import { PageHead, Tag, Visit } from "@/components/co/Parts";
-import { FinalCta, UpdatesList } from "@/components/co/Sections";
-import s from "@/components/co/co.module.css";
+import CompanyShell from "@/components/company/Shell";
+import { CompanyCta, CompanyPageHero, SecHead, Tag, UpdateCards } from "@/components/company/Parts";
+import s from "@/components/site.module.css";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -13,23 +12,27 @@ export const metadata: Metadata = pageMeta({
 
 export default function UpdatesPage() {
   return (
-    <CoShell>
-      <PageHead
+    <CompanyShell>
+      <CompanyPageHero
         path="/updates"
+        image="/photos/structure-crane.jpg"
+        imagePos="50% 40%"
+        eyebrow="Updates"
         title="Project updates."
         text="Booking news and construction progress, newest first."
         crumbs={[{ label: "Home", href: "/" }, { label: "Updates" }]}
       />
       <section className={s.sec}>
         <div className={s.wrap}>
-          <p className={s.note} style={{ marginTop: 0, marginBottom: 28 }}>
-            <Tag>Example posts</Tag> Posts marked as examples show the format. Real progress posts and dates will replace them.
-          </p>
-          <UpdatesList />
+          <SecHead eyebrow="Latest" title="News from our sites.">
+            <p className={s.sampleNote}>
+              <Tag>Example posts</Tag> Posts marked as examples show the format. Real progress posts and dates will replace them.
+            </p>
+          </SecHead>
+          <UpdateCards />
         </div>
       </section>
-      <FinalCta />
-      <Visit surface="ivory" />
-    </CoShell>
+      <CompanyCta />
+    </CompanyShell>
   );
 }

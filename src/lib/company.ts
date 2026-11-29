@@ -213,11 +213,12 @@ export const STORY = [
   "Our newest project, Ali's Twin Tower in Scheme-33, brings luxury apartments to families who want more space, better finishes and a payment plan they can follow.",
 ];
 
+/** Main navigation of the company site (same shape and length as the Twin Tower site's TOWER_NAV). */
 export const CO_NAV = [
+  { label: "Home", href: "/" },
   { label: "Projects", href: "/projects" },
   { label: "Payment plans", href: "/payment-plans" },
   { label: "Buying guide", href: "/buying-guide" },
-  { label: "Updates", href: "/updates" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;

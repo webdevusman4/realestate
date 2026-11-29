@@ -1,0 +1,359 @@
+/*
+ * Company site additions. The company site is built from the Ali's Twin Tower styles in ../site.module.css
+ * (navy and gold); this file only adds the few pieces the project site does not have. It never overrides
+ * a site.module.css class, so the Twin Tower pages are not affected.
+ */
+
+/* Headings and text links on navy or ink bands. */
+.onDark {
+  color: var(--ivory);
+}
+a.linkOnDark {
+  color: var(--ivory);
+}
+
+/* ---------- Hero ---------- */
+.heroNow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 26px;
+  font-size: 16px;
+  color: rgba(246, 242, 234, 0.78);
+}
+.heroNow a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  color: var(--gold-300);
+  border-bottom: 1px solid rgba(235, 203, 126, 0.45);
+  transition: gap 0.3s var(--ease);
+}
+.heroNow a:hover {
+  gap: 10px;
+}
+
+/* ---------- Section heads ---------- */
+.headLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+}
+.headLinks a {
+  margin-top: 0;
+}
+
+/* ---------- Three-column cards (payment basics, memberships) ---------- */
+.cards3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px 26px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  transition:
+    transform 0.45s var(--ease),
+    border-color 0.3s,
+    box-shadow 0.45s var(--ease);
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-400);
+  box-shadow: 0 24px 50px -30px rgba(21, 18, 14, 0.35);
+}
+.card h3 {
+  font-size: 20px;
+}
+.card p {
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.cardNo {
+  font: 700 13px/1 var(--font-head);
+  letter-spacing: 0.14em;
+  color: var(--gold-700);
+}
+.cardBig {
+  font: 760 clamp(34px, 3.4vw, 46px) / 1 var(--font-head);
+  font-variation-settings: "wdth" 120;
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Project tiles: sample badge sits under the status line on small tiles ---------- */
+.tilesNote {
+  margin-top: 20px;
+  font-size: 14px;
+  color: rgba(246, 242, 234, 0.62);
+}
+.tilesNoteLight {
+  color: var(--stone-500);
+}
+.filterBar {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+.empty {
+  padding: 28px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+/* ---------- Timeline (on a dark band) ---------- */
+.timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-500), rgba(235, 203, 126, 0.15));
+}
+.timeline li {
+  position: relative;
+  padding-top: 40px;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-400);
+  background: var(--ink-900);
+  box-shadow: inset 0 0 0 4px var(--ink-900), inset 0 0 0 10px var(--gold-500);
+}
+.timeline time {
+  display: block;
+  font: 720 clamp(28px, 2.6vw, 38px) / 1 var(--font-head);
+  font-variation-settings: "wdth" 118;
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.timeline h3 {
+  margin: 14px 0 6px;
+  font-size: 19px;
+  color: var(--ivory);
+}
+.timeline p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.timeline .tagDark {
+  margin-top: 12px;
+}
+
+/* Sample tag on dark bands. */
+.tagDark {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px dashed rgba(235, 203, 126, 0.6);
+  border-radius: 999px;
+  background: rgba(201, 154, 63, 0.12);
+  color: var(--gold-200);
+  font: 600 11px/1.4 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- Updates ---------- */
+.updateMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+  font: 600 12px/1.4 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+
+/* ---------- FAQ groups ---------- */
+.faqGroupTitle {
+  margin: 18px 0 2px;
+  font: 600 12.5px/1 var(--font-body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+.faqGroupTitle:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Split section: text beside a list or card ---------- */
+.split {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+}
+.split .checks {
+  margin-top: 0;
+}
+.splitCopy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.splitCopy .textLink {
+  margin-top: 6px;
+}
+
+/* ---------- Project page ---------- */
+.factsHead {
+  margin-bottom: 6px;
+}
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.btnRow + .headLinks {
+  margin-top: 28px;
+}
+
+/* ---------- Form (adds validation states to the shared .form styles) ---------- */
+.form [aria-invalid="true"] {
+  border-color: #b3261e;
+  background: #fff6f4;
+}
+.fieldErr {
+  display: block;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #9c2a1a;
+}
+.formDone {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  min-height: 420px;
+}
+.formDone svg {
+  color: var(--gold-600);
+}
+.formLink {
+  font-weight: 650;
+  color: var(--ink-900);
+  border-bottom: 1px solid var(--gold-500);
+}
+
+/* ---------- Long text (privacy, terms, careers, possession) ---------- */
+.prose {
+  max-width: 760px;
+}
+.prose h2 {
+  margin: 40px 0 12px;
+  font-size: clamp(24px, 2.4vw, 30px);
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose p + p {
+  margin-top: 14px;
+}
+.prose a {
+  font-weight: 650;
+  color: var(--ink-900);
+  border-bottom: 1px solid var(--gold-500);
+}
+.draftBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 760px;
+  margin-bottom: 36px;
+  padding: 14px 18px;
+  border: 1px dashed var(--gold-600);
+  border-radius: var(--r-md);
+  background: rgba(201, 154, 63, 0.1);
+  font-size: 15px;
+  color: var(--stone-700);
+}
+
+/* ---------- Footer ---------- */
+.footLegal {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+/* ---------- 404 ---------- */
+.lostNum {
+  font: 800 clamp(96px, 16vw, 200px) / 0.9 var(--font-head);
+  font-variation-settings: "wdth" 125;
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 1080px) {
+  .cards3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .timeline {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 36px;
+  }
+  .timeline::before {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .filterBar {
+    justify-items: start;
+  }
+}
+@media (max-width: 640px) {
+  .cards3 {
+    grid-template-columns: 1fr;
+  }
+  .timeline {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

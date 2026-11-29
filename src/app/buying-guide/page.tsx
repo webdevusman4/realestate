@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
-import CoShell from "@/components/co/Shell";
-import { PageHead, SectionHead, Tag } from "@/components/co/Parts";
-import { BuyingSteps, FaqList, FinalCta, PaymentBasics } from "@/components/co/Sections";
-import s from "@/components/co/co.module.css";
-import { DOCUMENTS } from "@/lib/company";
+import CompanyShell from "@/components/company/Shell";
+import StepRail from "@/components/company/StepRail";
+import { CompanyCta, CompanyPageHero, FaqSection, PaymentBasicsCards, SecHead, Tag } from "@/components/company/Parts";
+import s from "@/components/site.module.css";
+import c from "@/components/company/company.module.css";
+import { BUY_STEPS, DOCUMENTS } from "@/lib/company";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -16,95 +17,76 @@ export const metadata: Metadata = pageMeta({
 
 export default function BuyingGuide() {
   return (
-    <CoShell>
-      <PageHead
+    <CompanyShell>
+      <CompanyPageHero
         path="/buying-guide"
+        image="/photos/interior-lounge.jpg"
+        imagePos="50% 55%"
+        eyebrow="Buying guide"
         title="How to buy an apartment."
         text="The steps, the payment basics and what to bring. Examples use Ali's Twin Tower."
         crumbs={[{ label: "Home", href: "/" }, { label: "Buying guide" }]}
       />
 
-      {/* Five booking steps beside interior-lounge (4:5) */}
       <section className={s.sec}>
         <div className={s.wrap}>
-          <SectionHead label="Booking steps" title="Five steps." short />
-          <div className={s.stepsWithPhoto}>
-            <BuyingSteps />
-            <div className={s.stepsPhoto}>
-              <Image
-                src="/photos/interior-lounge.jpg"
-                alt="Finished apartment living room with warm ceiling cove lighting and wood panelling"
-                fill
-                sizes="(max-width: 900px) 100vw, 40vw"
-              />
-              <span className={s.repCap}>Representative image</span>
-            </div>
-          </div>
+          <SecHead eyebrow="Booking steps" title="Five steps from first visit to keys.">
+            <p className={s.body}>Seeing the plans in person is the best first step. The amounts for each step are in the payment schedules.</p>
+          </SecHead>
+          <StepRail steps={BUY_STEPS} />
         </div>
       </section>
 
-      {/* Payment basics */}
-      <section className={`${s.sec} ${s.onIvory2}`}>
-        <div className={`${s.wrap} ${s.cols2}`}>
-          <div>
-            <p className={s.label}>Payment plan basics</p>
-            <h2 className={s.big} style={{ marginTop: 12 }}>
-              What you pay, and when.
-            </h2>
-            <p style={{ marginTop: 18 }}>
-              Exact amounts are in each apartment&apos;s payment schedule on the payment plans page and the project site.
-            </p>
-            <p style={{ marginTop: 16 }}>
-              <Link className={s.actionLink} href="/payment-plans">
-                Compare payment plans
-              </Link>
-            </p>
-          </div>
-          <PaymentBasics />
+      <section className={`${s.sec} ${s.secTint}`}>
+        <div className={s.wrap}>
+          <SecHead eyebrow="Payment plan basics" title="What you pay, and when.">
+            <Link className={s.textLink} href="/payment-plans">
+              Compare payment plans
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </SecHead>
+          <PaymentBasicsCards />
         </div>
       </section>
 
-      {/* Documents checklist */}
       <section className={s.sec}>
-        <div className={`${s.wrap} ${s.cols2}`}>
-          <div>
-            <p className={s.label}>Documents</p>
-            <h2 className={s.big} style={{ marginTop: 12 }}>
-              What to bring.
-            </h2>
-            <p className={s.note}>
-              <Tag>Confirm with the office</Tag> This list is a typical checklist. The booking office will confirm what you need.
+        <div className={`${s.wrap} ${c.split}`}>
+          <div className={c.splitCopy} data-r>
+            <p className={s.eyebrow}>Documents</p>
+            <h2 className={s.h2}>What to bring.</h2>
+            <p className={s.body}>A typical checklist. The booking office will confirm exactly what you need for your booking.</p>
+            <p className={s.sampleNote}>
+              <Tag>Confirm with the office</Tag>
             </p>
           </div>
-          <ul className={s.checks}>
+          <ul className={s.checks} data-r>
             {DOCUMENTS.map((d) => (
-              <li key={d}>{d}</li>
+              <li key={d}>
+                <span className={s.checkIcon}>
+                  <Check size={16} strokeWidth={2.8} aria-hidden="true" />
+                </span>
+                <b>{d}</b>
+              </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* Possession */}
-      <section className={`${s.sec} ${s.onIvory2}`}>
-        <div className={s.wrap}>
-          <SectionHead label="Possession" title="How finishing and possession work." />
-          <div className={s.prose}>
-            <p>
-              The last two payments fall on finishing and on possession. We do not publish a handover date until it is confirmed, so please ask the booking office for the current timeline.
-            </p>
+      <section className={`${s.sec} ${s.secDark}`}>
+        <div className={`${s.wrap} ${c.split}`}>
+          <div className={c.splitCopy} data-r>
+            <p className={`${s.eyebrow} ${s.eyebrowDark}`}>Possession</p>
+            <h2 className={s.h2}>How finishing and possession work.</h2>
+          </div>
+          <div className={c.splitCopy} data-r>
+            <p className={s.body}>The last two payments fall on finishing and on possession. Your unit stays provisional until the company receives full and final payment, as the payment schedule states.</p>
+            <p className={s.body}>We do not publish a handover date until it is confirmed. Please ask the booking office for the current timeline.</p>
           </div>
         </div>
       </section>
 
-      {/* FAQ (first six) */}
-      <section className={s.sec}>
-        <div className={s.wrap}>
-          <SectionHead label="Questions" title="Common questions." short />
-          <FaqList limit={6} />
-        </div>
-      </section>
-
-      <FinalCta />
-    </CoShell>
+      <FaqSection limit={6} title="Common questions." />
+      <CompanyCta />
+    </CompanyShell>
   );
 }

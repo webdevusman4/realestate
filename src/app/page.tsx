@@ -1,12 +1,27 @@
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import CoShell from "@/components/co/Shell";
-import Register from "@/components/co/Register";
-import { Hero, JsonLd, SectionHead, ServicesLedger, Statement, Visit } from "@/components/co/Parts";
-import { BuyingSteps, FaqList, Featured, FinalCta, TrustRow, WhyUs } from "@/components/co/Sections";
-import s from "@/components/co/co.module.css";
-import { SITE } from "@/lib/site";
-import { FAQ } from "@/lib/company";
+import CompanyShell from "@/components/company/Shell";
+import ProjectTiles from "@/components/company/ProjectTiles";
+import StepRail from "@/components/company/StepRail";
+import {
+  CompanyCta,
+  CompanyHero,
+  CompanyStory,
+  FaqSection,
+  JsonLd,
+  SecHead,
+  ServiceCards,
+  TowerPlans,
+  VisitSection,
+  WhyUs,
+} from "@/components/company/Parts";
+import { ProjectTeaser } from "@/components/PageParts";
+import { Marquee } from "@/components/Sections";
+import s from "@/components/site.module.css";
+import c from "@/components/company/company.module.css";
+import { BUY_STEPS } from "@/lib/company";
+import { KEYWORDS, SITE } from "@/lib/site";
 import { companyLd, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -15,64 +30,58 @@ export const metadata: Metadata = pageMeta({
   path: "/",
 });
 
+/** First sentence of each buying step, for the short rail on the home page. */
+const SHORT_STEPS = BUY_STEPS.map((b) => ({ title: b.title, text: b.text.split(". ")[0].replace(/\.$/, "") + "." }));
+
+/** Company home page, laid out like the Ali's Twin Tower home page. */
 export default function Home() {
   return (
-    <CoShell>
-      {/* 1. Hero (ink) */}
-      <Hero />
-      {/* 2. Trust row (ivory) */}
-      <TrustRow />
-      {/* 3. Editorial statement (ivory-2) */}
-      <Statement withFacts={false} />
-      {/* 4. Project register (ivory) */}
-      <section className={`${s.sec} ${s.onIvory}`} aria-labelledby="reg-title">
+    <CompanyShell>
+      <CompanyHero />
+      <Marquee items={KEYWORDS} navy />
+      <CompanyStory />
+
+      <section className={`${s.sec} ${s.secDark}`} aria-labelledby="proj-title">
         <div className={s.wrap}>
-          <div className={s.head2}>
-            <p className={s.label}>Projects</p>
-            <h2 id="reg-title" className={s.shortHead}>Every project, finished and coming.</h2>
-          </div>
-          <Register />
+          <SecHead eyebrow="Projects" title="Every project, finished and coming." dark id="proj-title">
+            <Link className={`${s.textLink} ${c.linkOnDark}`} href="/projects">
+              All projects
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </SecHead>
+          <ProjectTiles />
         </div>
       </section>
-      {/* 5. Featured project (ink) */}
-      <Featured />
-      {/* 6. Why buy from us (ivory) */}
+
       <WhyUs />
-      {/* 7. How buying works (ivory-2) */}
-      <section className={`${s.sec} ${s.onIvory2}`}>
+      <ProjectTeaser />
+      <TowerPlans />
+
+      <section className={s.sec}>
         <div className={s.wrap}>
-          <SectionHead label="How buying works" title="Five steps from first visit to possession." />
-          <BuyingSteps compact />
-          <p style={{ marginTop: 20 }}>
-            <Link className={s.actionLink} href="/buying-guide">
-              Read the full buying guide
+          <SecHead eyebrow="What we do" title="Build it. Develop it. Sell it.">
+            <p className={s.body}>One company for commercial buildings, real estate development and apartment sales, from the plot to the keys.</p>
+          </SecHead>
+          <ServiceCards />
+        </div>
+      </section>
+
+      <section className={`${s.sec} ${s.secTint}`}>
+        <div className={s.wrap}>
+          <SecHead eyebrow="How buying works" title="Five steps from first visit to keys.">
+            <Link className={s.textLink} href="/buying-guide">
+              Read the buying guide
+              <ArrowRight size={18} aria-hidden="true" />
             </Link>
-          </p>
+          </SecHead>
+          <StepRail steps={SHORT_STEPS} />
         </div>
       </section>
-      {/* 8. What we do (ivory) */}
-      <section className={`${s.sec} ${s.onIvory}`}>
-        <div className={s.wrap}>
-          <SectionHead label="What we do" title="We build the building, develop the project and sell the apartments." />
-          <ServicesLedger />
-        </div>
-      </section>
-      {/* 9. Questions (ivory-2) */}
-      <section className={`${s.sec} ${s.onIvory2}`}>
-        <div className={s.wrap}>
-          <SectionHead label="Questions" title="What buyers ask first." short />
-          <FaqList limit={5} />
-          <p style={{ marginTop: 20 }}>
-            <Link className={s.actionLink} href="/faq">
-              All {FAQ.length} questions
-            </Link>
-          </p>
-        </div>
-      </section>
-      {/* Final CTA (ink, no second watermark on Home) + Visit us (ivory) */}
-      <FinalCta watermark={false} />
-      <Visit surface="ivory" />
+
+      <VisitSection />
+      <FaqSection limit={6} />
+      <CompanyCta />
       <JsonLd data={companyLd()} />
-    </CoShell>
+    </CompanyShell>
   );
 }

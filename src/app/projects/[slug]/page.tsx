@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CoShell from "@/components/co/Shell";
-import CoForm from "@/components/co/Form";
-import { PageHead, SectionHead, Tag } from "@/components/co/Parts";
-import { FinalCta, RelatedProjects } from "@/components/co/Sections";
-import { pageMeta } from "@/lib/seo";
-import s from "@/components/co/co.module.css";
+import { ArrowRight, Check, Phone } from "lucide-react";
+import CompanyShell from "@/components/company/Shell";
+import CompanyForm from "@/components/company/Form";
+import ProjectTiles from "@/components/company/ProjectTiles";
+import { CompanyCta, CompanyPageHero, ContactCard, SecHead, Tag } from "@/components/company/Parts";
+import { WhatsAppLogo } from "@/components/icons";
+import s from "@/components/site.module.css";
+import c from "@/components/company/company.module.css";
 import { IMAGE_MAP, PROJECTS, projectBySlug } from "@/lib/company";
 import { SITE, waLink } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
 type Params = { slug: string };
 export const dynamicParams = false;
@@ -36,44 +39,48 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   if (!p || p.href) notFound();
 
   const media = IMAGE_MAP[p.slug];
-  const bannerSrc = media?.banner ?? p.image;
-  const bannerAlt = media?.bannerAlt ?? p.alt;
-  const bannerPos = media?.bannerPos ?? p.pos ?? "50% 50%";
   const gallery = media?.gallery?.length ? media.gallery : p.gallery;
+  const upcoming = p.status === "Upcoming";
+  // Related projects: same type first, then the rest; three tiles.
+  const related = PROJECTS.filter((o) => o.slug !== p.slug)
+    .sort((a, b) => Number(b.type === p.type) - Number(a.type === p.type))
+    .slice(0, 3)
+    .map((o) => o.slug);
+
+  const facts: [string, string][] = [
+    ["Status", p.status],
+    ["Type", p.type],
+    ["Location", p.location],
+    [upcoming ? "Launch" : "Year", p.year],
+    ["Size", p.size],
+    ["Payment plan", upcoming ? "Announced at launch" : "Ask the booking office"],
+    ["Developer", SITE.name],
+  ];
 
   return (
-    <CoShell>
-      {/* 1. Page head + 21:9 banner */}
-      <PageHead
+    <CompanyShell>
+      <CompanyPageHero
         path={`/projects/${p.slug}`}
+        image={media?.banner ?? p.image}
+        imagePos={media?.bannerPos ?? p.pos ?? "50% 50%"}
+        eyebrow={`${p.status} · ${p.type}`}
         title={p.name}
         text={p.summary}
         crumbs={[{ label: "Home", href: "/" }, { label: "Projects", href: "/projects" }, { label: p.name }]}
       />
-      <div className={s.banner}>
-        <Image src={bannerSrc} alt={bannerAlt} fill priority sizes="100vw" style={{ objectPosition: bannerPos }} />
-        <span className={s.repCap}>Representative image</span>
-      </div>
 
-      {/* 2 & 3. Facts table + Highlights */}
       <section className={s.sec}>
-        <div className={`${s.wrap} ${s.cols2}`}>
-          <div>
-            <p className={s.label}>Project facts</p>
+        <div className={`${s.wrap} ${s.projGrid}`}>
+          <div data-r>
+            <p className={s.eyebrow}>Project facts</p>
+            <h2 className={`${s.h2} ${c.factsHead}`}>At a glance.</h2>
             {p.sample && (
-              <p className={s.note}>
+              <p className={s.sampleNote}>
                 <Tag /> The details on this page are placeholders until the company sends the real ones.
               </p>
             )}
-            <dl className={s.details}>
-              {[
-                ["Status", p.status],
-                ["Type", p.type],
-                ["Location", p.location],
-                [p.status === "Upcoming" ? "Launch" : "Year", p.year],
-                ["Size", p.size],
-                ["Developer", SITE.name],
-              ].map(([k, v]) => (
+            <dl className={s.facts}>
+              {facts.map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
                   <dd>{v}</dd>
@@ -81,105 +88,89 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               ))}
             </dl>
           </div>
-          <div>
-            <p className={s.label}>Highlights</p>
-            <ul className={s.checks} style={{ marginTop: 18 }}>
+          <div data-r>
+            <p className={s.eyebrow}>Highlights</p>
+            <ul className={s.checks}>
               {p.highlights.map((h) => (
-                <li key={h}>{h}</li>
+                <li key={h}>
+                  <span className={s.checkIcon}>
+                    <Check size={16} strokeWidth={2.8} aria-hidden="true" />
+                  </span>
+                  <b>{h}</b>
+                </li>
               ))}
             </ul>
-            <div className={s.row} style={{ marginTop: 28 }}>
-              <a className={s.btn} href={SITE.phoneHref}>
+            <div className={c.btnRow}>
+              <a className={`${s.btn} ${s.btnGold}`} href={SITE.phoneHref}>
+                <Phone size={18} aria-hidden="true" />
                 Call {SITE.phone}
               </a>
               <a
-                className={`${s.btn} ${s.btnLine}`}
+                className={`${s.btn} ${s.btnGhostDark}`}
                 href={waLink(SITE.whatsappHref, `Hello, I would like to know more about ${p.name}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <WhatsAppLogo size={18} />
                 WhatsApp
               </a>
+            </div>
+            <div className={c.headLinks}>
+              <Link className={s.textLink} href="/payment-plans">
+                See payment plans
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <Link className={s.textLink} href="/buying-guide">
+                Read the buying guide
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Gallery: 3 images, 4:3, Representative photo caption */}
       {gallery.length > 0 && (
-        <section className={`${s.sec} ${s.onIvory2}`}>
+        <section className={`${s.sec} ${s.secTint}`}>
           <div className={s.wrap}>
-            <SectionHead label="Gallery" title="Representative photos." short />
+            <SecHead eyebrow="Gallery" title="Representative photos.">
+              <p className={s.body}>Real project photos will replace these. They show the kind of building, not this one.</p>
+            </SecHead>
             <ul className={s.gallery}>
               {gallery.map((g) => (
-                <li key={g.src}>
-                  <Image src={g.src} alt={g.alt} fill sizes="(max-width: 900px) 100vw, 33vw" />
-                  <span className={s.repCap}>Representative photo</span>
+                <li key={g.src} data-r>
+                  <Image src={g.src} alt={g.alt} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} />
+                  <span className={s.lifeNote}>Representative image</span>
                 </li>
               ))}
             </ul>
-            <p className={s.note}>Representative photos for now. Real project photos will replace them.</p>
           </div>
         </section>
       )}
 
-      {/* 5, 6 & 7. Location + Payment + Enquiry form */}
-      <section className={`${s.sec} ${s.onIvory}`}>
-        <div className={`${s.wrap} ${s.cols2}`}>
-          <div>
-            <p className={s.label}>Location and payment</p>
-            <dl className={s.details}>
-              <div>
-                <dt>Location</dt>
-                <dd>
-                  {p.location}
-                  {p.sample && (
-                    <>
-                      {" (exact address to follow) "}
-                      <Tag>Sample location</Tag>
-                    </>
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>Payment plan</dt>
-                <dd>{p.status === "Upcoming" ? "Announced at launch." : "Payment plan: ask the booking office."}</dd>
-              </div>
-              <div>
-                <dt>Office</dt>
-                <dd>
-                  {SITE.address.replace(/^Booking office:\s*/, "")}, open {SITE.hours}
-                </dd>
-              </div>
-            </dl>
-            <div className={s.row}>
-              <Link className={s.actionLink} href="/payment-plans">
-                See payment plans
-              </Link>
-              <Link className={s.actionLink} href="/buying-guide">
-                Read the buying guide
-              </Link>
-            </div>
+      <section className={`${s.sec} ${s.secContact}`}>
+        <div className={`${s.wrap} ${s.contactGrid}`}>
+          <div data-r>
+            <ContactCard title={upcoming ? `Hear first about ${p.name}.` : `Ask about ${p.name}.`} />
           </div>
-          <CoForm
-            title={p.status === "Upcoming" ? `Register interest in ${p.name}` : `Ask about ${p.name}`}
-            source={`Company site: ${p.name}`}
-            project={p.name}
-            visit={p.status !== "Upcoming"}
-          />
+          <div data-r>
+            <CompanyForm
+              title={upcoming ? `Register interest in ${p.name}` : `Ask about ${p.name}`}
+              source={`Company site: ${p.name}`}
+              project={p.name}
+              visit={!upcoming}
+            />
+          </div>
         </div>
       </section>
 
-      {/* 8. Related projects */}
-      <section className={`${s.sec} ${s.onIvory2}`}>
+      <section className={`${s.sec} ${s.secDark}`}>
         <div className={s.wrap}>
-          <SectionHead label="More projects" title="See our other work." short />
-          <RelatedProjects current={p} />
+          <SecHead eyebrow="More projects" title="See our other work." dark />
+          <ProjectTiles filters={false} only={related} />
         </div>
       </section>
 
-      {/* 9. Final CTA */}
-      <FinalCta />
-    </CoShell>
+      <CompanyCta />
+    </CompanyShell>
   );
 }

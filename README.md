@@ -13,26 +13,27 @@ npm run build      # production build (fully static)
 ## Stack
 
 - Next.js 16 (App Router) + React 19, TypeScript
-- Company site styles scoped to `src/components/co/co.module.css` ("Zeeshan Black & Gold": ink `#14110D`, warm ivory `#F6F2EA` / `#EFE9DD`, gold `#C99A3F` / `#7A5A1F`)
-- Twin Tower project site uses `src/components/site.module.css` + `src/app/globals.css` (unchanged)
+- **One design for both sites:** the company site at `/` is built with the same design as the Ali's Twin Tower project site: navy and gold (`--navy-800` / `--navy-900`, ink `#15120E`, ivory `#F6F2EA` / `#EFE9DD`, gold gradient), the same header, hero, cards, dark feature grid, FAQ, CTA band and footer
+- Shared styles: `src/components/site.module.css` + `src/app/globals.css`. The company site adds a few extra pieces (payment cards, timeline, form validation states, legal text) in `src/components/company/company.module.css`, which never overrides a shared class
+- Company site components live in `src/components/company/` (`Shell`, `Parts`, `ProjectTiles`, `StepRail`, `Form`); they reuse the Twin Tower components `Header`, `PageHero`, `ProjectTeaser`, `PaymentNotes`, `Marquee`, `MobileBar` and `Reveal`
 - Self-hosted variable fonts via `next/font/local`: Archivo (wide headings), Newsreader (statements & editorial headings), Inter (body & UI)
 - `lucide-react` icons; no extra runtime dependencies
 
 ## Two sites in one app
 
-| Company site (v2 Black & Gold) | Content |
+| Company site (Twin Tower design, navy & gold) | Content |
 | --- | --- |
-| `/` | Hero, trust strip, company statement, interactive project register, Twin Tower featured block, why buy from us, 5-step buying summary, services with 4:3 photos, 5 FAQs, Final CTA, Visit us |
-| `/projects` | Filterable project register (status & type), Twin Tower featured block, Visit us, Final CTA |
-| `/projects/[slug]` | Individual project page (facts, highlights, 3-photo gallery, text-only location, payment note, enquiry form, related projects, Final CTA) |
-| `/payment-plans` | Payment plan basics, Type A/B/C comparison table (from `APARTMENTS`), extra charges & exclusions, schedule terms verbatim, links to schedules |
-| `/buying-guide` | 5 booking steps beside interior photo, payment plan basics, document checklist, possession note, 6 FAQs, Final CTA |
-| `/about` | Story, facts, 3:2 planning/site photo strip, leadership monogram blocks, ABAD & PEC memberships, values ledger, timeline |
-| `/services` | 4 service rows with 4:3 images, tags & destination links; 5-step project process |
-| `/updates` | Booking announcement (real) + example construction/facilities post format |
-| `/contact` | Booking office details, click-to-call, WhatsApp, lazy map, validated site-visit form |
+| `/` | Hero over the Twin Tower render with a floating facts card (2019, ABAD, PEC, 6 projects), keyword marquee, company story, project photo tiles with status & type filters (dark band), why buy from us, Ali's Twin Tower teaser (navy), Twin Tower payment cards, services, 5-step buying rail, booking office card + call/WhatsApp band, 6 FAQs, navy CTA |
+| `/projects` | Photo banner, filterable project tiles, Twin Tower teaser, booking office, CTA |
+| `/projects/[slug]` | Photo banner, facts & highlights, gallery, contact card + enquiry form, related projects (dark band), CTA |
+| `/payment-plans` | Six payment basics, Type A/B/C comparison table (dark band, from `APARTMENTS`), payment cards, extra charges & notes, call/WhatsApp band, CTA |
+| `/buying-guide` | 5-step rail, payment basics, document checklist, possession (dark band), 6 FAQs, CTA |
+| `/about` | Story collage with 2019 badge, how we work (icon cards), leadership, ABAD & PEC memberships, timeline (dark band), booking office, CTA |
+| `/services` | 4 service photo cards with tags & links, 5-step project rail, booking office, CTA |
+| `/updates` | Booking announcement (real) + example post format as photo cards |
+| `/contact` | Contact card + validated site-visit form, map, booking office card |
 | `/faq` | Grouped accordion (Company, Buying, Payment) + `FAQPage` JSON-LD |
-| `/careers` | Honest enquiry note + office details |
+| `/careers` | Enquiry note + contact card |
 | `/privacy`, `/terms` | Draft legal pages (`noindex`, excluded from `sitemap.xml`) |
 
 | Project site (`/alistwintower`, unchanged) | Content |
