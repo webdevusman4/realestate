@@ -4,10 +4,7 @@
  * a site.module.css class, so the Twin Tower pages are not affected.
  */
 
-/* Headings and text links on navy or ink bands. */
-.onDark {
-  color: var(--ivory);
-}
+/* Text links on navy or ink bands. */
 a.linkOnDark {
   color: var(--ivory);
 }

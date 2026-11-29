@@ -447,7 +447,7 @@ export function CompanyCta({
       <div className={`${s.wrap} ${s.tCta}`} data-r>
         <div>
           <p className={`${s.eyebrow} ${s.eyebrowDark}`}>{eyebrow}</p>
-          <h2 className={`${s.h2} ${c.onDark}`}>{title}</h2>
+          <h2 className={s.h2}>{title}</h2>
           <p className={s.lead}>{text}</p>
         </div>
         <div className={s.ctaRow}>

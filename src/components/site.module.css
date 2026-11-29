@@ -1835,6 +1835,9 @@
   color: rgba(246, 242, 234, 0.74);
   overflow: hidden;
 }
+.secTower .h2 {
+  color: var(--ivory);
+}
 .ttGrid {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
