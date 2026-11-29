@@ -35,7 +35,7 @@ export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-/** Inner page banner: the Twin Tower navy banner with a photo, breadcrumbs and BreadcrumbList data. */
+/** Inner page banner: the Twin Tower banner layout in black and gold, with a photo, breadcrumbs and BreadcrumbList data. */
 export function CompanyPageHero({
   path,
   eyebrow,
@@ -55,7 +55,7 @@ export function CompanyPageHero({
 }) {
   return (
     <>
-      <PageHero variant="tower" eyebrow={eyebrow} title={title} text={text} crumbs={crumbs} image={image} imagePos={imagePos} />
+      <PageHero eyebrow={eyebrow} title={title} text={text} crumbs={crumbs} image={image} imagePos={imagePos} />
       <JsonLd data={breadcrumbLd(crumbs, path)} />
     </>
   );
@@ -92,17 +92,15 @@ export function SecHead({
  * Home
  * ---------------------------------------------------------------------------------------------- */
 
-/** Home hero: the Twin Tower hero layout (render behind a navy veil, floating facts card) with the company's message. */
+/** Home hero: the Twin Tower hero layout (photo behind a black veil, floating facts card) with the company's message. */
 export function CompanyHero() {
   const from = Math.min(...APARTMENTS.map((a) => a.total));
   return (
     <section className={`${s.tHero} ${s.tHeroImg}`}>
       <div className={s.tStage}>
-        <div className={s.tHeroBg} aria-hidden="true">
-          <picture>
-            <source media="(max-width: 700px)" srcSet="/hero/twin-tower-hero-mobile.jpg" />
-            <img src="/hero/twin-tower-hero.jpg" alt="" fetchPriority="high" />
-          </picture>
+        <div className={c.heroBg} aria-hidden="true">
+          <Image src="/photos/hero-crane-sunset.jpg" alt="" fill priority sizes="100vw" />
+          <span className={c.heroNote}>Representative image</span>
         </div>
         <div className={`${s.wrap} ${s.tHeroGrid}`}>
           <div className={s.tHeroCopy}>
@@ -178,7 +176,7 @@ export function CompanyStory() {
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
-        <figure className={s.storyFig} data-r>
+        <figure className={`${s.storyFig} ${c.fig}`} data-r>
           <Image
             src="/hero/twin-tower-featured.jpg"
             alt="Front of Ali's Twin Tower at dusk, artist impression"
@@ -428,7 +426,7 @@ export function FaqSection({
   );
 }
 
-/** Closing call to action on navy. */
+/** Closing call to action: black band with a gold glow and the logo's line-art towers. */
 export function CompanyCta({
   eyebrow = "Book a site visit",
   title = (
@@ -443,7 +441,8 @@ export function CompanyCta({
   text?: string;
 }) {
   return (
-    <section className={`${s.sec} ${s.secTower}`}>
+    <section className={`${s.sec} ${s.secTower} ${c.cta}`}>
+      <Image src="/brand/mark-dark.png" alt="" width={583} height={760} className={c.ctaMark} aria-hidden="true" />
       <div className={`${s.wrap} ${s.tCta}`} data-r>
         <div>
           <p className={`${s.eyebrow} ${s.eyebrowDark}`}>{eyebrow}</p>

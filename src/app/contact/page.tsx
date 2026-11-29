@@ -3,6 +3,7 @@ import CompanyShell from "@/components/company/Shell";
 import CompanyForm from "@/components/company/Form";
 import { CompanyPageHero, ContactCard, OfficeCard, Tag } from "@/components/company/Parts";
 import s from "@/components/site.module.css";
+import c from "@/components/company/company.module.css";
 import { SITE, TOWER_OFFICE } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
@@ -36,7 +37,7 @@ export default function ContactPage() {
       </section>
       <section className={`${s.sec} ${s.secTint}`}>
         <div className={s.wrap} data-r>
-          <div className={s.mapFrame}>
+          <div className={`${s.mapFrame} ${c.map}`}>
             <iframe
               title="Map of the booking office in Scheme-33, Karachi"
               src={TOWER_OFFICE.mapEmbed}

@@ -10,7 +10,7 @@ export const metadata = { title: "Page not found", robots: { index: false } };
 export default function NotFound() {
   return (
     <CompanyShell>
-      <section className={`${s.pageHero} ${s.pageHeroTower}`}>
+      <section className={s.pageHero}>
         <div className={s.wrap}>
           <p className={c.lostNum} aria-hidden="true">
             404

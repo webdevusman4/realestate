@@ -6,7 +6,7 @@ Every image listed below is labelled **Representative image** / **Representative
 
 | File | Source / Photographer | Licence / Link | Pages / Slots |
 | --- | --- | --- | --- |
-| `hero-crane-sunset.jpg` | Nameet Mhadlekar | Unsplash License — https://unsplash.com/photos/2n5kuk5xddY | Ali's Bridge View banner & card |
+| `hero-crane-sunset.jpg` | Nameet Mhadlekar | Unsplash License — https://unsplash.com/photos/2n5kuk5xddY | Home hero (company site), Ali's Bridge View banner & card |
 | `cranes-city.jpg` | Luan Fonseca | Unsplash License — https://unsplash.com/photos/meko0Uosh0g | Ali Skyline banner & card |
 | `commercial-facade.jpg` | Amir Hosseini | Unsplash License — https://unsplash.com/photos/3cl6impBd_8 | Ali Complex banner & card (warm-graded in `scripts/prepare-images.mjs`) |
 | `office-glass.jpg` | Kenrick Baksh | Unsplash License — https://unsplash.com/photos/Wm8opOd-MDE | Ali's Tower banner & card (warm-graded in `scripts/prepare-images.mjs`) |

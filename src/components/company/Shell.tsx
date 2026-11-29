@@ -24,11 +24,11 @@ const EXPLORE = [
   { label: "Contact", href: "/contact" },
 ];
 
-/** Navy footer in the Ali's Twin Tower style, with the company's logo, projects and booking office. */
+/** Black footer in the Ali's Twin Tower layout, with the company's logo, projects and booking office. */
 export function CompanyFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className={`${s.footer} ${s.footerTower}`}>
+    <footer className={s.footer}>
       <div className={`${s.wrap} ${s.footGrid}`}>
         <div className={s.footBrand}>
           <Image src="/brand/logo-dark.png" alt={SITE.name} width={973} height={1079} className={s.footLogo} />
@@ -88,18 +88,18 @@ export function CompanyFooter() {
 }
 
 /**
- * Frame for every company page, built exactly like the Ali's Twin Tower project site: the same navy header
- * (with the company logo), footer, mobile contact bar, WhatsApp button and scroll reveal.
+ * Frame for every company page: the Ali's Twin Tower site's header, footer, mobile contact bar, WhatsApp button
+ * and scroll reveal, in the company's black-and-gold theme (see company.module.css) with the company logo.
  */
 export default function CompanyShell({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <Header tower nav={CO_NAV} cta={{ label: "Book a site visit", href: "/contact" }} />
+    <div className={c.theme}>
+      <Header nav={CO_NAV} cta={{ label: "Book a site visit", href: "/contact" }} />
       <main id="main">{children}</main>
       <CompanyFooter />
       <MobileBar cta={{ label: "Book a visit", href: "/contact" }} />
       {SHOW_ASSISTANT && <TowerAssistant />}
       <Reveal />
-    </>
+    </div>
   );
 }

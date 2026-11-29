@@ -13,17 +13,19 @@ npm run build      # production build (fully static)
 ## Stack
 
 - Next.js 16 (App Router) + React 19, TypeScript
-- **One design for both sites:** the company site at `/` is built with the same design as the Ali's Twin Tower project site: navy and gold (`--navy-800` / `--navy-900`, ink `#15120E`, ivory `#F6F2EA` / `#EFE9DD`, gold gradient), the same header, hero, cards, dark feature grid, FAQ, CTA band and footer
-- Shared styles: `src/components/site.module.css` + `src/app/globals.css`. The company site adds a few extra pieces (payment cards, timeline, form validation states, legal text) in `src/components/company/company.module.css`, which never overrides a shared class
+- **Same layouts, two themes:** the company site at `/` uses the Ali's Twin Tower site's layouts (header, photo hero with a floating facts card, cards, dark feature grid, FAQ, closing band, footer), each site in its own colours:
+  - Company site, "Zeeshan Black & Gold" from the Ali Zeeshan Enterprises logo: warm black (`#15120E` / `#0F0D0A`), the logo's gold gradient, ivory `#F6F2EA` / `#EFE9DD`. Its hero is a warm dusk photo, and the closing band carries the logo's line-art towers.
+  - Ali's Twin Tower site: navy (`--navy-800` / `--navy-900`) and gold.
+- Shared styles: `src/components/site.module.css` + `src/app/globals.css`. The company theme and its extra pieces (payment cards, timeline, form validation states, legal text) live in `src/components/company/company.module.css`: inside the company site the shared `--navy-*` tokens point to the logo's black, so the Twin Tower pages keep their navy
 - Company site components live in `src/components/company/` (`Shell`, `Parts`, `ProjectTiles`, `StepRail`, `Form`); they reuse the Twin Tower components `Header`, `PageHero`, `ProjectTeaser`, `PaymentNotes`, `Marquee`, `MobileBar` and `Reveal`
 - Self-hosted variable fonts via `next/font/local`: Archivo (wide headings), Newsreader (statements & editorial headings), Inter (body & UI)
 - `lucide-react` icons; no extra runtime dependencies
 
 ## Two sites in one app
 
-| Company site (Twin Tower design, navy & gold) | Content |
+| Company site (Twin Tower layouts, black & gold) | Content |
 | --- | --- |
-| `/` | Hero over the Twin Tower render with a floating facts card (2019, ABAD, PEC, 6 projects), keyword marquee, company story, project photo tiles with status & type filters (dark band), why buy from us, Ali's Twin Tower teaser (navy), Twin Tower payment cards, services, 5-step buying rail, booking office card + call/WhatsApp band, 6 FAQs, navy CTA |
+| `/` | Hero over a warm dusk photo with a floating facts card (2019, ABAD, PEC, 6 projects), keyword marquee, company story, project photo tiles with status & type filters (dark band), why buy from us, Ali's Twin Tower teaser, Twin Tower payment cards, services, 5-step buying rail, booking office card + call/WhatsApp band, 6 FAQs, black closing band |
 | `/projects` | Photo banner, filterable project tiles, Twin Tower teaser, booking office, CTA |
 | `/projects/[slug]` | Photo banner, facts & highlights, gallery, contact card + enquiry form, related projects (dark band), CTA |
 | `/payment-plans` | Six payment basics, Type A/B/C comparison table (dark band, from `APARTMENTS`), payment cards, extra charges & notes, call/WhatsApp band, CTA |

@@ -1,15 +1,126 @@
 /*
- * Company site additions. The company site is built from the Ali's Twin Tower styles in ../site.module.css
- * (navy and gold); this file only adds the few pieces the project site does not have. It never overrides
- * a site.module.css class, so the Twin Tower pages are not affected.
+ * Company site styles. The company site uses the Ali's Twin Tower layouts from ../site.module.css, dressed in
+ * its own theme, "Zeeshan Black & Gold", taken from the Ali Zeeshan Enterprises logo: warm black line art, the
+ * bronze-to-pale-gold gradient and an ivory ground. Everything here is scoped to the company site, so the
+ * Twin Tower pages keep their navy.
  */
 
-/* Text links on navy or ink bands. */
+/*
+ * The shared styles paint the project site's feature bands (hero, call-to-action band, booking cards,
+ * marquee) through the --navy-* tokens. Inside the company site those tokens point to the logo's black.
+ */
+.theme {
+  --navy-700: var(--ink-700);
+  --navy-800: var(--ink-800);
+  --navy-900: var(--ink-900);
+}
+
+/* Text links on dark bands. */
 a.linkOnDark {
   color: var(--ivory);
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: warm photo behind a black veil ---------- */
+.heroBg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.heroBg img {
+  object-fit: cover;
+  object-position: 62% 55%;
+}
+/* Black veil: strong behind the text on the left, light on the right so the gold sky shows. */
+.heroBg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(15, 13, 10, 0.92) 0%, rgba(15, 13, 10, 0.64) 36%, rgba(15, 13, 10, 0.14) 64%, transparent 100%),
+    linear-gradient(180deg, rgba(15, 13, 10, 0.55) 0%, transparent 18%, transparent 70%, var(--ink-900) 100%);
+}
+.heroNote {
+  position: absolute;
+  right: 24px;
+  top: calc(var(--header-h) + 14px);
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 13, 10, 0.6);
+  color: rgba(246, 242, 234, 0.82);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 900px) {
+  .heroBg {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-height: 120vw;
+  }
+  .heroBg img {
+    object-position: 60% 50%;
+  }
+  .heroBg::after {
+    background: linear-gradient(180deg, rgba(15, 13, 10, 0.55) 0%, transparent 18%, transparent 52%, var(--ink-900) 100%);
+  }
+  .heroNote {
+    right: 16px;
+    top: calc(var(--header-h) + 10px);
+  }
+}
+
+/* Framed photo and map: black-tinted shadows instead of the project site's navy. */
+.fig.fig {
+  box-shadow:
+    0 0 0 8px var(--ivory),
+    0 0 0 9px rgba(201, 154, 63, 0.4),
+    0 40px 80px rgba(21, 18, 14, 0.3);
+}
+.fig.fig figcaption {
+  background: rgba(21, 18, 14, 0.75);
+}
+.map.map {
+  box-shadow: 0 24px 60px rgba(21, 18, 14, 0.14);
+}
+@media (max-width: 900px) {
+  .fig.fig {
+    box-shadow:
+      0 0 0 6px var(--ivory),
+      0 0 0 7px rgba(201, 154, 63, 0.4),
+      0 30px 60px rgba(21, 18, 14, 0.25);
+  }
+}
+
+/* ---------- Closing band: gold glow and the logo's line-art towers ---------- */
+.cta {
+  isolation: isolate;
+}
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(760px 420px at 82% 50%, rgba(201, 154, 63, 0.18), transparent 68%);
+}
+.ctaMark {
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  z-index: -1;
+  width: auto;
+  height: 135%;
+  opacity: 0.08;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .ctaMark {
+    right: -12%;
+    height: 90%;
+  }
+}
+
+/* ---------- Hero copy ---------- */
 .heroNow {
   display: inline-flex;
   flex-wrap: wrap;
