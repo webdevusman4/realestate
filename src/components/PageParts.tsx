@@ -35,6 +35,7 @@ export function PageHero({
   variant,
   image,
   imagePos = "50% 50%",
+  className,
 }: {
   eyebrow: string;
   title: React.ReactNode;
@@ -44,9 +45,11 @@ export function PageHero({
   /** Photo behind the banner (a navy or ink veil keeps the text readable). */
   image?: string;
   imagePos?: string;
+  /** Extra class for the banner (the company site makes photo banners full screen on phones). */
+  className?: string;
 }) {
   return (
-    <section className={`${s.pageHero} ${variant === "tower" ? s.pageHeroTower : ""} ${image ? s.pageHeroImg : ""}`}>
+    <section className={`${s.pageHero} ${variant === "tower" ? s.pageHeroTower : ""} ${image ? s.pageHeroImg : ""}${className ? ` ${className}` : ""}`}>
       {image && (
         <div className={s.pageHeroBg} aria-hidden="true">
           <Image src={image} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: imagePos }} />

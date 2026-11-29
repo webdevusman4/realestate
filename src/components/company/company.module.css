@@ -21,6 +21,14 @@ a.linkOnDark {
 }
 
 /* ---------- Hero: warm photo behind a black veil ---------- */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(560px, 62vw, 800px);
+  padding: calc(var(--header-h) + 40px) 0 clamp(100px, 9vw, 128px);
+}
 .heroBg {
   position: absolute;
   inset: 0;
@@ -51,21 +59,60 @@ a.linkOnDark {
   font-size: 11.5px;
   letter-spacing: 0.04em;
 }
+/*
+ * Phones and small tablets: the photo fills the whole first screen and the text sits at the bottom of it,
+ * over a dark fade that is deep enough for the gold heading. Extra bottom space keeps the text clear of the
+ * fixed call / WhatsApp bar. On phones the hero paragraph is left out (the company story right below says the
+ * same), so the heading, buttons and "Now booking" link fit on one screen.
+ */
 @media (max-width: 900px) {
-  .heroBg {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    max-height: 120vw;
+  .stage {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + 52px) 0 64px;
   }
   .heroBg img {
     object-position: 60% 50%;
   }
   .heroBg::after {
-    background: linear-gradient(180deg, rgba(15, 13, 10, 0.55) 0%, transparent 18%, transparent 52%, var(--ink-900) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(15, 13, 10, 0.55) 0%,
+      rgba(15, 13, 10, 0.08) 12%,
+      rgba(15, 13, 10, 0.5) 24%,
+      rgba(15, 13, 10, 0.86) 36%,
+      rgba(15, 13, 10, 0.94) 55%,
+      var(--ink-900) 100%
+    );
   }
   .heroNote {
     right: 16px;
     top: calc(var(--header-h) + 10px);
+  }
+}
+@media (max-width: 640px) {
+  .stage {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .heroLead {
+    display: none;
+  }
+}
+
+/* Inner page banners with a photo: full screen on phones, title at the bottom. */
+@media (max-width: 900px) {
+  .pageFull.pageFull {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-bottom: 56px;
+  }
+}
+@media (max-width: 640px) {
+  .pageFull.pageFull {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }
 

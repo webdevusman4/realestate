@@ -55,7 +55,7 @@ export function CompanyPageHero({
 }) {
   return (
     <>
-      <PageHero eyebrow={eyebrow} title={title} text={text} crumbs={crumbs} image={image} imagePos={imagePos} />
+      <PageHero eyebrow={eyebrow} title={title} text={text} crumbs={crumbs} image={image} imagePos={imagePos} className={image ? c.pageFull : undefined} />
       <JsonLd data={breadcrumbLd(crumbs, path)} />
     </>
   );
@@ -97,12 +97,12 @@ export function CompanyHero() {
   const from = Math.min(...APARTMENTS.map((a) => a.total));
   return (
     <section className={`${s.tHero} ${s.tHeroImg}`}>
-      <div className={s.tStage}>
+      <div className={c.stage}>
         <div className={c.heroBg} aria-hidden="true">
           <Image src="/photos/hero-crane-sunset.jpg" alt="" fill priority sizes="100vw" />
           <span className={c.heroNote}>Representative image</span>
         </div>
-        <div className={`${s.wrap} ${s.tHeroGrid}`}>
+        <div className={s.wrap}>
           <div className={s.tHeroCopy}>
             <p className={`${s.eyebrow} ${s.eyebrowDark}`}>
               {SITE.tagline} · {SITE.area}
@@ -110,7 +110,7 @@ export function CompanyHero() {
             <h1 className={s.h1}>
               Building Karachi, <span className={s.goldText}>floor by floor.</span>
             </h1>
-            <p className={s.lead}>
+            <p className={`${s.lead} ${c.heroLead}`}>
               {SITE.name} builds commercial buildings and apartments, and sells them from its own booking office. Our newest project is open for booking now.
             </p>
             <div className={s.ctaRow}>
