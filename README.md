@@ -53,15 +53,15 @@ npm run build      # production build (fully static)
 **Real (confirmed by the client):**
 - Company name `Ali Zeeshan Enterprises`, `"Builder & Real Estate Developer"`, registered `2019`
 - Memberships: `ABAD` and `PEC` (membership numbers/categories to confirm)
-- Phone `+92 320 9281567`, booking office `Plot 25-B, Scheme-33, Karachi`, hours `10:00 am – 8:00 pm` (days to confirm)
+- Phone and WhatsApp `+92 320 9281567` (0320 9281567), booking office `Ali's Twin Tower, Plot 25B, Scheme-33, Deh Songhal, Karachi`, hours `10:00 am – 8:00 pm` (days to confirm; exact map pin to confirm)
 - Services: `Commercial Buildings`, `Real Estate Development`
 - Project names: `Ali's Twin Tower`, `Zeeshan Pride`, `Ali's Tower`, `Ali Complex`, `Ali's Bridge View`, `Ali Skyline`
-- Owner names: `Kamran Ali Khan`, `Shariq Aziz` (roles are sample placeholders)
+- Owner: `Kamran Ali Khan` (sole owner)
 - All `Ali's Twin Tower` pricing, payment schedules, floor plans, features and FAQ in `src/lib/site.ts` and `src/lib/plans.ts`
 
 **Dummy / placeholder (tagged `sample: true` in `src/lib/company.ts` and badged with `<Tag>` in UI):**
 - Project sizes, years, locations and summaries for all 5 non-tower projects (`Zeeshan Pride`, `Ali's Tower`, `Ali Complex`, `Ali's Bridge View`, `Ali Skyline`)
-- Company story (`STORY`), director roles, timeline years `2020`–`2022`, `Residential Apartments` and `Booking & Sales Support` wording, `PROCESS` steps
+- Company story (`STORY`), timeline years `2020`–`2022`, `Residential Apartments` and `Booking & Sales Support` wording, `PROCESS` steps
 - Document checklist on `/buying-guide`, two example progress posts on `/updates`
 - Draft email `info@alizeeshan.pk`, ABAD/PEC registration numbers, `/privacy` and `/terms` drafts (awaiting lawyer review)
 

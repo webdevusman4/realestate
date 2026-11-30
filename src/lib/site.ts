@@ -10,14 +10,14 @@ export const SITE = {
   url: "https://alizeeshan.example", // CONFIRM: real domain
   description:
     "Ali Zeeshan Enterprises is a Karachi builder and real estate developer, delivering commercial buildings and residential projects such as Ali's Twin Tower.",
-  phone: "+92 320 9281567", // CONFIRM: this is the Twin Tower site office mobile from the brochure
+  phone: "+92 320 9281567", // confirmed by the client (0320 9281567)
   phoneHref: "tel:+923209281567",
-  whatsappHref: "https://wa.me/923209281567", // CONFIRM: same number on WhatsApp?
+  whatsappHref: "https://wa.me/923209281567", // confirmed: same number on WhatsApp
   email: "info@alizeeshan.pk", // CONFIRM: the form shows sales / info @ ali zeeshan enterprises, with no ending
   hours: "10:00 am – 8:00 pm", // from the client's form (days not given)
   area: "Karachi",
-  /** CONFIRM: the form gives the booking office; the full head office address is still missing. */
-  address: "Booking office: Ali's Twin Tower, Plot 25-B, Scheme-33, Karachi",
+  /** Confirmed by the client. A separate head office address, if there is one, is still to come. */
+  address: "Booking office: Ali's Twin Tower, Plot 25B, Scheme-33, Deh Songhal, Karachi",
   registered: 2019, // from the form: "2019 Registered company"
 };
 
@@ -305,10 +305,10 @@ export const TOWER_NAV = [
 /** Site office, from the brochure. */
 export const TOWER_OFFICE = {
   name: "Ali's Twin Towers site office",
-  address: "Plot 25B, Scheme-33, Deh Songhal, Karachi", // CONFIRM spelling of "Songhal"
+  address: "Plot 25B, Scheme-33, Deh Songhal, Karachi", // confirmed by the client
   phone: "+92 320 9281567",
   phoneHref: "tel:+923209281567",
-  whatsappHref: "https://wa.me/923209281567", // CONFIRM: same number on WhatsApp?
+  whatsappHref: "https://wa.me/923209281567", // confirmed: same number on WhatsApp
   mapsHref: "https://www.google.com/maps/search/?api=1&query=Plot+25B+Scheme+33+Deh+Songhal+Karachi",
   /** Embeddable map (no API key). CONFIRM the pin lands on the site; send a Google Maps link or coordinates if not. */
   mapEmbed: "https://www.google.com/maps?q=Plot+25B+Scheme+33+Deh+Songhal+Karachi&z=14&output=embed",

@@ -201,11 +201,8 @@ export const FACTS = [
   { value: String(PROJECTS.length), label: "Projects, finished and coming" },
 ] as const;
 
-/** Names are from the form (the second "Khan" was crossed out, so Aman Khan is left out until confirmed). Roles are SAMPLE. */
-export const LEADERS = [
-  { name: "Kamran Ali Khan", role: "Director", sample: true },
-  { name: "Shariq Aziz", role: "Director", sample: true },
-] as const;
+/** Confirmed by the client: Kamran Ali Khan is the sole owner. */
+export const LEADERS = [{ name: "Kamran Ali Khan", role: "Owner", sample: false }] as const;
 
 /** SAMPLE company story: replace with the owner's own words. */
 export const STORY = [

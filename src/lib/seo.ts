@@ -34,7 +34,7 @@ export function breadcrumbLd(crumbs: { label: string; href?: string }[], current
 
 /** Organization and RealEstateAgent for the whole company. */
 export function companyLd() {
-  const address = { "@type": "PostalAddress", streetAddress: "Plot 25-B, Scheme-33", addressLocality: "Karachi", addressCountry: "PK" };
+  const address = { "@type": "PostalAddress", streetAddress: "Plot 25B, Scheme-33, Deh Songhal", addressLocality: "Karachi", addressCountry: "PK" };
   return {
     "@context": "https://schema.org",
     "@graph": [

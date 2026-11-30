@@ -662,15 +662,15 @@ export function ValuesSection() {
   );
 }
 
-/** Directors (names real, roles sample) and the two memberships. */
+/** The owner (confirmed by the client) and the two memberships. */
 export function PeopleSection() {
   return (
     <section className={s.sec} aria-labelledby="lead-title">
       <div className={s.wrap}>
-        <SecHead eyebrow="Leadership" title="The people who sign the work." id="lead-title">
-          <p className={s.body}>Photos and a short message from each director will be added here.</p>
+        <SecHead eyebrow="Owner" title="The owner who signs the work." id="lead-title">
+          <p className={s.body}>A photo and a short message from the owner will be added here.</p>
         </SecHead>
-        <ul className={s.leaders}>
+        <ul className={`${s.leaders} ${c.leadersOne}`}>
           {LEADERS.map((l) => (
             <li key={l.name} className={s.leader} data-r>
               <span className={s.leaderAvatar} aria-hidden="true">
