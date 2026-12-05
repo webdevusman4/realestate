@@ -90,3 +90,22 @@ To replace a stock photo with a real site photo:
 - `SITE_ORIGIN` (in `src/lib/site.ts`) uses `NEXT_PUBLIC_SITE_URL` (or Netlify `URL`) for canonical links, OpenGraph, `/sitemap.xml`, and `/llms.txt`.
 - The enquiry / visit form posts to Netlify Forms (`public/__forms.html`, form name `estimate`), with Pakistani phone validation and click-to-call / WhatsApp fallback on error.
 - Root site assistant: off by default. Set `NEXT_PUBLIC_ROOT_ASSISTANT=1` to mount the existing `TowerAssistant` on company pages without modifying any assistant code.
+
+## Deploy (Hostinger)
+
+This site is deployed to Hostinger Node.js hosting. These points come from a crash on another Next.js site; the reasons are recorded here so they are not lost.
+
+- **Build with webpack, not Turbopack.** `package.json` sets `"build": "next build --webpack"`. Hostinger's build servers crash when Turbopack runs `globals.css` through PostCSS (`node process exited before we could connect to it`). `"dev"` stays on Turbopack.
+- **Build-time packages go in `dependencies`.** If this project ever adds Tailwind, put `tailwindcss` and `@tailwindcss/postcss` in `dependencies` (not `devDependencies`) so the build server installs them. It does not use Tailwind today, so there is nothing to move.
+- **Standalone output is not used.** The site starts with `npm start` (`next start`) and `next.config.ts` has no `output: "standalone"`. If standalone output is ever turned on and the site is started with `server.js`, a Turbopack build leaves the site without CSS, scripts or images (404s). In that case add `scripts/copy-standalone-assets.mjs` and run it as the `postbuild` script. It copies `public/` to `.next/standalone/public` and `.next/static/` to `.next/standalone/.next/static`, only if `.next/standalone` exists:
+
+  ```js
+  import { cpSync, existsSync } from "node:fs";
+  const out = ".next/standalone";
+  if (existsSync(out)) {
+    cpSync("public", `${out}/public`, { recursive: true });
+    cpSync(".next/static", `${out}/.next/static`, { recursive: true });
+  }
+  ```
+- **Keep `next` and `eslint-config-next` on the latest patched version** (both are on 16.5.0 now) and run `npm audit` before each deploy. It reports 0 vulnerabilities today.
+- **Form emails** are set in the Netlify dashboard (see "Forms and email" above), which applies only if the site is also served through Netlify. On Hostinger the forms need their own handler: Netlify Forms do not work on Hostinger.
