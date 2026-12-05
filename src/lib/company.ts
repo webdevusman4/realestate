@@ -101,8 +101,9 @@ export const PROJECTS: Project[] = [
     size: "Apartment tower with ground-floor shops",
     summary: "A completed apartment tower with shops on the ground floor, at 17B near Sachal Mor in Scheme-33.",
     highlights: ["Completed in 2025", "17B, near Sachal Mor", "Apartments above ground-floor shops"],
-    image: "/photos/apartments.jpg", // placeholder: replace with the real photo of Ali's Tower
-    alt: "Apartment building with balconies (representative image)",
+    image: "/photos/alis-tower.jpg",
+    alt: "Ali's Tower, a tall apartment tower with curved balconies and shops on the ground floor",
+    pos: "50% 35%",
     gallery: [],
   },
   {
@@ -115,8 +116,9 @@ export const PROJECTS: Project[] = [
     size: "Apartment building",
     summary: "A completed apartment building in Scheme-33, near Sachal Mor.",
     highlights: ["Completed in 2020", "17B, near Sachal Mor", "Apartments"],
-    image: "/photos/residential-facade-dusk.jpg", // placeholder: replace with the real photo of Ali's Heights
-    alt: "Apartment building at dusk (representative image)",
+    image: "/photos/alis-heights.jpg",
+    alt: "Ali's Heights, a red and white apartment building",
+    pos: "50% 45%",
     gallery: [],
   },
   {
