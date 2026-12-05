@@ -39,7 +39,7 @@ export default async function ApartmentPage({ params }: { params: Promise<Params
     numberOfRooms: apt.rooms,
     numberOfBedrooms: apt.beds,
     numberOfBathroomsTotal: apt.baths,
-    address: { "@type": "PostalAddress", streetAddress: "Plot 25B, Scheme-33, Deh Songhal", addressLocality: "Karachi", addressCountry: "PK" },
+    address: { "@type": "PostalAddress", streetAddress: "Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33", addressLocality: "Karachi", addressCountry: "PK" },
     offers: { "@type": "Offer", price: apt.total, priceCurrency: "PKR", availability: "https://schema.org/InStock" },
   };
 

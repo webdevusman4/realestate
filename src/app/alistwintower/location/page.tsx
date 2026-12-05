@@ -6,7 +6,7 @@ import s from "@/components/site.module.css";
 
 export const metadata: Metadata = {
   title: "Location",
-  description: "Visit the Ali's Twin Tower site office at Plot 25B, Scheme-33, Deh Songhal, Karachi.",
+  description: "Visit the Ali's Twin Tower site office at Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33, Karachi.",
 };
 
 export default function LocationPage() {
@@ -18,7 +18,7 @@ export default function LocationPage() {
         imagePos="50% 60%"
         eyebrow="Location"
         title="Scheme-33, Karachi."
-        text="Plot 25B, Scheme-33, Deh Songhal. Visit the site office to see the project and talk to our team."
+        text="Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33. Visit the site office to see the project and talk to our team."
         crumbs={[{ label: "Home", href: TT }, { label: "Location" }]}
       />
       <section className={s.sec}>

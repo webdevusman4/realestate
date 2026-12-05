@@ -17,10 +17,10 @@ export const SITE = {
   hours: "7 days a week, 10:00 am – 8:00 pm", // confirmed by the client: open every day, no Friday break
   hoursOnly: "10:00 am – 8:00 pm",
   area: "Karachi",
-  mapsHref: "https://www.google.com/maps/search/?api=1&query=Jamali+Bridge+Scheme+33+Karachi", // CONFIRM: replace with the exact office pin
-  mapEmbed: "https://www.google.com/maps?q=Jamali+Bridge+Scheme+33+Karachi&z=15&output=embed", // CONFIRM: replace with the exact office pin
-  /** Office address confirmed by the client: near Jamali Bridge, Scheme-33. CONFIRM the exact plot or building. */
-  address: "Near Jamali Bridge, Scheme-33, Karachi",
+  mapsHref: "https://www.google.com/maps/search/?api=1&query=Sector+25B+Deh+Songhal+Sumaira+Chowk+Scheme+33+Karachi", // CONFIRM: replace with the exact office pin
+  mapEmbed: "https://www.google.com/maps?q=Sector+25B+Deh+Songhal+Sumaira+Chowk+Scheme+33+Karachi&z=15&output=embed", // CONFIRM: replace with the exact office pin
+  /** Office address confirmed by the client. */
+  address: "Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33, Karachi",
   experience: "15+ years", // confirmed by the client; the registration year is not shown
 };
 
@@ -309,13 +309,13 @@ export const TOWER_NAV = [
 /** Site office, from the brochure. */
 export const TOWER_OFFICE = {
   name: "Ali's Twin Towers site office",
-  address: "Plot 25B, Scheme-33, Deh Songhal, Karachi", // CONFIRM spelling of "Songhal"
+  address: "Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33, Karachi",
   phone: "+92 320 9281567",
   phoneHref: "tel:+923209281567",
   whatsappHref: "https://wa.me/923209281567", // CONFIRM: same number on WhatsApp?
-  mapsHref: "https://www.google.com/maps/search/?api=1&query=Plot+25B+Scheme+33+Deh+Songhal+Karachi",
+  mapsHref: "https://www.google.com/maps/search/?api=1&query=Sector+25B+Deh+Songhal+Sumaira+Chowk+Scheme+33+Karachi",
   /** Embeddable map (no API key). CONFIRM the pin lands on the site; send a Google Maps link or coordinates if not. */
-  mapEmbed: "https://www.google.com/maps?q=Plot+25B+Scheme+33+Deh+Songhal+Karachi&z=14&output=embed",
+  mapEmbed: "https://www.google.com/maps?q=Sector+25B+Deh+Songhal+Sumaira+Chowk+Scheme+33+Karachi&z=14&output=embed",
   email: "info@alizeeshan.pk", // CONFIRM
   hours: "7 days a week, 10:00 am – 8:00 pm", // confirmed by the client
 };
