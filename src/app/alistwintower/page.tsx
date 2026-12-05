@@ -16,7 +16,7 @@ const jsonLd = {
   "@type": "ApartmentComplex",
   name: TWIN_TOWER.name,
   description: TWIN_TOWER.summary,
-  address: { "@type": "PostalAddress", streetAddress: "Plot 25B, Scheme-33, Deh Songhal", addressLocality: "Karachi", addressCountry: "PK" },
+  address: { "@type": "PostalAddress", streetAddress: "Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33", addressLocality: "Karachi", addressCountry: "PK" },
   telephone: "+92 320 9281567",
 };
 

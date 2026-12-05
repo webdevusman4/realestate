@@ -39,7 +39,7 @@ export default function ContactPage() {
         <div className={s.wrap} data-r>
           <div className={`${s.mapFrame} ${c.map}`}>
             <iframe
-              title="Map of the office near Jamali Bridge, Scheme-33, Karachi"
+              title="Map of the office near Sumaira Chowk, Scheme-33, Karachi"
               src={SITE.mapEmbed}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
