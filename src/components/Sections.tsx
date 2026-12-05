@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, Phone, ShieldCheck, Handshake, Hammer, Users } from "lucide-react";
-import { KEYWORDS, NAV, SITE, TT, TOWER_OFFICE } from "@/lib/site";
+import { KEYWORDS, NAV, SITE, TT } from "@/lib/site";
 import { PROJECTS, SERVICES, LEADERS, STORY, projectHref } from "@/lib/company";
 import { WhatsAppLogo } from "./icons";
 import s from "./site.module.css";
@@ -39,11 +39,11 @@ export function About() {
             <Image src="/photos/blueprints-team.jpg" alt="Engineers reviewing building drawings" fill sizes="(max-width: 900px) 40vw, 18vw" style={{ objectFit: "cover" }} />
           </div>
           <div className={s.badge}>
-            <b>{SITE.registered}</b>
+            <b>15+</b>
             <span>
-              Registered
+              Years of
               <br />
-              company
+              experience
             </span>
           </div>
         </div>
@@ -210,7 +210,7 @@ export function ContactDetails() {
     { icon: Phone, label: "Call", value: SITE.phone, href: SITE.phoneHref },
     { icon: Mail, label: "Email", value: SITE.email, href: `mailto:${SITE.email}` },
     { icon: Clock, label: "Office hours", value: SITE.hours },
-    { icon: MapPin, label: "Booking office", value: SITE.address, href: TOWER_OFFICE.mapsHref },
+    { icon: MapPin, label: "Office", value: SITE.address, href: SITE.mapsHref },
   ];
   return (
     <div className={s.contactCard}>

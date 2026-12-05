@@ -11,7 +11,7 @@ import c from "./company.module.css";
 
 const SHOW_ASSISTANT = process.env.NEXT_PUBLIC_ROOT_ASSISTANT === "1" || process.env.NEXT_PUBLIC_ROOT_ASSISTANT === "true";
 
-const OFFICE = SITE.address.replace(/^Booking office:\s*/, "");
+const OFFICE = SITE.address;
 
 const EXPLORE = [
   { label: "About us", href: "/about" },
@@ -75,7 +75,7 @@ export function CompanyFooter() {
       </div>
       <div className={`${s.wrap} ${s.footBar}`}>
         <span>
-          © {year} {SITE.name} · Registered {SITE.registered} · ABAD · PEC · <Link href={TT}>Ali&apos;s Twin Tower site</Link>
+          © {year} {SITE.name} · {SITE.experience} of experience · ABAD · PEC · <Link href={TT}>Ali&apos;s Twin Tower site</Link>
         </span>
         <span className={c.footLegal}>
           <Link href="/privacy">Privacy</Link>

@@ -88,7 +88,7 @@ export default function CompanyForm({
           <a className={c.formLink} href={SITE.phoneHref}>
             {SITE.phone}
           </a>{" "}
-          between {SITE.hours}.
+          {SITE.hours}.
         </p>
         <button type="button" className={`${s.btn} ${s.btnDark}`} onClick={() => setStatus("idle")}>
           Send another enquiry
@@ -150,7 +150,7 @@ export default function CompanyForm({
             <label>
               <span>Preferred time</span>
               <select name="visit_time" defaultValue="">
-                <option value="">Any time ({SITE.hours})</option>
+                <option value="">Any time ({SITE.hoursOnly})</option>
                 {SLOTS.map((t) => (
                   <option key={t}>{t}</option>
                 ))}

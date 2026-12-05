@@ -14,11 +14,14 @@ export const SITE = {
   phoneHref: "tel:+923209281567",
   whatsappHref: "https://wa.me/923209281567", // CONFIRM: same number on WhatsApp?
   email: "info@alizeeshan.pk", // CONFIRM: the form shows sales / info @ ali zeeshan enterprises, with no ending
-  hours: "10:00 am – 8:00 pm", // from the client's form (days not given)
+  hours: "7 days a week, 10:00 am – 8:00 pm", // confirmed by the client: open every day, no Friday break
+  hoursOnly: "10:00 am – 8:00 pm",
   area: "Karachi",
-  /** CONFIRM: the form gives the booking office; the full head office address is still missing. */
-  address: "Booking office: Ali's Twin Tower, Plot 25-B, Scheme-33, Karachi",
-  registered: 2019, // from the form: "2019 Registered company"
+  mapsHref: "https://www.google.com/maps/search/?api=1&query=Jamali+Bridge+Scheme+33+Karachi", // CONFIRM: replace with the exact office pin
+  mapEmbed: "https://www.google.com/maps?q=Jamali+Bridge+Scheme+33+Karachi&z=15&output=embed", // CONFIRM: replace with the exact office pin
+  /** Office address confirmed by the client: near Jamali Bridge, Scheme-33. CONFIRM the exact plot or building. */
+  address: "Near Jamali Bridge, Scheme-33, Karachi",
+  experience: "15+ years", // confirmed by the client; the registration year is not shown
 };
 
 /**
@@ -64,13 +67,13 @@ export const TOWER_PROMISES = [
   { icon: "schedule", title: "10% off for cash", text: "A 10% discount on full cash payment at the time of booking." },
 ] as const;
 
-/** SAMPLE: how a project works. Replace with the company's real steps (section 9 of the requirements form). */
+/** How buying works, in general terms (confirmed by the client). Overseas buyers are welcome. */
 export const PROCESS = [
-  { title: "Consultation", text: "We visit the plot, listen to your plans and check the site." },
-  { title: "Design & estimate", text: "Drawings, 3D views and an itemised quote for you to approve." },
-  { title: "Approvals & planning", text: "Authority approvals, schedule and material plan in place." },
-  { title: "Construction", text: "Grey structure to finishing, with weekly photo updates." },
-  { title: "Handover", text: "Final inspection, snag list cleared, keys in your hand." },
+  { title: "Visit", text: "Come to our office or call us. See the plans and ask anything you like." },
+  { title: "Choose and book", text: "Pick your apartment or unit and pay the booking amount." },
+  { title: "Pay in instalments", text: "Follow the payment schedule with monthly and half-yearly instalments." },
+  { title: "Bank finance", text: "Bank financing is available. The office will explain the steps." },
+  { title: "Possession", text: "Final payment, then keys in your hand. Overseas buyers are welcome to purchase too." },
 ];
 
 export const PROJECT_TYPES = [
@@ -101,7 +104,8 @@ export const TWIN_TOWER = {
     "The tower proudly presents 3, 4 & 5 Rooms Ultra Luxury Apartments, meticulously designed to cater to the refined tastes of modern families. Every apartment features spacious layouts, premium finishes, elegant interiors and abundant natural light, creating an environment where comfort meets sophistication.",
   ],
   location: "Scheme-33, Karachi",
-  status: "Now booking", // CONFIRM: launch / construction status and handover date
+  status: "Now booking",
+  handover: "Expected 2031", // confirmed by the client
   features: [
     { title: "American kitchen", text: "Open kitchen joined to the dining and lounge area." },
     { title: "Wooden flooring", text: "Warm wooden floors in the bedrooms and living areas." },
@@ -119,7 +123,7 @@ export const AMENITIES = [
   { icon: "lifts", title: "8 speedy lifts" },
   { icon: "play", title: "Children play area" },
   { icon: "lobby", title: "Lobby" },
-  { icon: "standby", title: "Standby generator" }, // CONFIRM: brochure text is cut off after "Standby"
+  { icon: "standby", title: "Standby generator" }, // confirmed by the client
 ] as const;
 
 /** "Unmatched Lifestyle" text from the brochure, one card per space. Images go in public/renders/<id>.jpg. */
@@ -174,7 +178,7 @@ export const APARTMENTS: Apartment[] = [
     type: "Type A",
     rooms: 5,
     beds: 3,
-    baths: 4, // CONFIRM: counted from the plan
+    baths: 4, // confirmed by the client
     headline: "Three bedrooms, drawing room and a large kitchen and dining lounge.",
     planAlt: "Floor plan of Type A: three bedrooms with attached baths, terrace, drawing room and kitchen with dining lounge",
     rooms_list: [
@@ -313,7 +317,7 @@ export const TOWER_OFFICE = {
   /** Embeddable map (no API key). CONFIRM the pin lands on the site; send a Google Maps link or coordinates if not. */
   mapEmbed: "https://www.google.com/maps?q=Plot+25B+Scheme+33+Deh+Songhal+Karachi&z=14&output=embed",
   email: "info@alizeeshan.pk", // CONFIRM
-  hours: "10:00 am – 8:00 pm", // from the client's form
+  hours: "7 days a week, 10:00 am – 8:00 pm", // confirmed by the client
 };
 
 /** WhatsApp link that opens with a ready-typed message. */

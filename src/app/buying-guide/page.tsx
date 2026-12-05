@@ -80,7 +80,7 @@ export default function BuyingGuide() {
           </div>
           <div className={c.splitCopy} data-r>
             <p className={s.body}>The last two payments fall on finishing and on possession. Your unit stays provisional until the company receives full and final payment, as the payment schedule states.</p>
-            <p className={s.body}>We do not publish a handover date until it is confirmed. Please ask the booking office for the current timeline.</p>
+            <p className={s.body}>Handover of Ali&apos;s Twin Tower is expected in 2031. Ask the booking office for the latest progress.</p>
           </div>
         </div>
       </section>

@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "About us",
-  description: "Ali Zeeshan Enterprises: a Karachi builder and real estate developer registered in 2019, member of ABAD and PEC.",
+  description: "Ali Zeeshan Enterprises: a Karachi builder and real estate developer with 15+ years of experience, member of ABAD and PEC.",
   path: "/about",
 });
 

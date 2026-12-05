@@ -30,11 +30,10 @@ export const SERVICES: Service[] = [
   {
     id: "residential",
     title: "Residential Apartments",
-    text: "Family apartments with good layouts, modern kitchens and the facilities a building needs. Ali's Twin Tower is our current project.", // SAMPLE wording
+    text: "Family apartments with good layouts, modern kitchens and the facilities a building needs. Ali's Twin Tower is our current project.",
     tags: ["Apartments", "Family layouts", "Facilities"],
     image: "/photos/apartments.jpg",
     alt: "Apartment building with balconies",
-    sample: true,
   },
   {
     id: "sales",
@@ -115,21 +114,44 @@ export const PROJECTS: Project[] = [
   {
     slug: "alis-tower",
     name: "Ali's Tower",
-    type: "Commercial",
+    type: "Residential",
     status: "Completed",
-    location: "Karachi", // SAMPLE
-    year: "2021", // SAMPLE
-    size: "9 floors · offices and retail", // SAMPLE
-    summary: "A mid-rise commercial tower with retail on the ground floor and offices above.", // SAMPLE
-    highlights: ["Ground-floor retail", "Open-plan office floors", "Lifts and generator backup"],
-    image: "/photos/office-glass.jpg",
-    alt: "Mid-rise office building with a glass facade",
-    gallery: [
-      { src: "/photos/commercial-facade.jpg", alt: "Commercial building with a curved timber facade" },
-      { src: "/photos/structure-concrete.jpg", alt: "Concrete frame of a building" },
-      { src: "/photos/blueprints-team.jpg", alt: "Engineers reviewing building drawings" },
-    ],
-    sample: true,
+    location: "17B, near Sachal Mor, Scheme-33, Karachi",
+    year: "2025",
+    size: "Apartment tower with ground-floor shops",
+    summary: "A completed apartment tower with shops on the ground floor, at 17B near Sachal Mor in Scheme-33.",
+    highlights: ["Completed in 2025", "17B, near Sachal Mor", "Apartments above ground-floor shops"],
+    image: "/photos/apartments.jpg", // placeholder: replace with the real photo of Ali's Tower
+    alt: "Apartment building with balconies (representative image)",
+    gallery: [],
+  },
+  {
+    slug: "alis-heights",
+    name: "Ali's Heights",
+    type: "Residential",
+    status: "Completed",
+    location: "17B, near Sachal Mor, Scheme-33, Karachi",
+    year: "2020",
+    size: "Apartment building",
+    summary: "A completed apartment building in Scheme-33, near Sachal Mor.",
+    highlights: ["Completed in 2020", "17B, near Sachal Mor", "Apartments"],
+    image: "/photos/residential-facade-dusk.jpg", // placeholder: replace with the real photo of Ali's Heights
+    alt: "Apartment building at dusk (representative image)",
+    gallery: [],
+  },
+  {
+    slug: "jiwani-heights",
+    name: "Jiwani Heights",
+    type: "Residential",
+    status: "Completed",
+    location: "17B, near Sachal Mor, Scheme-33, Karachi",
+    year: "2012",
+    size: "Apartment buildings",
+    summary: "One of our first completed apartment projects, in Scheme-33 near Sachal Mor.",
+    highlights: ["Completed in 2012", "17B, near Sachal Mor", "Apartments"],
+    image: "/photos/jiwani-heights.jpg",
+    alt: "Jiwani Heights apartment blocks on a paved lane under a cloudy sky",
+    gallery: [],
   },
   {
     slug: "ali-complex",
@@ -195,8 +217,8 @@ export const projectHref = (p: Project) => p.href ?? `/projects/${p.slug}`;
 
 /** Trust strip. Memberships and the registration year are from the client's form. */
 export const FACTS = [
-  { value: String(SITE.registered), label: "Registered company" },
-  { value: "ABAD", label: "Association of Builders & Developers" }, // CONFIRM full name and membership status
+  { value: "15+", label: "Years of experience" },
+  { value: "ABAD", label: "Member, F.M.2540" },
   { value: "PEC", label: "Pakistan Engineering Council" }, // CONFIRM registration type
   { value: String(PROJECTS.length), label: "Projects, finished and coming" },
 ] as const;
@@ -209,7 +231,7 @@ export const LEADERS = [
 
 /** SAMPLE company story: replace with the owner's own words. */
 export const STORY = [
-  "Ali Zeeshan Enterprises is a Karachi builder and real estate developer, registered in 2019. We build commercial buildings and residential projects, and we sell them ourselves, so buyers deal with one company from the first visit to the keys.",
+  "Ali Zeeshan Enterprises is a Karachi builder and real estate developer with 15+ years of experience. We build commercial buildings and residential apartments, and we sell them ourselves, so buyers deal with one company from the first visit to the keys.",
   "Our newest project, Ali's Twin Tower in Scheme-33, brings luxury apartments to families who want more space, better finishes and a payment plan they can follow.",
 ];
 
@@ -234,7 +256,7 @@ export const WHY_US = [
   { title: "One company from land to keys", text: "We develop, build and sell our own projects. You deal with us, not a chain of agents." },
   { title: "Prices written down", text: "Every Twin Tower apartment type has a full payment schedule: booking, instalments, finishing and possession." },
   { title: "A way to pay that fits", text: "60 monthly instalments, a bank loan option and 10% off for full cash payment at booking." },
-  { title: "Registered and answerable", text: `Registered in ${SITE.registered}. Member of ABAD and PEC. The booking office is open ${SITE.hours}.` },
+  { title: "Registered and answerable", text: `${SITE.experience} of experience. Member of ABAD and PEC. The office is open ${SITE.hours}.` },
 ] as const;
 
 export const BUY_STEPS = [
@@ -242,7 +264,7 @@ export const BUY_STEPS = [
   { title: "Choose your apartment", text: "Compare Type A, B and C by rooms, size and total cost. The project site has the floor plans." },
   { title: "Book with the booking amount", text: "You pay the booking amount and sign the application form. The unit stays provisional until full payment is received." },
   { title: "Follow the payment schedule", text: "Pay on allocation, confirmation and start of work, then monthly and half-yearly instalments and the slab payments. Instalments are due by the 10th of each month." },
-  { title: "Finishing and possession", text: "The last payments fall on finishing and possession. Ask the booking office for the handover timeline." },
+  { title: "Finishing and possession", text: "The last payments fall on finishing and possession. Ali's Twin Tower handover is expected in 2031." },
 ] as const;
 
 /** SAMPLE: confirm the real checklist with the booking office. */
@@ -265,12 +287,12 @@ export const PAYMENT_BASICS = [
 
 /** Company-level FAQ. Answers use confirmed facts; anything unknown points to the booking office. */
 export const FAQ: { q: string; a: string; group: "Buying" | "Payment" | "Company" }[] = [
-  { group: "Company", q: "Who is Ali Zeeshan Enterprises?", a: `We are a Karachi builder and real estate developer, registered in ${SITE.registered}. We are members of ABAD and PEC.` },
+  { group: "Company", q: "Who is Ali Zeeshan Enterprises?", a: `We are a Karachi builder and real estate developer, with ${SITE.experience} of experience. We are members of ABAD and PEC.` },
   { group: "Company", q: "Which project can I book now?", a: "Ali's Twin Tower in Scheme-33, Karachi. It has 3, 4 and 5 room apartments. Floor plans and payment plans are on the project site." },
-  { group: "Company", q: "Where is the booking office?", a: `${SITE.address.replace(/^Booking office:\s*/, "")}. It is open ${SITE.hours}. Call ${SITE.phone}.` },
+  { group: "Company", q: "Where is your office?", a: `${SITE.address}. It is open ${SITE.hours}. Call ${SITE.phone}.` },
   { group: "Buying", q: "Can I visit before I book?", a: "Yes. Use Book a site visit, call, or message us on WhatsApp. Tell us a day and time and the booking office will confirm." },
   { group: "Buying", q: "What happens after I book?", a: "Your unit is allocated provisionally. It stays provisional until the company receives full and final payment, as the payment schedule states." },
-  { group: "Buying", q: "When will I get possession?", a: "Ask the booking office for the current handover timeline. We do not publish a date on this site until it is confirmed." },
+  { group: "Buying", q: "When will I get possession?", a: "Handover of Ali's Twin Tower is expected in 2031. The booking office can tell you the current progress." },
   { group: "Payment", q: "How do the instalments work?", a: "After booking, allocation, confirmation and start of work, you pay 60 monthly and 10 half-yearly instalments, plus 12 slab-casting payments, then the finishing and possession payments. Monthly instalments are due by the 10th." },
   { group: "Payment", q: "Is a bank loan possible?", a: "Each Twin Tower payment schedule shows an expected bank loan figure. Ask the booking office for the loan steps that apply to you." },
   { group: "Payment", q: "Is there a discount for cash?", a: "Yes. 10% off for full cash payment at the time of booking. Discounts depend on regular payment and are adjusted in the final instalments." },
@@ -280,18 +302,17 @@ export const FAQ: { q: string; a: string; group: "Buying" | "Payment" | "Company
 /** Values stated as things we do. Wording comes from the brochure's values; confirm with the client. */
 export const VALUES_ACTIONS = [
   { title: "We put prices in writing", text: "Each apartment type has a payment schedule you can read before you decide." },
-  { title: "We answer by phone", text: `Call ${SITE.phone} between ${SITE.hours}. A person from the booking office picks up.` },
+  { title: "We answer by phone", text: `Call ${SITE.phone}, open ${SITE.hours}. A person from the booking office picks up.` },
   { title: "We build to be handed over", text: "The aim is on-time delivery and long-term relationships with our buyers." },
   { title: "We say what we do not know yet", text: "If a date or detail is not confirmed, this site says so and points you to the booking office." },
 ] as const;
 
-/** Timeline. Only 2019 and the Twin Tower launch are from the client; other years are SAMPLE. */
+/** Timeline. Completion years are confirmed by the client. */
 export const TIMELINE: { when: string; title: string; text: string; sample?: boolean }[] = [
-  { when: String(SITE.registered), title: "Company registered", text: "Ali Zeeshan Enterprises starts as a Karachi builder and developer." },
-  { when: "2020", title: "Ali Complex", text: "Shops and offices on a busy road.", sample: true },
-  { when: "2021", title: "Ali's Tower", text: "A mid-rise commercial tower.", sample: true },
-  { when: "2022", title: "Zeeshan Pride", text: "A family apartment building.", sample: true },
-  { when: "Now", title: "Ali's Twin Tower", text: "Apartments in Scheme-33, open for booking." },
+  { when: "2012", title: "Jiwani Heights", text: "Completed apartments in Scheme-33." },
+  { when: "2020", title: "Ali's Heights", text: "Completed apartments in Scheme-33." },
+  { when: "2025", title: "Ali's Tower", text: "Completed tower at 17B, near Sachal Mor, Scheme-33." },
+    { when: "Now", title: "Ali's Twin Tower", text: "Apartments in Scheme-33, open for booking." },
 ];
 
 export type Update = { slug: string; title: string; date?: string; project: string; text: string; sample?: boolean; image?: string; alt?: string };
@@ -372,19 +393,6 @@ export const IMAGE_MAP: Record<string, ProjectImageEntry> = {
       { src: "/photos/interior-lounge.jpg", alt: "Finished apartment living room with warm ceiling cove lighting and wood panelling" }, // SAMPLE
       { src: "/photos/interior-window.jpg", alt: "Quiet residential living room with floor-to-ceiling windows" }, // SAMPLE
       { src: "/photos/apartments.jpg", alt: "Detailed concrete and glass apartment facade" }, // SAMPLE
-    ],
-  },
-  "alis-tower": {
-    banner: "/photos/office-glass.jpg", // SAMPLE
-    bannerAlt: "Curved glass commercial office building facade at dusk", // SAMPLE
-    bannerPos: "50% 45%",
-    card: "/photos/office-glass.jpg", // SAMPLE
-    cardAlt: "Curved glass office building", // SAMPLE
-    cardPos: "50% 45%",
-    gallery: [
-      { src: "/photos/plaza-glass-sunset.jpg", alt: "Curved commercial glass facade reflecting warm sunset light" }, // SAMPLE
-      { src: "/photos/structure-concrete.jpg", alt: "Reinforced concrete building frame with steel formwork" }, // SAMPLE
-      { src: "/photos/planning-desk.jpg", alt: "Hands reviewing printed architectural floor plans with a scale ruler and pencil" }, // SAMPLE
     ],
   },
   "ali-complex": {
