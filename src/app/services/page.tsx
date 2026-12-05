@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CompanyShell from "@/components/company/Shell";
 import StepRail from "@/components/company/StepRail";
-import { CompanyCta, CompanyPageHero, SecHead, ServiceCards, Tag, VisitSection } from "@/components/company/Parts";
+import { CompanyCta, CompanyPageHero, SecHead, ServiceCards, VisitSection } from "@/components/company/Parts";
 import s from "@/components/site.module.css";
 import { PROCESS } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
@@ -32,10 +32,8 @@ export default function ServicesPage() {
       </section>
       <section className={`${s.sec} ${s.secTint}`}>
         <div className={s.wrap}>
-          <SecHead eyebrow="How a project runs" title="From plot to keys in five steps.">
-            <p className={s.sampleNote}>
-              <Tag>Sample steps</Tag> The exact stages for each project are confirmed by the booking office.
-            </p>
+          <SecHead eyebrow="How buying works" title="From first visit to keys.">
+            <p className={s.body}>The exact stages for each project are confirmed by the office.</p>
           </SecHead>
           <StepRail steps={PROCESS} />
         </div>

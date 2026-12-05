@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import CompanyShell from "@/components/company/Shell";
 import CompanyForm from "@/components/company/Form";
-import { CompanyPageHero, ContactCard, OfficeCard, Tag } from "@/components/company/Parts";
+import { CompanyPageHero, ContactCard, OfficeCard } from "@/components/company/Parts";
 import s from "@/components/site.module.css";
 import c from "@/components/company/company.module.css";
-import { SITE, TOWER_OFFICE } from "@/lib/site";
+import { SITE } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -39,8 +39,8 @@ export default function ContactPage() {
         <div className={s.wrap} data-r>
           <div className={`${s.mapFrame} ${c.map}`}>
             <iframe
-              title="Map of the booking office in Scheme-33, Karachi"
-              src={TOWER_OFFICE.mapEmbed}
+              title="Map of the office near Jamali Bridge, Scheme-33, Karachi"
+              src={SITE.mapEmbed}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
@@ -48,7 +48,7 @@ export default function ContactPage() {
           </div>
           <OfficeCard />
           <p className={s.sampleNote}>
-            Open {SITE.hours}. <Tag>Confirm days</Tag>
+            Open {SITE.hours}.
           </p>
         </div>
       </section>

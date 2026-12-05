@@ -47,7 +47,6 @@ export function companyLd() {
         logo: abs("/brand/logo-light.png"),
         telephone: SITE.phone,
         email: SITE.email,
-        foundingDate: String(SITE.registered),
         address,
         areaServed: SITE.area,
         memberOf: [

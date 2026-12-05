@@ -18,12 +18,12 @@ import {
   VALUES_ACTIONS,
   WHY_US,
 } from "@/lib/company";
-import { APARTMENTS, SITE, TOWER_OFFICE, TT, rs, waLink } from "@/lib/site";
+import { APARTMENTS, SITE, TT, rs, waLink } from "@/lib/site";
 import { breadcrumbLd } from "@/lib/seo";
 import s from "@/components/site.module.css";
 import c from "./company.module.css";
 
-const OFFICE = SITE.address.replace(/^Booking office:\s*/, "");
+const OFFICE = SITE.address;
 
 /** Small dashed tag on dummy (sample) details, so they are easy to spot and replace. */
 export function Tag({ children = "Sample details", dark }: { children?: React.ReactNode; dark?: boolean }) {
@@ -163,11 +163,8 @@ export function CompanyStory() {
               {p}
             </p>
           ))}
-          <p className={s.sampleNote}>
-            <Tag>Sample wording</Tag> This story is placeholder text until the owners send their own.
-          </p>
           <ul className={s.uniq}>
-            {[`Registered ${SITE.registered}`, "ABAD member", "PEC registered", "Commercial & residential"].map((f) => (
+            {[`${SITE.experience} of experience`, "ABAD member", "PEC registered", "Commercial & residential"].map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -311,7 +308,7 @@ export function OfficeCard() {
         <MapPin size={26} strokeWidth={1.8} aria-hidden="true" />
       </span>
       <div className={s.locText}>
-        <p className={`${s.eyebrow} ${s.eyebrowDark}`}>Booking office</p>
+        <p className={`${s.eyebrow} ${s.eyebrowDark}`}>Our office</p>
         <h3>{SITE.name}</h3>
         <p>
           {OFFICE} · Open {SITE.hours}
@@ -321,7 +318,7 @@ export function OfficeCard() {
         </p>
       </div>
       <div className={s.ctaRow}>
-        <a className={`${s.btn} ${s.btnGold}`} href={TOWER_OFFICE.mapsHref} target="_blank" rel="noopener noreferrer">
+        <a className={`${s.btn} ${s.btnGold}`} href={SITE.mapsHref} target="_blank" rel="noopener noreferrer">
           <MapPin size={18} aria-hidden="true" />
           Open in Google Maps
         </a>
@@ -472,7 +469,7 @@ export function CompanyCta({
 export function ContactCard({ title = "Talk to the booking office." }: { title?: string }) {
   const rows = [
     { icon: Phone, label: "Call", value: SITE.phone, href: SITE.phoneHref },
-    { icon: MapPin, label: "Booking office", value: OFFICE, href: TOWER_OFFICE.mapsHref },
+    { icon: MapPin, label: "Office", value: OFFICE, href: SITE.mapsHref },
     { icon: Clock, label: "Office hours", value: SITE.hours },
     { icon: Mail, label: "Email", value: SITE.email, href: `mailto:${SITE.email}` },
   ];
@@ -595,11 +592,11 @@ export function AboutStory() {
             <Image src="/photos/planning-desk.jpg" alt="Hands marking apartment floor plans with a scale ruler (representative image)" fill sizes="(max-width: 900px) 40vw, 18vw" style={{ objectFit: "cover" }} />
           </div>
           <div className={s.badge}>
-            <b>{SITE.registered}</b>
+            <b>15+</b>
             <span>
-              Registered
+              Years of
               <br />
-              company
+              experience
             </span>
           </div>
         </div>
@@ -612,9 +609,6 @@ export function AboutStory() {
               {p}
             </p>
           ))}
-          <p className={s.sampleNote}>
-            <Tag>Sample wording</Tag> This story is placeholder text until the owners send their own.
-          </p>
           <ul className={s.uniq}>
             {["ABAD member", "PEC registered", "Commercial & residential"].map((f) => (
               <li key={f}>{f}</li>
@@ -692,29 +686,31 @@ export function PeopleSection() {
         <div className={s.secHead} style={{ marginTop: "clamp(64px, 8vw, 104px)" }} data-r>
           <div>
             <p className={s.eyebrow}>Memberships</p>
-            <h2 className={s.h2}>Registered with the bodies buyers look for.</h2>
+            <h2 className={s.h2}>Memberships buyers look for.</h2>
           </div>
         </div>
         <ul className={c.cards3}>
           {[
-            { abbr: "ABAD", name: "Association of Builders & Developers of Pakistan", text: "We are members of ABAD.", tag: "Confirm membership number" },
+            { abbr: "ABAD", name: "Association of Builders & Developers of Pakistan", text: "We are members of ABAD. Membership no. F.M.2540." },
             { abbr: "PEC", name: "Pakistan Engineering Council", text: "We are registered with PEC.", tag: "Confirm registration category" },
           ].map((m) => (
             <li key={m.abbr} className={c.card} data-r>
               <span className={c.cardBig}>{m.abbr}</span>
               <h3>{m.name}</h3>
               <p>{m.text}</p>
-              <p>
-                <Tag>{m.tag}</Tag>
-              </p>
+              {m.tag && (
+                <p>
+                  <Tag>{m.tag}</Tag>
+                </p>
+              )}
             </li>
           ))}
           <li className={c.card} data-r>
             <span className={s.checkIcon}>
               <BadgeCheck size={18} strokeWidth={2.2} aria-hidden="true" />
             </span>
-            <h3>Registered in {SITE.registered}</h3>
-            <p>{SITE.name} is a registered company, based in {SITE.area}.</p>
+            <h3>{SITE.experience} of experience</h3>
+            <p>{SITE.name} builds and sells apartments and commercial buildings in {SITE.area}.</p>
           </li>
         </ul>
       </div>
@@ -727,7 +723,7 @@ export function TimelineSection() {
   return (
     <section className={`${s.sec} ${s.secDark}`}>
       <div className={s.wrap}>
-        <SecHead eyebrow="Timeline" title="From registration to Ali's Twin Tower." dark>
+        <SecHead eyebrow="Timeline" title="From Jiwani Heights to Ali's Twin Tower." dark>
           <p className={s.body}>Years marked as sample are placeholders until the company confirms them.</p>
         </SecHead>
         <ol className={c.timeline}>
