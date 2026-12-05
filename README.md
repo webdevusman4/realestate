@@ -25,13 +25,13 @@ npm run build      # production build (fully static)
 
 | Company site (Twin Tower layouts, black & gold) | Content |
 | --- | --- |
-| `/` | Hero over a warm dusk photo with a floating facts card (2019, ABAD, PEC, 6 projects), keyword marquee, company story, project photo tiles with status & type filters (dark band), why buy from us, Ali's Twin Tower teaser, Twin Tower payment cards, services, 5-step buying rail, booking office card + call/WhatsApp band, 6 FAQs, black closing band |
+| `/` | Hero over a warm dusk photo with a floating facts card (15+ years, ABAD, PEC, 5 projects), keyword marquee, company story, project photo tiles with status & type filters (dark band), why buy from us, Ali's Twin Tower teaser, Twin Tower payment cards, services, 5-step buying rail, booking office card + call/WhatsApp band, 6 FAQs, black closing band |
 | `/projects` | Photo banner, filterable project tiles, Twin Tower teaser, booking office, CTA |
 | `/projects/[slug]` | Photo banner, facts & highlights, gallery, contact card + enquiry form, related projects (dark band), CTA |
 | `/payment-plans` | Six payment basics, Type A/B/C comparison table (dark band, from `APARTMENTS`), payment cards, extra charges & notes, call/WhatsApp band, CTA |
 | `/buying-guide` | 5-step rail, payment basics, document checklist, possession (dark band), 6 FAQs, CTA |
-| `/about` | Story collage with 2019 badge, how we work (icon cards), leadership, ABAD & PEC memberships, timeline (dark band), booking office, CTA |
-| `/services` | 4 service photo cards with tags & links, 5-step project rail, booking office, CTA |
+| `/about` | Story collage with a 15+ years badge, how we work (icon cards), leadership, ABAD & PEC memberships, timeline (dark band), booking office, CTA |
+| `/services` | 4 service photo cards with tags & links, 5-step buying rail, booking office, CTA |
 | `/updates` | Booking announcement (real) + example post format as photo cards |
 | `/contact` | Contact card + validated site-visit form, map, booking office card |
 | `/faq` | Grouped accordion (Company, Buying, Payment) + `FAQPage` JSON-LD |
@@ -51,19 +51,24 @@ npm run build      # production build (fully static)
 ## Real vs dummy content
 
 **Real (confirmed by the client):**
-- Company name `Ali Zeeshan Enterprises`, `"Builder & Real Estate Developer"`, registered `2019`
-- Memberships: `ABAD` and `PEC` (membership numbers/categories to confirm)
-- Phone `+92 320 9281567`, booking office `Plot 25-B, Scheme-33, Karachi`, hours `10:00 am – 8:00 pm` (days to confirm)
-- Services: `Commercial Buildings`, `Real Estate Development`
-- Project names: `Ali's Twin Tower`, `Zeeshan Pride`, `Ali's Tower`, `Ali Complex`, `Ali's Bridge View`, `Ali Skyline`
+- Company name `Ali Zeeshan Enterprises`, `"Builder & Real Estate Developer"`, `15+ years of experience` (the registration year is not shown)
+- Memberships: `ABAD` (no. `F.M.2540`) and `PEC` (registration category still to confirm)
+- Phone `+92 320 9281567`; office `Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33, Karachi`; open `7 days a week, 10:00 am – 8:00 pm`
+- Emails: `info@alizeeshanenterprises.com` (company), `alitwintower@alizeeshanenterprises.com` (Twin Tower), `sales@alizeeshanenterprises.com`; domain `alizeeshanenterprises.com`
+- Services: Commercial Buildings, Real Estate Development, Residential Apartments
+- Projects: `Ali's Twin Tower` (booking, handover expected 2031), `Ali's Tower` (completed 2025), `Ali's Heights` (completed 2020), `Jiwani Heights` (completed 2012), all three at 17B near Sachal Mor, Scheme-33; `Ali's Bridge View` (upcoming, near Jamali Bridge, Scheme-33)
+- Photos of Ali's Tower, Ali's Heights and Jiwani Heights
 - Owner names: `Kamran Ali Khan`, `Shariq Aziz` (roles are sample placeholders)
-- All `Ali's Twin Tower` pricing, payment schedules, floor plans, features and FAQ in `src/lib/site.ts` and `src/lib/plans.ts`
+- All `Ali's Twin Tower` pricing, payment schedules, floor plans, features and FAQ in `src/lib/site.ts` and `src/lib/plans.ts`. Type A has 4 bathrooms and the building has a standby generator (confirmed). The Type C "On finishing" amount (Rs 600,000) is still to confirm.
 
-**Dummy / placeholder (tagged `sample: true` in `src/lib/company.ts` and badged with `<Tag>` in UI):**
-- Project sizes, years, locations and summaries for all 5 non-tower projects (`Zeeshan Pride`, `Ali's Tower`, `Ali Complex`, `Ali's Bridge View`, `Ali Skyline`)
-- Company story (`STORY`), director roles, timeline years `2020`–`2022`, `Residential Apartments` and `Booking & Sales Support` wording, `PROCESS` steps
+**Still placeholder:**
+- Ali's Bridge View image (stock photo), director roles, `Booking & Sales Support` wording
 - Document checklist on `/buying-guide`, two example progress posts on `/updates`
-- Draft email `info@alizeeshan.pk`, ABAD/PEC registration numbers, `/privacy` and `/terms` drafts (awaiting lawyer review)
+- `/privacy` and `/terms` drafts (awaiting lawyer review), the exact office map pin, the PEC category, and whether the WhatsApp number matches the phone number
+
+## Forms and email
+
+Both forms post to Netlify Forms (registered in `public/__forms.html`): `company-visit` (company site) and `twin-tower` (Twin Tower site). Who receives the emails is set in the Netlify dashboard under Forms, then Form notifications.
 
 ## Images & how to swap in real photos
 
