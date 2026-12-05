@@ -9,7 +9,7 @@ export const SITE = {
   tagline: "Builders & Real Estate Developers", // from the client's form: "Builder & Real Estate Developer"
   url: "https://alizeeshanenterprises.com", // confirmed by the client
   description:
-    "Ali Zeeshan Enterprises is a Karachi builder and real estate developer, delivering commercial buildings and residential projects such as Ali's Twin Tower.",
+    "Ali Zeeshan Enterprises is a Karachi-based builder and real estate developer, delivering commercial buildings and residential projects such as Ali's Twin Tower.",
   phone: "+92 320 9281567", // CONFIRM: this is the Twin Tower site office mobile from the brochure
   phoneHref: "tel:+923209281567",
   whatsappHref: "https://wa.me/923209281567", // CONFIRM: same number on WhatsApp?
