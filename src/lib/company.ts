@@ -46,7 +46,7 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export const PROJECT_FILTERS = ["All", "Now booking", "Completed", "Upcoming"] as const;
+export const PROJECT_FILTERS = ["All", "Now booking", "Completed"] as const;
 export type ProjectStatus = "Now booking" | "Completed" | "Upcoming";
 
 export type Project = {
@@ -92,26 +92,6 @@ export const PROJECTS: Project[] = [
     href: TT,
   },
   {
-    slug: "zeeshan-pride",
-    name: "Zeeshan Pride",
-    type: "Residential",
-    status: "Completed",
-    location: "Karachi", // SAMPLE
-    year: "2022", // SAMPLE
-    size: "12 floors · 48 apartments", // SAMPLE
-    summary: "A family apartment building with covered parking, lifts and a quiet entrance lobby.", // SAMPLE
-    highlights: ["2 and 3 bedroom layouts", "Covered parking", "Lifts and 24/7 security"],
-    image: "/photos/apartments.jpg",
-    alt: "Apartment building with balconies",
-    pos: "50% 40%",
-    gallery: [
-      { src: "/photos/interior-lounge.jpg", alt: "Finished living room with a sofa and wall panels" },
-      { src: "/photos/interior-window.jpg", alt: "Living room with floor-to-ceiling windows" },
-      { src: "/photos/house-modern.jpg", alt: "Modern building with a pool" },
-    ],
-    sample: true,
-  },
-  {
     slug: "alis-tower",
     name: "Ali's Tower",
     type: "Residential",
@@ -152,63 +132,6 @@ export const PROJECTS: Project[] = [
     image: "/photos/jiwani-heights.jpg",
     alt: "Jiwani Heights apartment blocks on a paved lane under a cloudy sky",
     gallery: [],
-  },
-  {
-    slug: "ali-complex",
-    name: "Ali Complex",
-    type: "Commercial",
-    status: "Completed",
-    location: "Karachi", // SAMPLE
-    year: "2020", // SAMPLE
-    size: "4 floors · shops and offices", // SAMPLE
-    summary: "A shopping and office complex on a busy road, with wide frontage and customer parking.", // SAMPLE
-    highlights: ["Shops with wide frontage", "Offices upstairs", "Customer parking"],
-    image: "/photos/commercial-facade.jpg",
-    alt: "Commercial building with a curved timber facade",
-    gallery: [
-      { src: "/photos/office-glass.jpg", alt: "Office building with a glass facade" },
-      { src: "/photos/structure-crane.jpg", alt: "Crane beside a building under construction" },
-      { src: "/photos/engineer-site.jpg", alt: "Construction crew on site" },
-    ],
-    sample: true,
-  },
-  {
-    slug: "alis-bridge-view",
-    name: "Ali's Bridge View",
-    type: "Residential",
-    status: "Upcoming",
-    location: "Karachi", // SAMPLE
-    year: "Coming soon", // SAMPLE
-    size: "Apartments (details to follow)", // SAMPLE
-    summary: "Our next residential project. Details, plans and prices will be announced soon.", // SAMPLE
-    highlights: ["Launch details to follow", "Register your interest", "Updates by call or WhatsApp"],
-    image: "/photos/hero-crane-sunset.jpg",
-    alt: "Crane against a sunset sky over a building site",
-    gallery: [
-      { src: "/photos/cranes-city.jpg", alt: "Tower cranes over buildings at dusk" },
-      { src: "/photos/structure-crane.jpg", alt: "Crane beside a building under construction" },
-      { src: "/photos/architect-drafting.jpg", alt: "Architect drafting a building plan" },
-    ],
-    sample: true,
-  },
-  {
-    slug: "ali-skyline",
-    name: "Ali Skyline",
-    type: "Commercial",
-    status: "Upcoming",
-    location: "Karachi", // SAMPLE
-    year: "Coming soon", // SAMPLE
-    size: "Details to follow", // SAMPLE
-    summary: "A future high-rise development. Location, plans and launch date will be shared soon.", // SAMPLE
-    highlights: ["Launch details to follow", "Register your interest", "Updates by call or WhatsApp"],
-    image: "/photos/cranes-city.jpg",
-    alt: "Tower cranes over buildings under construction at dusk",
-    gallery: [
-      { src: "/photos/hero-crane-sunset.jpg", alt: "Crane against a sunset sky" },
-      { src: "/photos/office-glass.jpg", alt: "Office building with a glass facade" },
-      { src: "/photos/blueprints-team.jpg", alt: "Engineers reviewing drawings" },
-    ],
-    sample: true,
   },
 ];
 
@@ -381,58 +304,6 @@ export const IMAGE_MAP: Record<string, ProjectImageEntry> = {
     cardPos: "50% 40%",
     gallery: [],
     isArtistImpression: true,
-  },
-  "zeeshan-pride": {
-    banner: "/photos/residential-facade-dusk.jpg", // SAMPLE
-    bannerAlt: "Sandstone and concrete apartment building with recessed balconies at dusk", // SAMPLE
-    bannerPos: "50% 45%",
-    card: "/photos/apartments.jpg", // SAMPLE
-    cardAlt: "Modern concrete apartment facade with glass windows", // SAMPLE
-    cardPos: "50% 40%",
-    gallery: [
-      { src: "/photos/interior-lounge.jpg", alt: "Finished apartment living room with warm ceiling cove lighting and wood panelling" }, // SAMPLE
-      { src: "/photos/interior-window.jpg", alt: "Quiet residential living room with floor-to-ceiling windows" }, // SAMPLE
-      { src: "/photos/apartments.jpg", alt: "Detailed concrete and glass apartment facade" }, // SAMPLE
-    ],
-  },
-  "ali-complex": {
-    banner: "/photos/commercial-facade.jpg", // SAMPLE
-    bannerAlt: "Commercial building with vertical warm timber-toned louvres", // SAMPLE
-    bannerPos: "50% 42%",
-    card: "/photos/commercial-facade.jpg", // SAMPLE
-    cardAlt: "Commercial plaza facade", // SAMPLE
-    cardPos: "50% 42%",
-    gallery: [
-      { src: "/photos/plaza-glass-sunset.jpg", alt: "Commercial glass facade reflecting golden sunset tones" }, // SAMPLE
-      { src: "/photos/structure-crane.jpg", alt: "Multi-storey reinforced concrete structure with a tower crane above" }, // SAMPLE
-      { src: "/photos/structure-concrete.jpg", alt: "Multi-storey concrete slab construction frame" }, // SAMPLE
-    ],
-  },
-  "alis-bridge-view": {
-    banner: "/photos/hero-crane-sunset.jpg", // SAMPLE
-    bannerAlt: "Tower crane silhouetted against a warm sunset sky over a rising building", // SAMPLE
-    bannerPos: "50% 45%",
-    card: "/photos/hero-crane-sunset.jpg", // SAMPLE
-    cardAlt: "Construction crane silhouetted at sunset", // SAMPLE
-    cardPos: "50% 45%",
-    gallery: [
-      { src: "/photos/cranes-golden-hour.jpg", alt: "Tower cranes over a rising multi-storey building at golden hour" }, // SAMPLE
-      { src: "/photos/structure-crane.jpg", alt: "Concrete structure frame beside a tower crane" }, // SAMPLE
-      { src: "/photos/planning-desk.jpg", alt: "Hands marking residential floor plans on an oak drafting desk" }, // SAMPLE
-    ],
-  },
-  "ali-skyline": {
-    banner: "/photos/cranes-city.jpg", // SAMPLE
-    bannerAlt: "Twin tower cranes over modern city buildings at dusk", // SAMPLE
-    bannerPos: "50% 45%",
-    card: "/photos/cranes-city.jpg", // SAMPLE
-    cardAlt: "City development skyline with cranes at dusk", // SAMPLE
-    cardPos: "50% 45%",
-    gallery: [
-      { src: "/photos/skyline-cranes-amber.jpg", alt: "Urban skyline and tower cranes against an amber sunset sky" }, // SAMPLE
-      { src: "/photos/plaza-glass-sunset.jpg", alt: "Commercial glass curtain wall reflecting dusk sunlight" }, // SAMPLE
-      { src: "/photos/planning-desk.jpg", alt: "Hands reviewing printed architectural drawings" }, // SAMPLE
-    ],
   },
 };
 
