@@ -46,7 +46,7 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export const PROJECT_FILTERS = ["All", "Now booking", "Completed"] as const;
+export const PROJECT_FILTERS = ["All", "Now booking", "Completed", "Upcoming"] as const;
 export type ProjectStatus = "Now booking" | "Completed" | "Upcoming";
 
 export type Project = {
@@ -111,10 +111,10 @@ export const PROJECTS: Project[] = [
     type: "Residential",
     status: "Completed",
     location: "17B, near Sachal Mor, Scheme-33, Karachi",
-    year: "2020",
+    year: "2022",
     size: "Apartment building",
     summary: "A completed apartment building in Scheme-33, near Sachal Mor.",
-    highlights: ["Completed in 2020", "17B, near Sachal Mor", "Apartments"],
+    highlights: ["Completed in 2022", "17B, near Sachal Mor", "Apartments"],
     image: "/photos/residential-facade-dusk.jpg", // placeholder: replace with the real photo of Ali's Heights
     alt: "Apartment building at dusk (representative image)",
     gallery: [],
@@ -131,6 +131,20 @@ export const PROJECTS: Project[] = [
     highlights: ["Completed in 2012", "17B, near Sachal Mor", "Apartments"],
     image: "/photos/jiwani-heights.jpg",
     alt: "Jiwani Heights apartment blocks on a paved lane under a cloudy sky",
+    gallery: [],
+  },
+  {
+    slug: "alis-bridge-view",
+    name: "Ali's Bridge View",
+    type: "Residential",
+    status: "Upcoming",
+    location: "Near Jamali Bridge, Scheme-33, Karachi",
+    year: "Coming soon",
+    size: "Details to follow",
+    summary: "Our upcoming project near Jamali Bridge in Scheme-33. Details, plans and prices will be announced at launch.",
+    highlights: ["Near Jamali Bridge, Scheme-33", "Launch details to follow", "Updates by call or WhatsApp"],
+    image: "/photos/hero-crane-sunset.jpg", // placeholder: replace with a real image
+    alt: "Crane against a sunset sky over a building site (representative image)",
     gallery: [],
   },
 ];
@@ -233,7 +247,7 @@ export const VALUES_ACTIONS = [
 /** Timeline. Completion years are confirmed by the client. */
 export const TIMELINE: { when: string; title: string; text: string; sample?: boolean }[] = [
   { when: "2012", title: "Jiwani Heights", text: "Completed apartments in Scheme-33." },
-  { when: "2020", title: "Ali's Heights", text: "Completed apartments in Scheme-33." },
+  { when: "2022", title: "Ali's Heights", text: "Completed apartments in Scheme-33." },
   { when: "2025", title: "Ali's Tower", text: "Completed tower at 17B, near Sachal Mor, Scheme-33." },
     { when: "Now", title: "Ali's Twin Tower", text: "Apartments in Scheme-33, open for booking." },
 ];
