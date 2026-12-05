@@ -2,8 +2,23 @@
 <html lang="en">
   <head><meta charset="utf-8" /><title>Forms</title></head>
   <body>
-    <!-- Registers the estimate form with Netlify Forms. The real form posts here from the client. -->
-    <form name="estimate" data-netlify="true" netlify-honeypot="company" hidden>
+    <!-- Registers the two site forms with Netlify Forms. The real forms post here from the client.
+         Set each form's email notifications in Netlify: Site configuration > Forms > Form notifications. -->
+    <form name="company-visit" data-netlify="true" netlify-honeypot="company" hidden>
+      <input name="company" />
+      <input name="source" />
+      <input name="name" />
+      <input name="phone" />
+      <input name="type" />
+      <input name="plot" />
+      <input name="city" />
+      <input name="email" />
+      <input name="project" />
+      <input name="visit_date" />
+      <input name="visit_time" />
+      <textarea name="message"></textarea>
+    </form>
+    <form name="twin-tower" data-netlify="true" netlify-honeypot="company" hidden>
       <input name="company" />
       <input name="source" />
       <input name="name" />

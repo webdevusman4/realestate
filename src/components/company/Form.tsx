@@ -61,7 +61,7 @@ export default function CompanyForm({
       el.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
-    data.set("form-name", "estimate");
+    data.set("form-name", "company-visit");
     setStatus("sending");
     try {
       const res = await fetch("/__forms.html", {
