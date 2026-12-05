@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Projects",
-  description: "Ali's Twin Tower, Zeeshan Pride, Ali's Tower, Ali Complex and our upcoming projects Ali's Bridge View and Ali Skyline.",
+  description: "Ali's Twin Tower, now booking in Scheme-33, and our completed projects Ali's Tower, Ali's Heights and Jiwani Heights.",
   path: "/projects",
 });
 
