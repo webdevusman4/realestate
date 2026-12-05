@@ -7,7 +7,7 @@ export const SITE = {
   name: "Ali Zeeshan Enterprises",
   short: "Ali Zeeshan",
   tagline: "Builders & Real Estate Developers", // from the client's form: "Builder & Real Estate Developer"
-  url: "https://alizeeshan.example", // CONFIRM: real domain
+  url: "https://alizeeshanenterprises.com", // confirmed by the client
   description:
     "Ali Zeeshan Enterprises is a Karachi builder and real estate developer, delivering commercial buildings and residential projects such as Ali's Twin Tower.",
   phone: "+92 320 9281567", // CONFIRM: this is the Twin Tower site office mobile from the brochure
