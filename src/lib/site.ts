@@ -13,7 +13,8 @@ export const SITE = {
   phone: "+92 320 9281567", // CONFIRM: this is the Twin Tower site office mobile from the brochure
   phoneHref: "tel:+923209281567",
   whatsappHref: "https://wa.me/923209281567", // CONFIRM: same number on WhatsApp?
-  email: "info@alizeeshan.pk", // CONFIRM: the form shows sales / info @ ali zeeshan enterprises, with no ending
+  email: "info@alizeeshanenterprises.com", // confirmed by the client
+  salesEmail: "sales@alizeeshanenterprises.com", // confirmed by the client
   hours: "7 days a week, 10:00 am – 8:00 pm", // confirmed by the client: open every day, no Friday break
   hoursOnly: "10:00 am – 8:00 pm",
   area: "Karachi",
@@ -316,7 +317,7 @@ export const TOWER_OFFICE = {
   mapsHref: "https://www.google.com/maps/search/?api=1&query=Sector+25B+Deh+Songhal+Sumaira+Chowk+Scheme+33+Karachi",
   /** Embeddable map (no API key). CONFIRM the pin lands on the site; send a Google Maps link or coordinates if not. */
   mapEmbed: "https://www.google.com/maps?q=Sector+25B+Deh+Songhal+Sumaira+Chowk+Scheme+33+Karachi&z=14&output=embed",
-  email: "info@alizeeshan.pk", // CONFIRM
+  email: "alitwintower@alizeeshanenterprises.com", // confirmed by the client
   hours: "7 days a week, 10:00 am – 8:00 pm", // confirmed by the client
 };
 

@@ -20,7 +20,7 @@ import s from "./site.module.css";
 type Status = "idle" | "sending" | "sent" | "error";
 
 /**
- * Free-estimate form. Posts to Netlify Forms (registered in public/__forms.html). On any other host the post
+ * Free-estimate form. Posts to the "twin-tower" Netlify form (registered in public/__forms.html). On any other host the post
  * fails and the visitor is offered the phone number and WhatsApp instead.
  */
 export default function EstimateForm({
@@ -37,7 +37,7 @@ export default function EstimateForm({
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    data.set("form-name", "estimate");
+    data.set("form-name", "twin-tower");
     setStatus("sending");
     try {
       const res = await fetch("/__forms.html", {
