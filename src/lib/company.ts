@@ -170,7 +170,7 @@ export const LEADERS = [
 
 /** SAMPLE company story: replace with the owner's own words. */
 export const STORY = [
-  "Ali Zeeshan Enterprises is a Karachi builder and real estate developer with 15+ years of experience. We build commercial buildings and residential apartments, and we sell them ourselves, so buyers deal with one company from the first visit to the keys.",
+  "Ali Zeeshan Enterprises is a Karachi-based builder and real estate developer with 15+ years of experience. We build commercial buildings and residential apartments, and we sell them ourselves, so buyers deal with one company from the first visit to the keys.",
   "Our newest project, Ali's Twin Tower in Scheme-33, brings luxury apartments to families who want more space, better finishes and a payment plan they can follow.",
 ];
 
@@ -226,7 +226,7 @@ export const PAYMENT_BASICS = [
 
 /** Company-level FAQ. Answers use confirmed facts; anything unknown points to the booking office. */
 export const FAQ: { q: string; a: string; group: "Buying" | "Payment" | "Company" }[] = [
-  { group: "Company", q: "Who is Ali Zeeshan Enterprises?", a: `We are a Karachi builder and real estate developer, with ${SITE.experience} of experience. We are members of ABAD and PEC.` },
+  { group: "Company", q: "Who is Ali Zeeshan Enterprises?", a: `We are a Karachi-based builder and real estate developer with ${SITE.experience} of experience. We are members of ABAD and PEC.` },
   { group: "Company", q: "Which project can I book now?", a: "Ali's Twin Tower in Scheme-33, Karachi. It has 3, 4 and 5 room apartments. Floor plans and payment plans are on the project site." },
   { group: "Company", q: "Where is your office?", a: `${SITE.address}. It is open ${SITE.hours}. Call ${SITE.phone}.` },
   { group: "Buying", q: "Can I visit before I book?", a: "Yes. Use Book a site visit, call, or message us on WhatsApp. Tell us a day and time and the booking office will confirm." },
