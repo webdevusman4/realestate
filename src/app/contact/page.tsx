@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Contact and site visits",
-  description: "Call, WhatsApp or request a site visit at the Ali Zeeshan Enterprises booking office in Scheme-33, Karachi. Open 10 am to 8 pm.",
+  description: "Call, WhatsApp or request a site visit at the Ali Zeeshan Enterprises booking office in Scheme-33, Karachi. Open 7 days a week, 10 am to 8 pm.",
   path: "/contact",
 });
 

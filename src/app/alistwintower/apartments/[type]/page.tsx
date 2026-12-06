@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { towerMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
@@ -20,10 +21,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { type } = await params;
   const apt = APARTMENTS.find((a) => a.slug === type);
   if (!apt) return {};
-  return {
+  return towerMeta({
     title: `${apt.type}: ${apt.rooms}-room apartment`,
     description: `${apt.headline} Total cost ${rs(apt.total)}. Floor plan and full payment schedule.`,
-  };
+    path: `/apartments/${apt.slug}`,
+  });
 }
 
 export default async function ApartmentPage({ params }: { params: Promise<Params> }) {

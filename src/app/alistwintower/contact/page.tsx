@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { towerMeta } from "@/lib/seo";
 import EstimateForm from "@/components/EstimateForm";
 import { PageHero } from "@/components/PageParts";
 import { TowerContactDetails } from "@/components/TowerParts";
 import { TOWER_OFFICE, TT } from "@/lib/site";
 import s from "@/components/site.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = towerMeta({
   title: "Book a visit",
   description: "Call, WhatsApp or send the form to book a visit to Ali's Twin Tower or ask for prices.",
-};
+  path: "/contact",
+});
 
 const TYPES = ["Apartment: Type A (3 bedrooms)", "Apartment: Type B (2 bedrooms)", "Apartment: Type C (1 bedroom)", "Showroom / commercial", "Something else"];
 

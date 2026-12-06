@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { towerMeta } from "@/lib/seo";
 import { LocationCard, PageHero } from "@/components/PageParts";
 import { TowerCta } from "@/components/TowerParts";
 import { TOWER_OFFICE, TT } from "@/lib/site";
 import s from "@/components/site.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = towerMeta({
   title: "Location",
   description: "Visit the Ali's Twin Tower site office at Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33, Karachi.",
-};
+  path: "/location",
+});
 
 export default function LocationPage() {
   return (

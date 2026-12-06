@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${p.name}: ${p.status.toLowerCase()} ${p.type.toLowerCase()} project`,
     description: `${p.summary} By ${SITE.name}.`,
     path: `/projects/${p.slug}`,
+    image: { url: IMAGE_MAP[p.slug]?.card ?? p.image, alt: p.alt },
   });
 }
 
