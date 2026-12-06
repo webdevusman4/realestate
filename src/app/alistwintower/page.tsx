@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { towerMeta } from "@/lib/seo";
 import { Check } from "lucide-react";
 import { Marquee } from "@/components/Sections";
 import { Amenities, ApartmentCards, BookBand, Faq, Lifestyle, LocationCard, ProjectStory } from "@/components/PageParts";
@@ -8,6 +9,11 @@ import Link from "next/link";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = {
+  ...towerMeta({
+    title: "Luxury Apartments in Scheme-33, Karachi",
+    description: `${TWIN_TOWER.summary} Now booking, with 60 monthly instalments and a bank loan option.`,
+    path: "",
+  }),
   title: { absolute: "Ali's Twin Tower | Luxury Apartments in Scheme-33, Karachi" },
 };
 

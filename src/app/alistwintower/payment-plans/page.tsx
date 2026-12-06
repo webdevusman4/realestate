@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { towerMeta } from "@/lib/seo";
 import Link from "next/link";
 import { BookBand, PageHero, PaymentNotes, PaymentSchedule } from "@/components/PageParts";
 import { APARTMENTS, TT, rs } from "@/lib/site";
 import s from "@/components/site.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = towerMeta({
   title: "Payment plans",
   description: "Full payment schedules for Type A, B and C: booking, 60 monthly instalments, half-yearly instalments, loan option and 10% off for cash.",
-};
+  path: "/payment-plans",
+});
 
 export default function PaymentPlansPage() {
   return (

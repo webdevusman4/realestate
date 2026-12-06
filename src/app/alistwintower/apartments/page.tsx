@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { towerMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ApartmentCards, BookBand, PageHero } from "@/components/PageParts";
 import { APARTMENTS, TT, rs } from "@/lib/site";
 import s from "@/components/site.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = towerMeta({
   title: "Apartments: Type A, B & C",
   description: "Compare the 5, 4 and 3 room apartments at Ali's Twin Tower with floor plans, sizes and total cost.",
-};
+  path: "/apartments",
+});
 
 export default function ApartmentsPage() {
   return (
