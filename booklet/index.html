@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Ali Zeeshan Enterprises: Company Booklet (sample)</title>
+<style>
+  @font-face { font-family: "Archivo"; src: url("../src/app/fonts/archivo-latin-standard-normal.woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Inter"; src: url("../src/app/fonts/inter-latin-wght-normal.woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Newsreader"; src: url("../src/app/fonts/newsreader-latin-wght-normal.woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Newsreader"; src: url("../src/app/fonts/newsreader-latin-wght-italic.woff2"); font-weight: 200 800; font-style: italic; }
+  @page { size: A4; margin: 0; }
+  :root { --black:#15120E; --black2:#0F0D0A; --ivory:#F6F2EA; --ivory2:#EFE9DD; --gold:#C9A24B; --gold2:#E8C879; --goldd:#8A6A22; --ink:#2A2620; --mute:#6B645A; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Inter", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; background: var(--ivory); }
+  .dark { background: var(--black); color: #E9E2D3; }
+  .pad { padding: 20mm 18mm 18mm; height: 100%; display: flex; flex-direction: column; }
+  .eyebrow { font-family: "Archivo"; font-weight: 600; font-stretch: 125%; letter-spacing: .28em; text-transform: uppercase; font-size: 8pt; color: var(--goldd); }
+  .dark .eyebrow { color: var(--gold2); }
+  h1, h2, h3 { font-family: "Archivo"; font-weight: 700; line-height: 1.08; letter-spacing: -.01em; }
+  h2 { font-size: 26pt; margin: 3mm 0 5mm; }
+  h3 { font-size: 12.5pt; }
+  .lead { font-family: "Newsreader"; font-style: italic; font-size: 14pt; line-height: 1.4; color: var(--ink); max-width: 150mm; }
+  .dark .lead { color: #F3ECDD; }
+  .rule { height: 2px; width: 28mm; background: linear-gradient(90deg, var(--goldd), var(--gold2)); margin: 5mm 0; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--mute); letter-spacing: .08em; text-transform: uppercase; padding-top: 6mm; border-top: 1px solid rgba(138,106,34,.35); }
+  .dark .foot { color: #A89F8E; border-color: rgba(232,200,121,.3); }
+  img { display: block; }
+  .cover { background: var(--black2); }
+  .cover .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; opacity: .55; }
+  .cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,13,10,.92) 0%, rgba(15,13,10,.35) 38%, rgba(15,13,10,.55) 62%, rgba(15,13,10,.96) 100%); }
+  .cover .inner { position: relative; height: 100%; padding: 22mm 20mm 18mm; display: flex; flex-direction: column; color: #F6F2EA; }
+  .cover img.logo { width: 62mm; }
+  .cover h1 { font-size: 40pt; margin-top: auto; }
+  .cover h1 span { color: var(--gold2); }
+  .cover .sub { font-family: "Newsreader"; font-style: italic; font-size: 16pt; margin-top: 6mm; max-width: 130mm; color: #EADFC6; }
+  .cover .badges { display: flex; gap: 6mm; margin-top: 12mm; padding-top: 6mm; border-top: 1px solid rgba(232,200,121,.4); font-family: "Archivo"; font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--gold2); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 8mm 0; }
+  .stat { background: var(--black); color: #F6F2EA; padding: 6mm 5mm; border-top: 3px solid var(--gold); }
+  .stat b { display: block; font-family: "Archivo"; font-size: 20pt; color: var(--gold2); line-height: 1; }
+  .stat span { font-size: 8pt; letter-spacing: .06em; text-transform: uppercase; color: #CFC6B4; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .svc { border-left: 3px solid var(--gold); padding: 1mm 0 1mm 5mm; margin-bottom: 5mm; }
+  .svc p { color: var(--mute); font-size: 9.5pt; }
+  .mem { display: flex; gap: 6mm; margin-top: 4mm; }
+  .mem div { flex: 1; background: var(--ivory2); padding: 5mm; }
+  .mem b { font-family: "Archivo"; font-size: 16pt; color: var(--goldd); display: block; }
+  .mem small { color: var(--mute); }
+  .proj { display: grid; grid-template-columns: 56mm 1fr; gap: 6mm; margin-bottom: 6mm; align-items: stretch; }
+  .proj .ph { height: 40mm; overflow: hidden; background: #ccc; }
+  .proj .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .tag { display: inline-block; font-family: "Archivo"; font-size: 7pt; letter-spacing: .18em; text-transform: uppercase; padding: 1.2mm 3mm; background: var(--black); color: var(--gold2); margin-bottom: 2mm; }
+  .tag.live { background: linear-gradient(90deg, var(--goldd), var(--gold)); color: #15120E; }
+  .proj p { color: var(--mute); font-size: 9.5pt; }
+  .proj h3 { margin-bottom: 1mm; }
+  .hero { height: 78mm; overflow: hidden; margin: 6mm 0; position: relative; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
+  .feat { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm 6mm; margin: 4mm 0 6mm; font-size: 9.5pt; }
+  .feat li { list-style: none; padding-left: 5mm; position: relative; }
+  .feat li:before { content: ""; position: absolute; left: 0; top: 2.4mm; width: 2.5mm; height: 2.5mm; background: var(--gold); transform: rotate(45deg); }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .type { background: #1C1812; border-top: 3px solid var(--gold); padding: 5mm; }
+  .type h3 { color: var(--gold2); }
+  .type p { font-size: 9pt; color: #CFC6B4; margin-top: 1.5mm; }
+  .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 5mm; }
+  .gal div { height: 38mm; overflow: hidden; } .gal img { width: 100%; height: 100%; object-fit: cover; }
+  table { width: 100%; border-collapse: collapse; margin: 4mm 0; font-size: 9.5pt; }
+  th { text-align: left; font-family: "Archivo"; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; background: var(--black); color: var(--gold2); padding: 3.5mm 3mm; }
+  td { padding: 3.2mm 3mm; border-bottom: 1px solid rgba(138,106,34,.3); }
+  td:first-child { font-weight: 600; }
+  tr:nth-child(even) td { background: rgba(239,233,221,.7); }
+  .note { font-size: 8.5pt; color: var(--mute); margin-top: 2mm; }
+  .callout { background: var(--black); color: #F6F2EA; padding: 6mm 7mm; margin: 4mm 0; display: flex; justify-content: space-between; gap: 8mm; align-items: center; }
+  .callout b { font-family: "Archivo"; font-size: 18pt; color: var(--gold2); }
+  .contact-row { display: flex; gap: 5mm; padding: 4.2mm 0; border-bottom: 1px solid rgba(232,200,121,.25); }
+  .contact-row small { width: 32mm; color: var(--gold2); font-family: "Archivo"; letter-spacing: .16em; text-transform: uppercase; font-size: 7.5pt; padding-top: 1mm; }
+  .contact-row span { font-size: 12pt; color: #F6F2EA; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin-top: 4mm; counter-reset: s; }
+  .steps div { counter-increment: s; border-top: 3px solid var(--gold); padding-top: 3mm; }
+  .steps div:before { content: "0" counter(s); font-family: "Archivo"; font-weight: 700; font-size: 15pt; color: var(--goldd); display: block; }
+  .steps b { font-family: "Archivo"; font-size: 9.5pt; display: block; margin: 1mm 0; }
+  .steps span { font-size: 8.5pt; color: var(--mute); display: block; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="page cover">
+  <img class="bg" src="../public/hero/twin-tower-hero.jpg" alt="" />
+  <div class="shade"></div>
+  <div class="inner">
+    <img class="logo" src="../public/brand/logo-dark.png" alt="Ali Zeeshan Enterprises" />
+    <h1>Building Karachi,<br /><span>one tower at a time.</span></h1>
+    <p class="sub">Builders &amp; Real Estate Developers. 15+ years of experience, member of ABAD.</p>
+    <div class="badges"><span>Company booklet</span><span>·</span><span>Now booking: Ali's Twin Tower</span></div>
+  </div>
+</section>
+
+<!-- 2 ABOUT -->
+<section class="page">
+  <div class="pad">
+    <p class="eyebrow">About us</p>
+    <h2>A Karachi-based builder and developer.</h2>
+    <p class="lead">We build commercial buildings and residential apartments, and we sell them ourselves, so buyers deal with one company from the first visit to the keys.</p>
+    <div class="rule"></div>
+    <div class="stats">
+      <div class="stat"><b>15+</b><span>Years of experience</span></div>
+      <div class="stat"><b>5</b><span>Projects</span></div>
+      <div class="stat"><b>3</b><span>Completed</span></div>
+      <div class="stat"><b>2031</b><span>Twin Tower handover</span></div>
+    </div>
+    <div class="two">
+      <div>
+        <h3 style="margin-bottom:4mm">What we do</h3>
+        <div class="svc"><h3 style="font-size:11pt">Residential Apartments</h3><p>Family apartments with good layouts, modern kitchens and the facilities a building needs.</p></div>
+        <div class="svc"><h3 style="font-size:11pt">Commercial Buildings</h3><p>Plazas, offices, showrooms and shop podiums, planned for footfall.</p></div>
+        <div class="svc"><h3 style="font-size:11pt">Real Estate Development</h3><p>We design, build and sell, so buyers deal with one trusted developer.</p></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:4mm">Why buy from us</h3>
+        <div class="svc"><h3 style="font-size:11pt">One company, land to keys</h3><p>No chain of agents. You deal with us directly.</p></div>
+        <div class="svc"><h3 style="font-size:11pt">Prices written down</h3><p>Every apartment type has a full payment schedule you can read before you decide.</p></div>
+        <div class="svc"><h3 style="font-size:11pt">A way to pay that fits</h3><p>60 monthly instalments, a bank loan option and 10% off for full cash payment at booking.</p></div>
+      </div>
+    </div>
+    <div class="mem">
+      <div><b>ABAD</b><small>Association of Builders &amp; Developers of Pakistan.<br />Membership no. F.M.2540</small></div>
+      <div><b>PEC</b><small>Pakistan Engineering Council registered</small></div>
+    </div>
+    <div class="foot"><span>Ali Zeeshan Enterprises</span><span>02</span></div>
+  </div>
+</section>
+
+<!-- 3 PROJECTS -->
+<section class="page">
+  <div class="pad">
+    <p class="eyebrow">Our projects</p>
+    <h2>Built, booking and on the way.</h2>
+    <div class="proj">
+      <div class="ph"><img src="../public/hero/twin-tower-featured.jpg" alt="" /></div>
+      <div><span class="tag live">Now booking</span><h3>Ali's Twin Tower</h3><p>Ultra luxury 3, 4 and 5 room apartments. Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33. Handover expected 2031.</p></div>
+    </div>
+    <div class="proj">
+      <div class="ph"><img src="../public/photos/alis-tower.jpg" alt="" style="object-position:50% 35%" /></div>
+      <div><span class="tag">Completed 2025</span><h3>Ali's Tower</h3><p>Apartment tower with shops on the ground floor. 17B, near Sachal Mor, Scheme-33.</p></div>
+    </div>
+    <div class="proj">
+      <div class="ph"><img src="../public/photos/alis-heights.jpg" alt="" /></div>
+      <div><span class="tag">Completed 2020</span><h3>Ali's Heights</h3><p>Apartment building. 17B, near Sachal Mor, Scheme-33.</p></div>
+    </div>
+    <div class="proj">
+      <div class="ph"><img src="../public/photos/jiwani-heights.jpg" alt="" /></div>
+      <div><span class="tag">Completed 2012</span><h3>Jiwani Heights</h3><p>Apartment blocks. 17B, near Sachal Mor, Scheme-33.</p></div>
+    </div>
+    <div class="proj" style="margin-bottom:0">
+      <div class="ph" style="background:var(--black);display:flex;align-items:center;justify-content:center"><span style="font-family:Archivo;color:var(--gold2);font-size:9pt;letter-spacing:.2em;text-transform:uppercase">Coming soon</span></div>
+      <div><span class="tag">Upcoming</span><h3>Ali's Bridge View</h3><p>Our upcoming project near Jamali Bridge, Scheme-33. Details and prices will be announced at launch.</p></div>
+    </div>
+    <div class="foot"><span>Ali Zeeshan Enterprises</span><span>03</span></div>
+  </div>
+</section>
+
+<!-- 4 TWIN TOWER -->
+<section class="page dark">
+  <div class="pad">
+    <p class="eyebrow">Now booking</p>
+    <h2 style="color:#F6F2EA">Ali's Twin Tower</h2>
+    <p class="lead">Where Prestige Lives, Future Belongs.</p>
+    <div class="hero"><img src="../public/hero/twin-tower-hero.jpg" alt="" /></div>
+    <ul class="feat">
+      <li>American kitchen</li><li>Wooden flooring</li><li>Elegant false ceiling</li>
+      <li>Tiled washrooms</li><li>Covered car parking</li><li>8 speedy lifts</li>
+      <li>24/7 security and CCTV</li><li>Masjid</li><li>Standby generator</li>
+      <li>Children play area</li><li>Lobby</li><li>Private terrace</li>
+    </ul>
+    <div class="types">
+      <div class="type"><h3>Type A</h3><p>5 rooms · 3 bedrooms · 4 baths. Drawing room, large kitchen and dining lounge.</p></div>
+      <div class="type"><h3>Type B</h3><p>4 rooms · 2 bedrooms · 3 baths. Drawing room, open kitchen and dining lounge.</p></div>
+      <div class="type"><h3>Type C</h3><p>3 rooms · 1 bedroom · 2 baths. Drawing room, kitchen with dining and TV lounge.</p></div>
+    </div>
+    <div class="gal">
+      <div><img src="../public/renders/kitchen.jpg" alt="" /></div>
+      <div><img src="../public/renders/living.jpg" alt="" /></div>
+      <div><img src="../public/renders/bedroom.jpg" alt="" /></div>
+    </div>
+    <div class="foot"><span>Renders are for illustration and may change</span><span>04</span></div>
+  </div>
+</section>
+
+<!-- 5 PAYMENT PLANS -->
+<section class="page">
+  <div class="pad">
+    <p class="eyebrow">Payment plans</p>
+    <h2>Clear prices, easy instalments.</h2>
+    <p class="lead">Every payment is written down: booking, instalments, finishing and possession.</p>
+    <table>
+      <tr><th></th><th>Type A</th><th>Type B</th><th>Type C</th></tr>
+      <tr><td>Rooms</td><td>5 (3 bed)</td><td>4 (2 bed)</td><td>3 (1 bed)</td></tr>
+      <tr><td>Total cost</td><td>Rs 25,000,000</td><td>Rs 17,631,000</td><td>Rs 13,014,000</td></tr>
+      <tr><td>Booking</td><td>Rs 750,000</td><td>Rs 650,000</td><td>Rs 350,000</td></tr>
+      <tr><td>Monthly (60)</td><td>Rs 150,000</td><td>Rs 100,000</td><td>Rs 75,000</td></tr>
+      <tr><td>Half-yearly (10)</td><td>Rs 200,000</td><td>Rs 150,000</td><td>Rs 100,000</td></tr>
+      <tr><td>Slab casting (12)</td><td>Rs 150,000</td><td>Rs 100,000</td><td>Rs 100,000</td></tr>
+      <tr><td>Expected bank loan</td><td>Rs 7,500,000</td><td>Rs 5,000,000</td><td>Rs 3,900,000</td></tr>
+    </table>
+    <div class="callout"><div><b>10% off</b><br />for full cash payment at the time of booking</div><div><b>60</b><br />monthly instalments</div></div>
+    <p class="note">The schedule also includes payments on allocation, confirmation, start of work, finishing and possession. Allocation stays provisional until full and final payment is received. Ground rent, sub-lease, documentation, registration and utility connection charges are paid separately. Road facing, corner and west open units carry extra charges, due within 90 days of booking. Discounts depend on regular payment. Prices are confirmed in writing by the booking office.</p>
+    <h3 style="margin-top:5mm">How buying works</h3>
+    <div class="steps">
+      <div><b>Visit</b><span>Come to the office or call us. See the plans.</span></div>
+      <div><b>Choose and book</b><span>Pick your apartment and pay the booking amount.</span></div>
+      <div><b>Pay in instalments</b><span>Monthly and half-yearly, as the schedule states.</span></div>
+      <div><b>Bank finance</b><span>Bank financing is available. We explain the steps.</span></div>
+      <div><b>Possession</b><span>Final payment, then the keys. Overseas buyers are welcome.</span></div>
+    </div>
+    <div class="foot"><span>Ali's Twin Tower</span><span>05</span></div>
+  </div>
+</section>
+
+<!-- 6 CONTACT -->
+<section class="page dark">
+  <div class="pad">
+    <img src="../public/brand/logo-dark.png" alt="" style="width:46mm;margin-bottom:10mm" />
+    <p class="eyebrow">Visit us</p>
+    <h2 style="color:#F6F2EA">Come and see the plans.</h2>
+    <p class="lead" style="margin-bottom:8mm">Visit the office or call us. We will walk you through the projects, the floor plans and the payment schedules.</p>
+    <div class="contact-row"><small>Office</small><span>Sector 25B, Deh Songhal, near Sumaira Chowk, Scheme-33, Karachi</span></div>
+    <div class="contact-row"><small>Phone / WhatsApp</small><span>+92 320 9281567</span></div>
+    <div class="contact-row"><small>Sales</small><span>sales@alizeeshanenterprises.com</span></div>
+    <div class="contact-row"><small>General</small><span>info@alizeeshanenterprises.com</span></div>
+    <div class="contact-row"><small>Ali's Twin Tower</small><span>alitwintower@alizeeshanenterprises.com</span></div>
+    <div class="contact-row"><small>Hours</small><span>7 days a week, 10:00 am to 8:00 pm</span></div>
+    <div class="contact-row"><small>Website</small><span>alizeeshanenterprises.com</span></div>
+    <div class="foot" style="margin-top:auto"><span>Sample booklet · Details confirmed with the booking office</span><span>06</span></div>
+  </div>
+</section>
+
+</body>
+</html>
