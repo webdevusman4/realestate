@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();for(const [h,o] of [['twin-tower','Ali-Twin-Tower-Prospectus'],['company','Ali-Zeeshan-Enterprises-Profile']]){const p=await b.newPage();await p.goto('file:///home/user/realestate/prospectus/'+h+'.html');await p.waitForLoadState('networkidle');await p.evaluate(()=>document.fonts.ready);await p.pdf({path:'/home/user/realestate/prospectus/'+o+'.pdf',format:'A4',printBackground:true,preferCSSPageSize:true});}await b.close()})()
