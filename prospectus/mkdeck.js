@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file:///home/user/realestate/prospectus/deck.html');await p.waitForLoadState('networkidle');await p.evaluate(()=>document.fonts.ready);await p.pdf({path:'/home/user/realestate/prospectus/Ali-Zeeshan-Enterprises-Deck.pdf',width:'1600px',height:'900px',printBackground:true,preferCSSPageSize:true});await b.close()})()
