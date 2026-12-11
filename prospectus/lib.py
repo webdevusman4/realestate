@@ -74,3 +74,7 @@ def back(doc,img,eb,t,lines,pos='50% 50%'):
     doc.add(f'<img src="{img}" style="object-position:{pos}"/><div class="sh"></div><div class="in"><div class="eb">{eb}</div><div><h1 style="font-size:34pt">{t}</h1><div class="rule"></div><div style="font-size:13pt;line-height:1.8;margin-top:6mm">{"<br>".join(lines)}</div></div><div></div></div>','full')
 def side(doc,eb,t,body,img,pos='50% 50%',lead=None):
     doc.add(f'<div class="l"><div class="col">{hd(eb,t,lead)}{body}</div></div><div class="r"><img src="{img}" style="object-position:{pos}"/></div>','side')
+U='img/'
+def rs(n): return f'Rs {n:,}'
+def credits(doc,rows):
+    return table(['Photo','Photographer (Unsplash)'],rows)
