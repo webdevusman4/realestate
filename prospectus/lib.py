@@ -46,7 +46,7 @@ class Doc:
     def add(s,html,cls='',foot=True):
         n=s.n()
         f=f'<div class="foot"><span>{s.label}</span><span>{n:02d}</span></div>' if foot else ''
-        s.pages.append(f'<section class="pg {cls}"><div class="smp">Sample content · dummy design</div>{html}{f}</section>')
+        s.pages.append(f'<section class="pg {cls}">{html}{f}</section>')
     def save(s,fn):
         css=CSS.replace('DK',s.dk).replace('BG',s.bg)
         open(fn,'w').write(f'<!doctype html><html><head><meta charset="utf-8"><title>{s.t}</title><style>{css}</style></head><body>{"".join(s.pages)}</body></html>')
