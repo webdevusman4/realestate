@@ -7,6 +7,7 @@ import Image from "next/image";
 import { BookBand, PageHero, PaymentSchedule, RoomGallery } from "@/components/PageParts";
 import { PLANS } from "@/lib/plans";
 import { APARTMENTS, TT, TWIN_TOWER, rs } from "@/lib/site";
+import TourButton from "@/components/TourButton";
 import s from "@/components/site.module.css";
 
 type Params = { type: string };
@@ -87,6 +88,10 @@ export default async function ApartmentPage({ params }: { params: Promise<Params
                 <small>Total cost</small>
                 <b>{rs(apt.total)}</b>
               </div>
+              <div className={s.tourAct}>
+                <TourButton type={apt.slug.slice(-1) as "a" | "b" | "c"} label={apt.type} />
+              </div>
+              <p className={s.planNote}>Furnished 3D view and 360° room views. Artist&apos;s impression.</p>
             </div>
             <ul className={s.glance}>
               <li>

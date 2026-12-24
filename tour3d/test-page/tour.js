@@ -106,6 +106,11 @@
   });
   $("b360").addEventListener("click", function () { open360(this.dataset.room); });
   $("vclose").addEventListener("click", close360);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("viewer").hidden) close360(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!$("viewer").hidden) { close360(); return; }
+    // Inside the site's 3D view dialog: let the page close the dialog.
+    if (window.parent !== window) window.parent.postMessage("tour3d-close", location.origin);
+  });
   build(new URLSearchParams(location.search).get("type") in TYPES ? new URLSearchParams(location.search).get("type") : "a");
 })();
