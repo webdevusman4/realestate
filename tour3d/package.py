@@ -37,5 +37,5 @@ for t in sorted(os.listdir(fr)):
                "-map", "[w]" if sc else "[v]", "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", f"{o}/{name}-loop{suffix}.mp4")
     for p in glob.glob(f"{pr}/{t}_*.jpg"):
         room = os.path.basename(p)[len(t) + 1:-4]
-        ff("-i", p, "-q:v", "4", f"{o}/{room}-360.jpg")
+        ff("-i", p, "-q:v", "3", f"{o}/{room}-360.jpg")
 print("packaged")

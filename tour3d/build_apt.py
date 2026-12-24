@@ -17,7 +17,7 @@ from scene_lib import Frame, FT, rbox, cyl
 
 KEY, MODE, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 ARG = sys.argv[4] if len(sys.argv) > 4 else None
-DOLL = MODE.startswith("doll")
+DOLL = MODE.startswith("doll") or MODE == "clips"
 CUT = 4.5 if DOLL else None
 L = LAYOUTS[KEY]
 RES, WT, PARAPET = 0.25, 0.45, 3.5
@@ -157,7 +157,7 @@ if not DOLL:
             if side == "E": probe = (round((x + w) / RES), round((y + h / 2) / RES)); box = (x + w - band, x + w, y, y + h); strip = (x + w - band - 0.12, x + w - band, y + band, y + h - band)
             other = nb(*probe)
             if other == rid or (other and frozenset((other, rid)) in OPEN_PAIRS): continue
-            rbox(box[0], box[1], box[2], box[3], CEILING - bh, CEILING, ceil_m, 0.02, "drop")
+            rbox(box[0], box[1], box[2], box[3], CEILING - bh, CEILING + 0.06, ceil_m, 0.02, "drop")
             if strip[1] > strip[0] and strip[3] > strip[2]:
                 rbox(strip[0] - (band if side in "NS" else 0) * 0, strip[1], strip[2], strip[3], CEILING - 0.02, CEILING + 0.02, cove_m, 0, "cove")
         # downlights
@@ -188,7 +188,7 @@ def bathroom(x, y, w, h, door):
 
 def bedroom_king(cx, wall_y, rot, side_gap=3.9):
     with Frame(cx, wall_y, rot):
-        with at(0, -0.03): S.slat_wall(10.5, 8.6)
+        with at(0, -0.03): S.slat_wall(10.5, 4.4 if DOLL else 8.6)
         S.bed()
         with at(0, 7.4): S.bench(4.6, 1.5) if False else None
         with at(-side_gap, 0): S.side_table()

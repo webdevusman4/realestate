@@ -5,20 +5,20 @@
   var BED = "Wooden flooring, an elegant false ceiling and a built-in wardrobe.";
   var TYPES = {
     a: { name: "Type A", sub: "3 bedrooms", rooms: [
-      { id: "bed1", name: "Bedroom 1", size: "11'-6\" × 13'-4\"", text: BED + " Opens onto the terrace.", yaw: 0 },
-      { id: "bed2", name: "Bedroom 2", size: "11'-6\" × 13'-4\"", text: BED + " Opens onto the balcony.", yaw: 0 },
+      { id: "bed1", name: "Bedroom 1", size: "11'-6\" × 13'-4\"", text: BED + " Opens onto the terrace.", yaw: 85 },
+      { id: "bed2", name: "Bedroom 2", size: "11'-6\" × 13'-4\"", text: BED + " Opens onto the balcony.", yaw: 80 },
       { id: "bed3", name: "Bedroom 3", size: "11'-6\" × 13'-4\"", text: BED + " Attached bath.", yaw: 0 },
-      { id: "drawing", name: "Drawing room", size: "14' × 14'", text: "A separate drawing room for guests, away from the family dining and lounge.", yaw: 0 },
-      { id: "living", name: "Kitchen, dining & lounge", size: "Open plan", text: "An American kitchen open to the dining and lounge area.", yaw: 0 } ] },
+      { id: "drawing", name: "Drawing room", size: "14' × 14'", text: "A separate drawing room for guests, away from the family dining and lounge.", yaw: 70 },
+      { id: "living", name: "Kitchen, dining & lounge", size: "Open plan", text: "An American kitchen open to the dining and lounge area.", yaw: -39 } ] },
     b: { name: "Type B", sub: "2 bedrooms", rooms: [
-      { id: "bed1", name: "Bedroom 1", size: "11'-6\" × 16'", text: BED + " Attached bath.", yaw: 0 },
-      { id: "bed2", name: "Bedroom 2", size: "11'-6\" × 16'", text: BED + " Attached bath.", yaw: 180 },
-      { id: "drawing", name: "Drawing room", size: "12'-6\" × 14'", text: "A separate drawing room for guests.", yaw: 0 },
-      { id: "living", name: "Kitchen, dining & lounge", size: "16'-5\" × 11'-6\"", text: "An American kitchen open to the dining and lounge area.", yaw: 0 } ] },
+      { id: "bed1", name: "Bedroom 1", size: "11'-6\" × 16'", text: BED + " Attached bath.", yaw: 75 },
+      { id: "bed2", name: "Bedroom 2", size: "11'-6\" × 16'", text: BED + " Attached bath.", yaw: 110 },
+      { id: "drawing", name: "Drawing room", size: "12'-6\" × 14'", text: "A separate drawing room for guests.", yaw: 54 },
+      { id: "living", name: "Kitchen, dining & lounge", size: "16'-5\" × 11'-6\"", text: "An American kitchen open to the dining and lounge area.", yaw: 14 } ] },
     c: { name: "Type C", sub: "1 bedroom", rooms: [
-      { id: "bed", name: "Bedroom", size: "11'-6\" × 16'", text: BED + " Attached bath and terrace.", yaw: 0 },
-      { id: "drawing", name: "Drawing room", size: "12'-4\" × 13'-6\"", text: "A separate drawing room for guests.", yaw: 0 },
-      { id: "living", name: "Kitchen, dining & TV lounge", size: "15' × 11'-6\"", text: "An American kitchen open to the dining and TV lounge.", yaw: 0 } ] }
+      { id: "bed", name: "Bedroom", size: "11'-6\" × 16'", text: BED + " Attached bath and terrace.", yaw: 63 },
+      { id: "drawing", name: "Drawing room", size: "12'-4\" × 13'-6\"", text: "A separate drawing room for guests.", yaw: 58 },
+      { id: "living", name: "Kitchen, dining & TV lounge", size: "15' × 11'-6\"", text: "An American kitchen open to the dining and TV lounge.", yaw: 79 } ] }
   };
   var $ = function (id) { return document.getElementById(id); };
   var v = [$("v0"), $("v1")], cur = 0, poster = $("poster"), loading = $("loading");
