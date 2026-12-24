@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
+import TourButton from "./TourButton";
 import {
   ArrowRight,
   Armchair,
@@ -135,6 +136,9 @@ export function ApartmentCards() {
               Floor plan &amp; payment plan
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
+            <div className={s.tourAct}>
+              <TourButton type={a.slug.slice(-1) as "a" | "b" | "c"} label={a.type} />
+            </div>
           </div>
         </article>
       ))}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ali's Twin Tower · 3D apartment tour (test page)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<header class="top">
+  <p class="eyebrow">Ali's Twin Tower · Scheme-33, Karachi</p>
+  <h1>Walk through your apartment</h1>
+  <p class="lede">Pick an apartment type, then tap a room. Look around any main room in 360°.</p>
+</header>
+
+<main class="tour" id="tour">
+  <div class="tabs" role="tablist" aria-label="Apartment type" id="tabs"></div>
+
+  <section class="stage-wrap" aria-label="Dollhouse view">
+    <div class="stage" id="stage">
+      <img class="poster" id="poster" alt="Furnished apartment seen from above with the roof removed" width="1280" height="720">
+      <video class="v" id="v0" muted playsinline preload="none" aria-hidden="true"></video>
+      <video class="v" id="v1" muted playsinline preload="none" aria-hidden="true"></video>
+      <span class="tag">Artist's impression</span>
+      <div class="loading" id="loading" hidden>Loading…</div>
+    </div>
+    <div class="rooms" id="rooms" role="group" aria-label="Rooms"></div>
+  </section>
+
+  <aside class="card" id="card" aria-live="polite">
+    <h2 id="cname"></h2>
+    <p class="size" id="csize"></p>
+    <p id="ctext"></p>
+    <button class="btn" id="b360" type="button" hidden>Look around in 360°</button>
+  </aside>
+</main>
+
+<p class="note">Artist's impression. Furniture, colours and finishes are shown to illustrate how the apartment can look once finished; actual finishing depends on the final specification. Room sizes are the ones printed on the floor plans. Please confirm details with the booking team.</p>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="360 degree view" hidden>
+  <canvas id="pcanvas" tabindex="0" aria-label="360 degree view. Drag or use the arrow keys to look around."></canvas>
+  <img id="pfallback" alt="" hidden>
+  <div class="vbar"><strong id="vtitle"></strong><span class="tag static">Artist's impression</span><button class="btn small" id="vclose" type="button">Close</button></div>
+  <p class="hint">Drag to look around · scroll or pinch to zoom</p>
+</div>
+
+<script src="pano.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>
