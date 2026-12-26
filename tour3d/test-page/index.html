@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ali's Twin Tower · 3D apartment tour (test page)</title>
+<title>Ali's Twin Tower · 3D apartment tour</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="tour.css">
 </head>
 <body>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script>
 <header class="top">
   <p class="eyebrow">Ali's Twin Tower · Scheme-33, Karachi</p>
   <h1>Walk through your apartment</h1>
@@ -18,12 +19,19 @@
   <div class="tabs" role="tablist" aria-label="Apartment type" id="tabs"></div>
 
   <section class="stage-wrap" aria-label="Dollhouse view">
-    <div class="stage" id="stage">
-      <img class="poster" id="poster" alt="Furnished apartment seen from above with the roof removed" width="1280" height="720">
+    <div class="stage" id="stage" aria-busy="false">
+      <img class="poster" id="poster" alt="Furnished apartment seen from above with the roof removed" width="1280" height="720" sizes="(max-width:700px) 100vw, 780px" decoding="async" fetchpriority="high">
       <video class="v" id="v0" muted playsinline preload="none" aria-hidden="true"></video>
       <video class="v" id="v1" muted playsinline preload="none" aria-hidden="true"></video>
       <span class="tag">Artist's impression</span>
-      <div class="loading" id="loading" hidden>Loading…</div>
+      <!-- full loader: only over the video area, only if loading takes longer than ~0.3 s -->
+      <div class="loader" id="loader" hidden role="status">
+        <img class="l-logo" src="logo.webp" alt="" width="120" height="94">
+        <p class="l-text">Loading the apartment</p>
+        <div class="l-bar"><i id="lbar"></i></div>
+      </div>
+      <!-- small line used when moving between rooms -->
+      <div class="topline" id="topline" hidden role="status"><span id="tltext"></span><div class="l-bar"><i id="tlbar"></i></div></div>
     </div>
     <div class="rooms" id="rooms" role="group" aria-label="Rooms"></div>
   </section>
@@ -42,9 +50,14 @@
   <canvas id="pcanvas" tabindex="0" aria-label="360 degree view. Drag or use the arrow keys to look around."></canvas>
   <img id="pfallback" alt="" hidden>
   <div class="vbar"><strong id="vtitle"></strong><span class="tag static">Artist's impression</span><button class="btn small" id="vclose" type="button">Close</button></div>
+  <p class="vload" id="vload" hidden role="status">Loading 360° view…</p>
   <p class="hint">Drag to look around · scroll or pinch to zoom</p>
 </div>
 
+<script>
+(function(){var q=new URLSearchParams(location.search).get("type");var t=/^[abc]$/.test(q)?q:"a",p=document.getElementById("poster"),m="media/"+t+"/";
+p.srcset=m+"poster-800.webp 800w, "+m+"poster.webp 1280w";p.src=m+"poster.webp";document.getElementById("stage").style.background="#0b1118 url("+m+"poster-800.webp) center/cover no-repeat";})();
+</script>
 <script src="pano.js"></script>
 <script src="tour.js"></script>
 </body>

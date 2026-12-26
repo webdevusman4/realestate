@@ -401,7 +401,7 @@ export function ProjectStory() {
         </div>
         {image && (
           <figure className={s.storyFig} data-r>
-            <Image src="/hero/twin-tower-hero-mobile.jpg" alt="Ali's Twin Tower at dusk, artist impression" fill sizes="(max-width: 900px) 100vw, 40vw" style={{ objectFit: "cover", objectPosition: "60% 40%" }} />
+            <Image src="/hero/twin-tower-hero-mobile.jpg" alt="Ali's Twin Tower at dusk, artist impression" fill sizes="(max-width: 900px) 100vw, 40vw" quality={55} style={{ objectFit: "cover", objectPosition: "60% 40%" }} />
             <figcaption>Artist impression</figcaption>
           </figure>
         )}

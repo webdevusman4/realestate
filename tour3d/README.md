@@ -48,3 +48,11 @@ Playwright (Chromium) on desktop 1280×800 and iPhone 13 emulation: all three ty
 - Bathrooms, terrace and balcony have no 360 views.
 - Not integrated into the Next.js site and not measured with Lighthouse. Not tried on a real iPhone/Android, Safari or Firefox (autoplay and WebGL behaviour there is untested).
 - Furniture is stylised (clean modern shapes), not photoreal; a few small leftovers remain (e.g. a thin dark line on a window jamb in one drawing-room view).
+
+## Speed (added later)
+The shipped copy of the player is `public/tour3d/` (this folder's `test-page/` has the same HTML/JS/CSS; its `media/` keeps the original JPEG masters).
+- Stills are WebP: `poster-800.webp` (phones) and `poster.webp` (desktop); 360 images have a 1600 px phone version. Clips: 480p on phones, 720p on desktop.
+- The tour page is only loaded when someone presses "3D view". Video starts after the page's `load` event; room clips are fetched on hover/focus/click.
+- Loader: only over the video area, only after 0.3 s, real byte progress, 15 s timeout falls back to the still; changing rooms shows a thin line on top instead.
+- Site: home hero now goes through `next/image` (WebP, sized per screen), the hidden hero logo is no longer downloaded, static files have cache headers (`next.config.ts`), `icon.png` was shrunk, and the company serif font is no longer preloaded on every page.
+- Lighthouse before/after and slow-4G checks: see the pull request / `tour3d/step4/`.

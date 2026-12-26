@@ -8,8 +8,12 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// Static files are not fingerprinted, so cache them for a week (a month for the tour media) and let browsers reuse them.
+const cache = (maxAge: number) => [{ key: "Cache-Control", value: `public, max-age=${maxAge}, stale-while-revalidate=86400` }];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: { qualities: [55, 60, 75], minimumCacheTTL: 2592000 },
   async redirects() {
     // Earlier paths of the project site (kept so old links keep working).
     return [
@@ -20,7 +24,13 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    const week = 604800;
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      ...["hero", "photos", "plans", "renders", "rooms", "amenities", "brand", "og"].map((d) => ({ source: `/${d}/:path*`, headers: cache(week) })),
+      { source: "/tour3d/media/:path*", headers: cache(2592000) },
+      { source: "/tour3d/:file(tour\\.js|pano\\.js|tour\\.css)", headers: cache(3600) },
+    ];
   },
 };
 

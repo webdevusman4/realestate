@@ -42,6 +42,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       self.ready = true; if (done) done(); self.start();
     };
+    img.onerror = function () { if (done) done(false); };
     img.src = src;
   };
   P.start = function () {

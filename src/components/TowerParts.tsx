@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { APARTMENTS, TOWER_NAV, TOWER_OFFICE, TOWER_STATS, TT, TWIN_TOWER, rs } from "@/lib/site";
@@ -104,14 +104,17 @@ export function TowerHero() {
   const has = (f: string) => fs.existsSync(path.join(process.cwd(), "public", "hero", f));
   const desktop = has("twin-tower-hero.jpg");
   const mobile = has("twin-tower-hero-mobile.jpg");
+  // Optimised WebP, sized per screen (phones get about 50 KB, desktop about 150 KB).
+  const heroDesktop = getImageProps({ src: "/hero/twin-tower-hero.jpg", alt: "", width: 2000, height: 1125, sizes: "100vw", quality: 60, priority: true }).props;
+  const heroMobile = getImageProps({ src: "/hero/twin-tower-hero-mobile.jpg", alt: "", width: 1611, height: 2000, sizes: "100vw", quality: 55, priority: true }).props;
   return (
     <section className={`${s.tHero} ${desktop ? s.tHeroImg : ""}`}>
       <div className={s.tStage}>
         {desktop && (
           <div className={s.tHeroBg} aria-hidden="true">
             <picture>
-              {mobile && <source media="(max-width: 700px)" srcSet="/hero/twin-tower-hero-mobile.jpg" />}
-              <img src="/hero/twin-tower-hero.jpg" alt="" fetchPriority="high" />
+              {mobile && <source media="(max-width: 700px)" srcSet={heroMobile.srcSet} sizes="100vw" />}
+              <img {...heroDesktop} alt="" />
             </picture>
           </div>
         )}
@@ -135,9 +138,12 @@ export function TowerHero() {
               Apartments from <b>{rs(from)}</b>
             </p>
           </div>
-          <div className={s.tHeroLogo}>
-            <Image src="/brand/twin-tower/logo-dark.png" alt="Ali's Twin Tower" width={1513} height={1178} priority sizes="(max-width: 900px) 70vw, 36vw" />
-          </div>
+          {/* With a hero image the logo is hidden by CSS, so do not download it at all. */}
+          {!desktop && (
+            <div className={s.tHeroLogo}>
+              <Image src="/brand/twin-tower/logo-dark.png" alt="Ali's Twin Tower" width={1513} height={1178} priority sizes="(max-width: 900px) 70vw, 36vw" />
+            </div>
+          )}
         </div>
       </div>
       <div className={`${s.wrap} ${s.tStatsWrap}`}>
