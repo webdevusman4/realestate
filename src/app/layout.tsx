@@ -21,6 +21,7 @@ const newsreader = localFont({
   variable: "--font-newsreader",
   weight: "200 800",
   display: "swap",
+  preload: false, // only the company pages use it; do not make every page download it up front
 });
 
 const inter = localFont({

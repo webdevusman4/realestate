@@ -10,11 +10,13 @@ import s from "./site.module.css";
  */
 export default function TourButton({ type, label, variant = "gold" }: { type: "a" | "b" | "c"; label: string; variant?: "gold" | "ghost" }) {
   const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLButtonElement>(null);
+  const [ready, setReady] = useState(false);
+  const opener = useRef<HTMLAnchorElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
   const close = useCallback(() => {
     setOpen(false);
+    setReady(false);
     opener.current?.focus();
   }, []);
 
@@ -40,10 +42,22 @@ export default function TourButton({ type, label, variant = "gold" }: { type: "a
 
   return (
     <>
-      <button ref={opener} type="button" className={`${s.btn} ${variant === "gold" ? s.btnGold : s.btnGhost}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
+      {/* A real link, so it still works (opens the standalone tour) if clicked before the page has finished loading its scripts. */}
+      <a
+        ref={opener}
+        href={`/tour3d/index.html?type=${type}`}
+        target="_blank"
+        rel="noopener"
+        className={`${s.btn} ${variant === "gold" ? s.btnGold : s.btnGhost}`}
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(true);
+        }}
+        aria-haspopup="dialog"
+      >
         <Box size={18} aria-hidden="true" />
         3D view
-      </button>
+      </a>
       {open && (
         <div className={s.tourOverlay} role="dialog" aria-modal="true" aria-label={`${label} 3D view`}>
           <div className={s.tourBar}>
@@ -53,7 +67,20 @@ export default function TourButton({ type, label, variant = "gold" }: { type: "a
               Close
             </button>
           </div>
-          <iframe className={s.tourFrame} title={`${label} 3D apartment tour`} src={`/tour3d/index.html?type=${type}&embed=1`} allow="fullscreen" />
+          <div className={s.tourBody}>
+            {/* The still of the apartment sits behind the tour while it opens; the loader line only appears if it takes more than ~0.3 s. */}
+            <div className={`${s.tourWait} ${ready ? s.tourWaitDone : ""}`} aria-hidden={ready}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className={s.tourWaitImg} src={`/tour3d/media/${type}/poster-800.webp`} alt="" width={800} height={450} />
+              <div className={s.tourWaitMsg} role="status">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/tour3d/logo.webp" alt="" width={120} height={94} />
+                <span>Loading the apartment</span>
+                <i className={s.tourWaitBar} />
+              </div>
+            </div>
+            <iframe className={s.tourFrame} title={`${label} 3D apartment tour`} src={`/tour3d/index.html?type=${type}&embed=1`} allow="fullscreen" onLoad={() => setReady(true)} />
+          </div>
         </div>
       )}
     </>
