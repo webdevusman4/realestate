@@ -28,7 +28,7 @@ $PY $T/walk/bake.py mask   work.blend work_inside.npy
 ROUND1=48 ROUND2=128 $PY $T/walk/bake.py light work.blend light.exr    # about 25 minutes on 4 CPU cores
 $PY $T/walk/bake.py film   work.blend light.exr lit.blend
 $PY $T/walk/make_clips.py holes  a lit.blend                           # any surface in the picture without light?
-SAMPLES=6 $PY $T/walk/make_clips.py render a lit.blend frames          # 1 to 2 hours, can be stopped and started again; PART=0/2 and PART=1/2 side by side is quicker
+PY=$PY $T/walk/render_all.sh a lit.blend frames                        # one process per core, about an hour; can be stopped and started again
 $PY $T/walk/make_clips.py build  a frames test-page/media/type-a       # cuts, encodes, and compares every joint
 node walk/check_page.mjs type-a                                        # uses the test page like a visitor would (needs Playwright)
 ```
