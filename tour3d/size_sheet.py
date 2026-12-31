@@ -29,7 +29,7 @@ for name, parts in rows.items():
     r = max((q for q in rects if q[0] == name), key=lambda q: q[3] * q[4]); cx, cy = place.get(name, (r[1] + r[3] / 2, r[2] + r[4] / 2)); parts = [q[1] for q in parts if q[1]]
     if not parts: continue
     off = any(m and abs(feet(m) - feet(p)) > 0.3 for s in parts for p, m in s); star |= off; a, b = (" + ".join(" × ".join((q[k] or "open") for q in s) for s in parts) for k in (0, 1))
-    lines = [(NAMES.get(name, name) + ("*" if off else ""), big, INK), (a, small, INK), (b, small, GOLD)]; w = max(d.textlength(t, font=f) for t, f, _ in lines) + 20; X, Y = PAD + (cx - x0) * K, HEAD + (cy - y0) * K; X = min(max(X, w / 2 + 6), im.width - w / 2 - 6)
+    lines = [(NAMES.get(name, name) + ("*" if off else ""), big, INK), (a, small, INK), (b, small, GOLD)]; w = max(d.textlength(t, font=f) for t, f, _ in lines) + 20; X, Y = PAD + (cx - x0) * K, HEAD + (cy - y0) * K; X = min(max(X, PAD + w / 2 + 6), im.width - PAD - w / 2 - 6)
     d.rounded_rectangle((X - w / 2, Y - 38, X + w / 2, Y + 38), 9, fill=(8, 18, 41)); [d.text((X, Y - 24 + 23 * i), t, font=f, fill=c, anchor="mm") for i, (t, f, c) in enumerate(lines)]
 if star: d.text((im.width - PAD, 88), "* The label on the plan does not fit the plan's own outside dimensions: to be confirmed.", font=font(17), fill=INK, anchor="ra")
 d.text((PAD, HEAD + plan.height + 22), "Artist's impression. Clear size from wall to wall, measured by script. Furniture, colours and windows are suggestions.", font=font(17), fill=MUTE); im.save(out); print(out, im.size)
