@@ -33,7 +33,7 @@ TOURS = {
         },
         # the film: ("look", seconds, [(second, direction), ...]) standing still; ("walk", from, to, seconds) own frames; ("clip", name) = a finished clip; ("loop", room, degrees, seconds) = a short look around and back
         points=dict(entrance=(1.9, 20.5)),
-        film=[("look", 1.2, [(0, 36), (1.0, 38)]), ("walk", "entrance", "lounge", 6.2), ("look", 3.2, [(2.9, 190)]), ("clip", "drawing-in"), ("loop", "drawing", 42, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-3-in"), ("loop", "bedroom-3", -36, 5.6), ("clip", "bedroom-3-out"),
+        film=[("look", 1.2, [(0, 48), (1.0, 50)]), ("walk", "entrance", "lounge", 6.2), ("look", 3.2, [(2.9, 190)]), ("clip", "drawing-in"), ("loop", "drawing", 42, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-3-in"), ("loop", "bedroom-3", -36, 5.6), ("clip", "bedroom-3-out"),
               ("clip", "bedroom-2-in"), ("loop", "bedroom-2", -36, 5.6), ("clip", "bedroom-2-out"), ("clip", "bedroom-1-in"), ("look", 2.6, [(2.4, 74)]), ("walk", "bedroom-1", "terrace", 5.6), ("look", 6.0, [(1.0, 62), (5.6, -6)])]),
     "b": dict(bright=(30.5, 34.5, -0.35),
         hub=dict(id="lounge", at=(5.2, 10.75), h=95, p=-2.5, loop=(-80, 12.0)),
