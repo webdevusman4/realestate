@@ -56,7 +56,7 @@ TOURS = {
         points=dict(entrance=(11.2, 14.7)),
         film=[("look", 1.6, [(0, 70), (1.4, 74)]), ("walk", "entrance", "lounge", 3.0), ("look", 5.0, [(2.0, 112), (4.7, 38)]), ("clip", "drawing-in"), ("loop", "drawing", -44, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-in"), ("look", 3.0, [(2.8, 92)]), ("walk", "bedroom", "terrace", 5.4), ("look", 6.0, [(1.0, 82), (5.6, 114)])]),
     # The rooftop is large: from the garden in the middle it is about 12 m to each place, so the walks are longer than indoors (same calm walking speed)
-    "roof": dict(gap=4.0,
+    "roof": dict(gap=4.0, bright=(-2, -1, 0.5),                      # the whole roof half a stop brighter: a sunny day
         hub=dict(id="garden", at=(77.0, 42.0), h=322, p=-2.5, loop=(76, 12.0)),
         rooms={
             "padel": dict(t=9.4, at=(40.0, 51.5), h=318, p=-2.5, loop=(-52, 11.0), over=300, follow=0.75, ease=(0.20, 0.18)),

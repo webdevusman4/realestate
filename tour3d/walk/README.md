@@ -34,10 +34,11 @@ node walk/check_page.mjs type-a                                        # uses th
 ```
 
 ## Files
-- `path.py`: the camera. Standing points, directions, times, the order of the film. Eye height 1.6 m, 24 mm lens, 30 frames a second, soft start and stop, turning speed limited. `bright` lowers the exposure on the way out to a terrace, like a camera does; `wait` lets the camera turn before it starts to walk; `over` says which way round it turns.
+- `path.py`: the camera. Standing points, directions, times, the order of the film. Eye height 1.6 m, 24 mm lens, 30 frames a second, soft start and stop, turning speed limited. `bright` changes the exposure by place (darker on the way out to a sunny terrace, like a camera does; the whole rooftop is half a stop brighter); `wait` lets the camera turn before it starts to walk; `over` says which way round it turns.
 - `paths/`: the ways found by `plan_path.py`.
-- `bake.py`: works the light of a set out once and stores it on the surfaces. A frame then takes seconds and has no grain or flicker. On the rooftop only the sky light is stored; the sun shines in every frame, so its shadows are sharp.
+- `bake.py`: works the light of a set out once and stores it on the surfaces. A frame then takes seconds and has no grain or flicker. On the rooftop only the sky light is stored; the sun shines in every frame, so its shadows are sharp, and the leaves of the plants keep their own light (`../garden.py`).
 - `../check_roof.py`: measures the rooftop in the 3D model.
+- `../size_sheet.py`: one picture per apartment for the owner: the furnished model from above with the printed and the measured size in every room.
 - `render.py`: lens, frames, wide pictures, cleaning of the reflections. `make_clips.py`: plan of all pictures, encoding, comparison of the joints.
 - `test-page/`: the page with the buttons. `serve.mjs`, `check_page.mjs`: local server and page test.
 - History of step 1 (rough film of 31 December 2026): `clips.py`, `make_rough.py`, `pathmap.py`, `run_rough.sh`, `step1/`. They belong to the earlier version of `path.py`.

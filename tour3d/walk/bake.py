@@ -233,6 +233,7 @@ def film(src, lm, dst):
             d = n.new("ShaderNodeBsdfDiffuse"); c = base_socket(m); ad = n.new("ShaderNodeAddShader"); l.new(last, ad.inputs[0]); l.new(d.outputs[0], ad.inputs[1]); last = ad.outputs[0]
             if isinstance(c, tuple): d.inputs["Color"].default_value = c
             else: l.new(c, d.inputs["Color"])
+            if name0(m).startswith("sailcloth"): tr = n.new("ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (*(0.55 * v for v in c[:3]), 1); a2 = n.new("ShaderNodeAddShader"); l.new(last, a2.inputs[0]); l.new(tr.outputs[0], a2.inputs[1]); last = a2.outputs[0]      # the sun shines through a shade sail
         k = next((v for q, v in SHINE.items() if name0(m).startswith(q)), None); c = m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:]
         if k:
             g = n.new("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = k[1]; g.inputs["Color"].default_value = c if name0(m) in METAL else (1, 1, 1, 1); f = n.new("ShaderNodeFresnel"); f.inputs["IOR"].default_value = (1 + k[0] ** 0.5) / (1 - k[0] ** 0.5); q = n.new("ShaderNodeMixShader")
@@ -251,7 +252,8 @@ def film(src, lm, dst):
             if not i.is_linked and i.default_value > GLINT: lp = n.new("ShaderNodeLightPath"); mr = n.new("ShaderNodeMapRange"); mr.inputs[3].default_value = i.default_value; mr.inputs[4].default_value = GLINT; l.new(lp.outputs["Is Glossy Ray"], mr.inputs[0]); l.new(mr.outputs[0], i)
     for o in [o for o in scn.objects if o.type == "LIGHT" and not (out and o.data.type == "SUN")]: bpy.data.objects.remove(o, do_unlink=True)
     if out:                                                          # light that has bounced is stored already: rays that leave a matt surface must find nothing
-        for o in scn.objects: o.visible_diffuse = False; o.visible_transmission = False
+        for o in scn.objects:
+            if o.type != "LIGHT": o.visible_diffuse = False; o.visible_transmission = False      # not the sun: a lamp that is hidden from matt surfaces would not light them
         scn.world.cycles_visibility.diffuse = scn.world.cycles_visibility.transmission = False
     for m in bpy.data.materials: m.cycles.emission_sampling = "NONE"
     nt = scn.world.node_tree; mx = next(x for x in nt.nodes if x.type == "MIX_SHADER"); nt.links.new(mx.inputs[2].links[0].from_socket, next(x for x in nt.nodes if x.type == "OUTPUT_WORLD").inputs["Surface"]); scn.world.cycles.sampling_method = "NONE"      # reflections see the same sky as the camera

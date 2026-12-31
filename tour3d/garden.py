@@ -20,7 +20,7 @@ def leafy(name, dark, light, shine=0.02, through=0.42, warm=(1.05, 1.0, 0.75)):
     if shine: g = n.new("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = 0.34; f = n.new("ShaderNodeFresnel"); f.inputs["IOR"].default_value = (1 + shine ** .5) / (1 - shine ** .5); x = n.new("ShaderNodeMixShader"); l.new(f.outputs[0], x.inputs[0]); l.new(last, x.inputs[1]); l.new(g.outputs[0], x.inputs[2]); last = x.outputs[0]
     l.new(last, out.inputs["Surface"]); m.cycles.emission_sampling = "NONE"; _mats[name] = m; return m
 
-GREENS = dict(tree=((0.030, 0.075, 0.018), (0.110, 0.205, 0.045)), palm=((0.045, 0.095, 0.028), (0.150, 0.225, 0.065)), box=((0.022, 0.062, 0.018), (0.075, 0.150, 0.035)), shrub=((0.040, 0.090, 0.030), (0.140, 0.215, 0.080)), grass=((0.050, 0.110, 0.022), (0.150, 0.250, 0.055)),
+GREENS = dict(tree=((0.030, 0.075, 0.018), (0.110, 0.205, 0.045)), palm=((0.045, 0.095, 0.028), (0.150, 0.225, 0.065)), box=((0.036, 0.092, 0.024), (0.125, 0.235, 0.055)), shrub=((0.040, 0.090, 0.030), (0.140, 0.215, 0.080)), grass=((0.050, 0.110, 0.022), (0.150, 0.250, 0.055)),
               boug=((0.42, 0.018, 0.120), (0.78, 0.075, 0.300)), white=((0.62, 0.60, 0.50), (0.88, 0.87, 0.80)), gold=((0.62, 0.26, 0.02), (0.85, 0.50, 0.05)), coral=((0.60, 0.10, 0.05), (0.85, 0.26, 0.13)))
 def green(k): return leafy("leaf_" + k, *GREENS[k], shine=0.0 if k in ("grass", "boug", "white", "gold", "coral") else 0.028, through=0.5 if k in ("boug", "white", "gold", "coral") else 0.4)
 def bark(name="leaf_bark", c=((0.16, 0.12, 0.085), (0.30, 0.245, 0.185))): return leafy(name, *c, shine=0, through=0.0)
@@ -72,7 +72,7 @@ def tree(seed=1, h=4.2, crown=1.7, n=15000, leaf=0.080, kind="tree", flower=None
 
 def palm(seed=1, h=3.6, fronds=22, length=2.1, trunk=0.13, pairs=34):
     """feather palm like the ones in front of the building"""
-    r = np.random.default_rng(seed); b = Bag(); z = np.linspace(0, h, 26); x = .10 * np.sin(z / h * 2.2 + seed); P = np.stack([x, .06 * np.sin(z / h * 1.7), z], 1); V, F = tube(P, trunk * (1 + .10 * np.cos(np.arange(26) * np.pi)) * np.linspace(1.12, .86, 26), 12); b.add(V, F, 0, np.repeat(r.uniform(.15, .85, 25), 12), np.repeat(np.linspace(.55, .35, 25), 12)); C = P[-1]
+    r = np.random.default_rng(seed); b = Bag(); z = np.linspace(0, h, 26); x = .10 * np.sin(z / h * 2.2 + seed); P = np.stack([x, .06 * np.sin(z / h * 1.7), z], 1); V, F = tube(P, trunk * (1 + .045 * np.cos(np.arange(26) * np.pi)) * np.linspace(1.12, .86, 26), 12); b.add(V, F, 0, np.repeat(r.uniform(.15, .85, 25), 12), np.repeat(np.linspace(.55, .35, 25), 12)); C = P[-1]
     for i in range(fronds):
         a = i * 2.39996; e = 1.25 - 1.55 * (i / fronds) ** .9 + r.normal(0, .06); L = length * r.uniform(.88, 1.08) * (.72 + .28 * min(1, i / 8)); t = np.linspace(0, 1, 15); el = e - 1.35 * t ** 1.35 * (0.75 + .3 * i / fronds); st = np.diff(t, prepend=0) * L; Q = C + np.stack([np.cumsum(st * np.cos(el)) * math.cos(a), np.cumsum(st * np.cos(el)) * math.sin(a), np.cumsum(st * np.sin(el))], 1); V, F = tube(Q, np.linspace(.017, .004, 15), 5); b.add(V, F, 1, .55, .7)
         s = np.linspace(.14, .99, pairs); B = np.stack([np.interp(s, t, Q[:, k]) for k in range(3)], 1); T = unit(np.stack([np.interp(s, t, np.gradient(Q[:, k])) for k in range(3)], 1)); S = unit(np.cross(T, (0, 0, 1.0))); U = np.cross(S, T); l = length * .27 * np.sin(np.pi * np.clip(s * .86 + .14, 0, 1)) ** .7 + .05
@@ -90,11 +90,11 @@ def shrub(seed=1, r0=0.42, h=0.75, n=1500, leaf=0.06, kind="shrub", flower=None,
 
 def hedge(l=1.0, w=0.45, h=0.6, seed=1, per=5200, leaf=0.036):
     """one piece of a clipped hedge, l metres long: dark core, small leaves on all sides (the ends too)"""
-    r = np.random.default_rng(seed + 300); b = Bag(); e = .075; X = np.array([(x, y, z) for x in (-l / 2 + e, l / 2 - e) for y in (-w / 2 + e, w / 2 - e) for z in (0, h - e)]); b.add(X, np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [1, 5, 7, 3]]), 1, 0.0, .10); S = [((0, 0, h), (l, w), (0, 0, 1)), ((0, -w / 2, h / 2), (l, h), (0, -1, 0)), ((0, w / 2, h / 2), (l, h), (0, 1, 0)), ((-l / 2, 0, h / 2), (w, h), (-1, 0, 0)), ((l / 2, 0, h / 2), (w, h), (1, 0, 0))]
+    r = np.random.default_rng(seed + 300); b = Bag(); e = .075; X = np.array([(x, y, z) for x in (-l / 2 - .02, l / 2 + .02) for y in (-w / 2 + e, w / 2 - e) for z in (0, h - e)]); b.add(X, np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [1, 5, 7, 3]]), 1, 0.0, .10); S = [((0, 0, h), (l, w), (0, 0, 1)), ((0, -w / 2, h / 2), (l, h), (0, -1, 0)), ((0, w / 2, h / 2), (l, h), (0, 1, 0)), ((-l / 2, 0, h / 2), (w, h), (-1, 0, 0)), ((l / 2, 0, h / 2), (w, h), (1, 0, 0))]
     for c, (a, q), nn in S:
         n = int(per * a * q); u, v = r.uniform(-.5, .5, n) * a, r.uniform(-.5, .5, n) * q; nn = np.array(nn, float); z = abs(nn[2]) > .5; p = np.array(c) + (np.stack([u, v, 0 * u], 1) if z else np.stack([u if nn[1] else 0 * u, 0 * u if nn[1] else u, v], 1)) + nn * (.012 + .012 * np.sin(9 * u + seed) * np.sin(7 * v) - .085 * r.random(n) ** 1.6)[:, None]; d = unit(nn * .75 + r.normal(0, .7, (n, 3)) + (0, 0, .15)); up = unit(nn + (0, 0, .7) + r.normal(0, .3, (n, 3))); V, F, k = leaves(p, d, up, leaf * r.uniform(.8, 1.25, n), leaf * .55 * r.uniform(.85, 1.15, n), steps=1, bend=.15)
         dep = np.clip(1 + ((p - np.array(c)) @ nn) / .09, .12, 1); sky = dep * (1.0 if z else .34 + .34 * np.clip(p[:, 2] / h, 0, 1)); b.add(V, F, 0, np.repeat(np.clip(.2 + .6 * r.random(n) + (.15 if z else 0), 0, 1), k), np.repeat(sky, k))
-    return b.done(f"hedge{seed}", [green("box"), leafy("leaf_core", (0.010, 0.026, 0.008), (0.010, 0.026, 0.008), shine=0, through=0)], flat=5)
+    return b.done(f"hedge{seed}", [green("box"), leafy("leaf_core", (0.018, 0.046, 0.013), (0.018, 0.046, 0.013), shine=0, through=0)], flat=5)
 
 def turf(seed=1, size=0.5, n=2600, h=0.045):
     """a square piece of short lawn, single blades"""

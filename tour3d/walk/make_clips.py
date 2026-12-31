@@ -108,6 +108,12 @@ def frame(job):
     if left < FADE: q = 1 - left / FADE; hub = next(iter(G["wide"])); f = np.clip(cut(hub, G["wide"][hub][0]) * q + f * (1.0 - q) + 0.5, 0, 255).astype(np.uint8)      # soft end on the first frame of the hub loop
     return f
 
+small = lambda f: G["cv2"].resize(f, (HEIGHT * 2 // 3 * 16 // 9, HEIGHT * 2 // 3), interpolation=G["cv2"].INTER_AREA)
+def room(f, n, h, w): return np.memmap(f, np.uint8, "r+" if os.path.exists(f) and os.path.getsize(f) == n * h * w * 3 else "w+", shape=(n, h, w, 3))
+def fill(job):
+    """one frame of a clip in both sizes, written straight into the files that hold all frames of the clip (a clip of 12 seconds is 2 GB: too much to keep in memory)"""
+    tmp, n, i, j = job; f = frame(j); room(f"{tmp}/_big.raw", n, *f.shape[:2])[i] = f; f = small(f); room(f"{tmp}/_low.raw", n, *f.shape[:2])[i] = f
+
 def encoder(dst, w, h, crf, n, preset="slow"):
     """bt709 colours, as every browser expects of HD video. The frames at both ends get more bits, so the joints stay clean"""
     z = f"zones=0,2,b=1.5/{n - 6},{n - 1},b=1.8"
@@ -126,21 +132,22 @@ def build(key, src, out):
     import cv2
     from multiprocessing import Pool
     from PIL import Image
-    load(key, src); T = W.TOURS[key]; hub = T["hub"]["id"]; rooms = list(T["rooms"]); only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None; info = {}; [os.makedirs(f"{out}/{d}", exist_ok=True) for d in ("1080", "720", "still")]; small = lambda f: cv2.resize(f, (HEIGHT * 2 // 3 * 16 // 9, HEIGHT * 2 // 3), interpolation=cv2.INTER_AREA)
+    load(key, src); T = W.TOURS[key]; hub = T["hub"]["id"]; rooms = list(T["rooms"]); only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None; info = {}; [os.makedirs(f"{out}/{d}", exist_ok=True) for d in ("1080", "720", "still")]; raws = [f"{src}/_big.raw", f"{src}/_low.raw"]
     jobs = {f"{n}-loop": [("loop", n, i) for i in range(len(W.clip_loop(key, n)))] for n in [hub] + rooms}
     for r in rooms: n = len(G["walks"][r][0]); jobs[f"{r}-in"] = [("walk", r, i) for i in range(n)]; jobs[f"{r}-out"] = jobs[f"{r}-in"][::-1]
     with Pool(4, load, (key, src)) as pool:
         for name, js in jobs.items():
             if only and name not in only: continue
-            big = list(pool.imap(frame, js, 4)); low = [small(f) for f in big]; a, qa = encode(big, f"{out}/1080/{name}.mp4", 2.9e6, 20.5); b, qb = encode(low, f"{out}/720/{name}.mp4", 0.98e6, 21.5); info[name] = dict(seconds=round(len(js) / 30, 2), kb1080=round(a / 1000), kb720=round(b / 1000))
+            [os.path.exists(f) and os.remove(f) for f in raws]; n = len(js); big, low = room(raws[0], n, HEIGHT, WIDTH), room(raws[1], n, HEIGHT * 2 // 3, HEIGHT * 2 // 3 * 16 // 9); pool.map(fill, [(src, n, i, j) for i, j in enumerate(js)], 4); a, qa = encode(big, f"{out}/1080/{name}.mp4", 2.9e6, 20.5); b, qb = encode(low, f"{out}/720/{name}.mp4", 0.98e6, 21.5); info[name] = dict(seconds=round(len(js) / 30, 2), kb1080=round(a / 1000), kb720=round(b / 1000))
             print(f"  {name:16s} {len(js) / 30:5.1f} s   1080p {a / 1e6:4.2f} MB (quality {qa:.1f})   720p {b / 1e6:4.2f} MB ({qb:.1f})", flush=True)
             if name.endswith("-loop"): im = Image.fromarray(big[0][..., ::-1]).resize((1600, 900), Image.LANCZOS); im.save(f"{out}/still/{name[:-5]}.webp", quality=80, method=6); info[name]["still"] = round(os.path.getsize(f"{out}/still/{name[:-5]}.webp") / 1000)
         if G["film"] and (not only or "tour" in only):
             n = len(G["film"]); e = [encoder(f"{out}/1080/tour.mp4", WIDTH, HEIGHT, 22.5, n), encoder(f"{out}/720/tour.mp4", HEIGHT * 2 // 3 * 16 // 9, HEIGHT * 2 // 3, 24.5, n)]
-            for f in pool.imap(frame, [("film", None, i) for i in range(n)], 4): e[0].stdin.write(f); e[1].stdin.write(small(f))
+            for k in range(0, n, 40):                                # in portions: the encoder is slower than the workers, and 77 seconds do not fit into memory
+                for f in pool.map(frame, [("film", None, i) for i in range(k, min(n, k + 40))], 5): e[0].stdin.write(f); e[1].stdin.write(small(f))
             for p in e: p.stdin.close(); assert p.wait() == 0
             a, b = (os.path.getsize(f"{out}/{d}/tour.mp4") for d in ("1080", "720")); info["tour"] = dict(seconds=round(n / 30, 2), kb1080=round(a / 1000), kb720=round(b / 1000)); print(f"  {'tour':16s} {n / 30:5.1f} s   1080p {a / 1e6:4.2f} MB   720p {b / 1e6:4.2f} MB", flush=True)
-    f = f"{out}/tour.json"; old = json.load(open(f)) if os.path.exists(f) else {}; json.dump(dict(ids=[hub] + rooms, stops=stops(key), clips={**old.get("clips", {}), **info}), open(f, "w"), indent=1); return check(key, out)
+    [os.path.exists(f) and os.remove(f) for f in raws]; f = f"{out}/tour.json"; old = json.load(open(f)) if os.path.exists(f) else {}; json.dump(dict(ids=[hub] + rooms, stops=stops(key), clips={**old.get("clips", {}), **info}), open(f, "w"), indent=1); return check(key, out)
 
 def stops(key):
     """seconds in the film at which each room is on screen: stage 0 = hub"""

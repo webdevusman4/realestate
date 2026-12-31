@@ -27,6 +27,7 @@ Single views: `python build_apt.py a persp out.jpg bed1` (test view), `... a pan
 
 - `walk/`: the filmed walk at eye level through Type A, B, C and over the rooftop (see `walk/README.md`). For it all three types were corrected against the printed plans (`check_sizes.py` measures them); the published dollhouse and 360 media are from before that.
 - `build_roof.py`, `garden.py`: the rooftop with the four outdoor areas (garden, padel court, jogging track, children's play area) and the plants. `check_roof.py` measures it.
+- `size_sheet.py`: picture of an apartment from above with the printed and the measured size in every room.
 
 ## Facts used vs assumptions
 Used as printed on the website / plans: room names, room sizes, number of bedrooms and baths, terrace and balcony, American kitchen, wooden flooring, false ceiling, wardrobes.

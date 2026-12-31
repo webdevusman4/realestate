@@ -49,12 +49,15 @@ def setup(blend, final=False):
     return scn, co
 
 def clean_shine(scn):
-    """only the reflections carry grain (everything else is stored light): take them out of the picture, denoise them alone and add them again"""
-    vl = scn.view_layers[0]; vl.use_pass_glossy_direct = vl.use_pass_glossy_indirect = vl.use_pass_glossy_color = vl.use_pass_normal = True; t = bpy.data.node_groups.new("shine", "CompositorNodeTree"); t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor"); n, l = t.nodes, t.links; r = n.new("CompositorNodeRLayers"); r.scene = scn; o = n.new("NodeGroupOutput")
-    P = {s.name: s for s in r.outputs}; find = lambda *w: next(P[k] for k in P if all(q in k.lower() for q in w))
+    """only the reflections carry grain (everything else is stored light), outdoors also the soft edges of the sun's shadows: take that light out of the picture, denoise it alone and add it again"""
+    vl = scn.view_layers[0]; vl.use_pass_glossy_direct = vl.use_pass_glossy_indirect = vl.use_pass_glossy_color = vl.use_pass_normal = True; sun = bool(scn.get("sun")) and E("CLEAN_SUN", 1)
+    if sun: vl.use_pass_diffuse_direct = vl.use_pass_diffuse_indirect = vl.use_pass_diffuse_color = True
+    t = bpy.data.node_groups.new("shine", "CompositorNodeTree"); t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor"); n, l = t.nodes, t.links; r = n.new("CompositorNodeRLayers"); r.scene = scn; o = n.new("NodeGroupOutput"); P = {s.name: s for s in r.outputs}; out = P["Image"]
     def mix(kind, a, b): m = n.new("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = kind; m.clamp_result = m.clamp_factor = False; m.inputs[0].default_value = 1.0; l.new(a, m.inputs[6]); l.new(b, m.inputs[7]); return m.outputs[2]
-    col = next(P[k] for k in P if "gloss" in k.lower() and "col" in k.lower()); g = mix("MULTIPLY", mix("ADD", next(P[k] for k in P if "gloss" in k.lower() and "dir" in k.lower() and "ind" not in k.lower()), next(P[k] for k in P if "gloss" in k.lower() and "ind" in k.lower())), col); d = n.new("CompositorNodeDenoise"); d.inputs["Prefilter"].default_value = "None"; d.inputs["Quality"].default_value = "Fast"; l.new(g, d.inputs["Image"]); l.new(P["Normal"], d.inputs["Normal"]); l.new(col, d.inputs["Albedo"])
-    l.new(mix("ADD", mix("SUBTRACT", P["Image"], g), d.outputs[0]), o.inputs[0]); scn.compositing_node_group = t; scn.render.use_compositing = True; scn.render.compositor_device = "CPU"; return d
+    for kind in ("gloss", "diff")[:2 if sun else 1]:
+        find = lambda w: next(P[k] for k in P if kind in k.lower() and w in k.lower() and not (w == "dir" and "ind" in k.lower())); col = find("col"); g = mix("MULTIPLY", mix("ADD", find("dir"), find("ind")), col)
+        d = n.new("CompositorNodeDenoise"); d.inputs["Prefilter"].default_value = "None"; d.inputs["Quality"].default_value = "Fast"; l.new(g, d.inputs["Image"]); l.new(P["Normal"], d.inputs["Normal"]); l.new(col, d.inputs["Albedo"]); out = mix("ADD", mix("SUBTRACT", out, g), d.outputs[0])
+    l.new(out, o.inputs[0]); scn.compositing_node_group = t; scn.render.use_compositing = True; scn.render.compositor_device = "CPU"
 
 def place(co, p):
     """x, y in plan feet; h = compass heading on the plan (0 up the page, 90 right, 180 down); p = pitch in degrees"""

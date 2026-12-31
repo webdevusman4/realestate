@@ -57,7 +57,7 @@ def flat(pts, z, mat, name="floor", thick=0.0):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     o = S._new(name, bm, (0, 0, 0)); o.data.materials.append(mat); return o
 rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-def blob(cx, cy, rx, ry, turn=0.0, n=56, wave=0.0, k=3, ph=0.0): t = math.radians(turn); return [(cx + a * math.cos(t) - b * math.sin(t), cy + a * math.sin(t) + b * math.cos(t)) for q in range(n) for w in [2 * math.pi * q / n] for e in [1 + wave * math.sin(k * w + ph)] for a, b in [(rx * e * math.cos(w), ry * e * math.sin(w))]]
+def blob(cx, cy, rx, ry, turn=0.0, n=144, wave=0.0, k=3, ph=0.0): t = math.radians(turn); return [(cx + a * math.cos(t) - b * math.sin(t), cy + a * math.sin(t) + b * math.cos(t)) for q in range(n) for w in [2 * math.pi * q / n] for e in [1 + wave * math.sin(k * w + ph)] for a, b in [(rx * e * math.cos(w), ry * e * math.sin(w))]]
 def ribbon(P, lo, hi, z, mat, name="floor", closed=True, dash=None, thick=0.0):
     """band along a line, between the side distances lo and hi (feet)"""
     P = np.array(P); T = (np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else np.gradient(P, axis=0); T = T / np.linalg.norm(T, axis=1)[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); A, B = P + N * lo, P + N * hi; bm = bmesh.new(); mk = lambda q: bm.verts.new((q[0] * FT, -q[1] * FT, z * FT)); a, b = [mk(q) for q in A], [mk(q) for q in B]; n = len(P)
@@ -116,11 +116,23 @@ def frame_red(x0, x1, y0, y1, h=10.2, slats=0.0):
 
 # ------------------------------------------------------------------ padel court, 10 x 20 m inside
 def wire(name="mesh", pitch=0.05, thick=0.0042):
-    """welded mesh as a see-through pattern on a flat sheet"""
+    """welded mesh as a see-through pattern on a flat sheet. Far away a wire is thinner than a dot of the picture: there it is drawn wider and fainter, and at last as an even veil, so the film does not flicker.
+    In shadows it is always a veil: the sun is wide enough to blur such thin wires"""
     if name in S._mats: return S._mats[name]
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; n, l = nt.nodes, nt.links; n.clear(); u = n.new("ShaderNodeUVMap"); u.uv_map = "UVMap"; sp = n.new("ShaderNodeSeparateXYZ"); l.new(u.outputs[0], sp.inputs[0]); t = []
-    for k in (0, 1): a = n.new("ShaderNodeMath"); a.operation = "PINGPONG"; a.inputs[1].default_value = pitch / 2; l.new(sp.outputs[k], a.inputs[0]); b = n.new("ShaderNodeMath"); b.operation = "LESS_THAN"; b.inputs[1].default_value = thick / 2; l.new(a.outputs[0], b.inputs[0]); t.append(b)
-    mx = n.new("ShaderNodeMath"); mx.operation = "MAXIMUM"; l.new(t[0].outputs[0], mx.inputs[0]); l.new(t[1].outputs[0], mx.inputs[1]); tr = n.new("ShaderNodeBsdfTransparent"); d = n.new("ShaderNodeEmission"); d.inputs[0].default_value = (.030, .033, .038, 1); q = n.new("ShaderNodeMixShader"); o = n.new("ShaderNodeOutputMaterial"); l.new(mx.outputs[0], q.inputs[0]); l.new(tr.outputs[0], q.inputs[1]); l.new(d.outputs[0], q.inputs[2]); l.new(q.outputs[0], o.inputs["Surface"]); m.cycles.emission_sampling = "NONE"; S._mats[name] = m; return m
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; n, l = nt.nodes, nt.links; n.clear(); u = n.new("ShaderNodeUVMap"); u.uv_map = "UVMap"; sp = n.new("ShaderNodeSeparateXYZ"); l.new(u.outputs[0], sp.inputs[0])
+    def op(kind, a, b=None, c=None, clamp=False):
+        q = n.new("ShaderNodeMath"); q.operation = kind; q.use_clamp = clamp
+        for i, v in enumerate((a, b, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): q.inputs[i].default_value = v
+            else: l.new(v, q.inputs[i])
+        return q.outputs[0]
+    ge = n.new("ShaderNodeNewGeometry"); dt = n.new("ShaderNodeVectorMath"); dt.operation = "DOT_PRODUCT"; l.new(ge.outputs["Normal"], dt.inputs[0]); l.new(ge.outputs["Incoming"], dt.inputs[1]); cd = n.new("ShaderNodeCameraData"); lp = n.new("ShaderNodeLightPath")
+    dot = op("MULTIPLY", cd.outputs["View Distance"], 1 / 1280); side = op("DIVIDE", dot, op("MAXIMUM", op("ABSOLUTE", dt.outputs["Value"]), 0.12)); free = 1.0; even = thick / pitch      # width of one dot of the picture on the sheet, in metres: upright, and sideways when seen at an angle
+    for k, f in ((0, side), (1, dot)):
+        a = op("PINGPONG", sp.outputs[k], pitch / 2); half = op("MULTIPLY", op("MAXIMUM", op("MULTIPLY", f, 1.5), thick), 0.5); line = op("MULTIPLY", op("ADD", op("DIVIDE", op("SUBTRACT", half, a), f), 0.5, clamp=True), op("DIVIDE", thick / 2, half))
+        t = op("MAXIMUM", op("DIVIDE", op("SUBTRACT", f, pitch * 0.12), pitch * 0.20, clamp=True), lp.outputs["Is Shadow Ray"]); c = op("ADD", op("MULTIPLY", line, op("SUBTRACT", 1.0, t)), op("MULTIPLY", t, even)); free = op("MULTIPLY", free, op("SUBTRACT", 1.0, c))
+    tr = n.new("ShaderNodeBsdfTransparent"); d = n.new("ShaderNodeEmission"); d.inputs[0].default_value = (.030, .033, .038, 1); q = n.new("ShaderNodeMixShader"); o = n.new("ShaderNodeOutputMaterial"); l.new(free, q.inputs[0]); l.new(d.outputs[0], q.inputs[1]); l.new(tr.outputs[0], q.inputs[2]); l.new(q.outputs[0], o.inputs["Surface"]); m.cycles.emission_sampling = "NONE"; S._mats[name] = m; return m
 def sheet(x0, y0, x1, y1, z0, z1, mat, name):
     """upright flat sheet between two points, with coordinates in metres"""
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); L = math.hypot(x1 - x0, y1 - y0) * FT; w = [to_world(x0, y0), to_world(x1, y1)]; v = [bm.verts.new((x * FT, -y * FT, z * FT)) for (x, y), z in ((w[0], z0), (w[1], z0), (w[1], z1), (w[0], z1))]; f = bm.faces.new(v)
@@ -134,7 +146,10 @@ def padel():
     # net: 10 m long, 0.88 m high in the middle, 0.92 m at the posts
     for x in (x0 + .12, x1 - .12): rbox(x - .10, x + .10, c - .10, c + .10, .05, 1.0 * M, POST(), .02, "netpost")
     n = 24
-    for i in range(n): a, b = i / n, (i + 1) / n; ha, hb = ((.88 + .04 * abs(2 * t - 1) ** 1.6) * M + .07 for t in (a, b)); xa, xb = x0 + .2 + (x1 - x0 - .4) * a, x0 + .2 + (x1 - x0 - .4) * b; sheet(xa, c, xb, c, .10, min(ha, hb) - .10, wire("netmesh", .045, .0034), "net"); rbox(xa - .01, xb + .01, c - .03, c + .03, (ha + hb) / 2 - .19, (ha + hb) / 2, S.principled("netband", (.86, .86, .84), .8), 0, "netband")
+    for i in range(n): a, b = i / n, (i + 1) / n; ha, hb = ((.88 + .04 * abs(2 * t - 1) ** 1.6) * M + .07 for t in (a, b)); xa, xb = x0 + .2 + (x1 - x0 - .4) * a, x0 + .2 + (x1 - x0 - .4) * b; sheet(xa, c, xb, c, .10, min(ha, hb) - .10, wire("netmesh", .045, .0034), "net")
+    t = np.linspace(0, 1, n + 1); top = (.88 + .04 * abs(2 * t - 1) ** 1.6) * M + .07; bm = bmesh.new(); V = [[bm.verts.new((*(np.array(to_world(x0 + .2 + (x1 - x0 - .4) * a, c + dy)) * (FT, -FT)), h * FT)) for dy, h in ((-.03, z - .19), (.03, z - .19), (.03, z), (-.03, z))] for a, z in zip(t, top)]
+    for a, b in zip(V, V[1:]): [bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k])) for k in range(4)]
+    bm.faces.new(V[0]); bm.faces.new(V[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); S._new("netband", bm, (0, 0, 0)).data.materials.append(S.principled("netband", (.86, .86, .84), .8))
     rbox(xm - .08, xm + .08, c - .035, c + .035, .08, .87 * M + .07, S.principled("netband", (.86, .86, .84), .8), 0, "netband")
     post = lambda x, y, h: rbox(x - .13, x + .13, y - .13, y + .13, 0, h, POST(), .012, "courtpost"); bar = lambda xa, ya, xb, yb, z: rbox(min(xa, xb) - .08, max(xa, xb) + .08, min(ya, yb) - .08, max(ya, yb) + .08, z - .08, z + .08, POST(), .01, "courtbar"); pane = lambda xa, ya, xb, yb, h: sheet(xa, ya, xb, yb, .12, h, S.GLASS(), "courtglass"); net = lambda xa, ya, xb, yb, za, zb: sheet(xa, ya, xb, yb, za, zb, wire(), "courtmesh")
     for y, s in ((y0, -1), (y1, 1)):                                # end walls: five glass panes of 2 x 3 m, mesh up to 4 m
@@ -326,7 +341,7 @@ def smooth_flat():
 HORIZON = (0.86, 0.86, 0.84)
 def light_and_view():
     scn = bpy.context.scene; S.daylight(SUN["height"], 180 + SUN["turn"], 0.125, view=0.36); nt = scn.world.node_tree; [setattr(x, "sun_disc", False) for x in nt.nodes if x.type == "TEX_SKY"]
-    r = next(x for x in nt.nodes if x.type == "VALTORGB" and len(x.color_ramp.elements) == 3).color_ramp.elements; r[0].color = (*HORIZON, 1); r[1].position, r[1].color = 0.13, (0.50, 0.68, 0.88, 1); r[2].position, r[2].color = 0.62, (0.085, 0.235, 0.58, 1)      # warm haze low, deeper blue high up
+    r = next(x for x in nt.nodes if x.type == "VALTORGB" and len(x.color_ramp.elements) == 3).color_ramp.elements; r[0].color = (*HORIZON, 1); r[1].position, r[1].color = 0.10, (0.33, 0.56, 0.86, 1); r[2].position, r[2].color = 0.45, (0.040, 0.155, 0.47, 1)      # warm haze low, deeper blue high up
     l = bpy.data.lights.new("sun", "SUN"); l.energy, l.color, l.angle = SUN["power"], SUN["colour"], math.radians(0.5); o = bpy.data.objects.new("sun", l); scn.collection.objects.link(o); o.rotation_euler = (math.radians(90 - SUN["height"]), 0, -math.radians(SUN["turn"])); scn["sun"] = 1      # bake.py: the sun is not stored, it shines in every frame
     S.skyline((78, 44), ground=-150.0, view=0.36, seed=11, horizon=HORIZON, blocks=1500, soil=(0.46, 0.43, 0.38)); scn.view_settings.view_transform = "AgX"
 
