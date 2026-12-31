@@ -97,22 +97,22 @@ LAYOUTS = {
         title="Type C",
         rects=[
             ("drawing", 0, 0, 14, 12.75),        # 12'-4" x 13'-6" (12'-4" is up and down the page)
-            ("bath2", 14, 0, 7.5, 8.5),          # label 5' x 7', see note
+            ("bath1", 14, 0, 7.5, 8.5),          # label 5' x 7', see note
             ("lounge", 14, 8.5, 11.25, 4.25),    # 10'-10" wide
             ("living", 9.75, 12.75, 15.5, 12),   # kitchen, dining, TV lounge 15' x 11'-6"
             ("bed", 25.25, 0, 16.5, 12),         # 11'-6" x 16'
-            ("bath1", 41.75, 0, 7.5, 7.5),       # 7' x 7'
+            ("bath2", 41.75, 0, 7.5, 7.5),       # 7' x 7'
             ("terrace", 41.75, 7.5, 3.5, 4.5),   # part next to the bedroom, 4'-1" deep
             ("terrace", 45.25, 7.5, 5.5, 6),     # 5' x 5'-6"
         ],
         # NOTES, to CONFIRM with the architect: the kitchen is labelled 15'-0", the outer dimension below it (17'-3") would give 16'-5"; the room label is used.
-        # Bath 2 is labelled 5' x 7', the outer dimension 8'-5" gives 7' x 8'. The left 24'-3" on top does not fit the rooms under it (21'-9").
+        # Bath 1 is labelled 5' x 7', the outer dimension 8'-5" gives 7' x 8'. The left 24'-3" on top does not fit the rooms under it (21'-9").
         # Openings read from the printed plan (public/plans/type-c.jpg), room by room.
         doors=[(9.75, 14.6, 2.9),     # entrance
                (12.2, 12.75, 2.9),    # living -> drawing room (open)
                (25.25, 10.2, 2.9),    # lounge -> bedroom
-               (14, 1.4, 2.2),        # drawing room -> bath 2
-               (41.75, 1.4, 2.2),     # bedroom -> bath 1
+               (14, 1.4, 2.2),        # drawing room -> bath 1
+               (41.75, 1.4, 2.2),     # bedroom -> bath 2
                (41.75, 10.6, 2.2)],   # bedroom -> terrace
         closed=[(9.75, 14.6), (14, 1.4), (41.75, 1.4)],
         # windows drawn on the plan: drawing room, glazing beside the lounge sofa, long window at the dining table (two parts), kitchen side, beside the entrance, bedroom

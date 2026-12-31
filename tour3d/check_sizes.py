@@ -12,7 +12,7 @@ FT = 0.3048
 PRINTED = {
     "a": {"bed1": (13 + 4 / 12, 11.5), "bed2": (13 + 4 / 12, 11.5), "bed3": (13 + 4 / 12, 11.5), "drawing": (14, 14), "living": (16 + 5 / 12, None), ("living", 1): (10, None), "bath1": (5, 8), "bath2": (5, 8), "bath3": (5, 8), "bath4": (5.5, 7), "balcony": (8, 3), "terrace": (9, 11 + 11 / 12), ("terrace", 1): (8, 13 + 8 / 12)},
     "b": {"living": (16 + 5 / 12, 11.5), "lounge": (10 + 5 / 12, None), "drawing": (14, 12.5), "bed1": (16, 11.5), "bed2": (16, 11.5), "terrace": (4 + 5 / 12, 8 + 7 / 12), ("terrace", 1): (8 + 7 / 12, 4 + 1 / 12), "bath1": (5, 7), "bath2": (5, 7), "bath3": (5, 7)},
-    "c": {"living": (15, 11.5), "lounge": (10 + 10 / 12, None), "drawing": (13.5, 12 + 4 / 12), "bed": (16, 11.5), "terrace": (None, 4 + 1 / 12), ("terrace", 1): (5, 5.5), "bath1": (7, 7), "bath2": (7, 5)},
+    "c": {"living": (15, 11.5), "lounge": (10 + 10 / 12, None), "drawing": (13.5, 12 + 4 / 12), "bed": (16, 11.5), "terrace": (None, 4 + 1 / 12), ("terrace", 1): (5, 5.5), "bath1": (7, 5), "bath2": (7, 7)},
 }
 inch = lambda v: "%d'-%d\"" % divmod(round(v * 12), 12)
 

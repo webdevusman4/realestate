@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Twin Tower walkthrough</title>
+<meta name="claude:search" content="Filmed walkthrough of furnished apartments, seen at eye level. Visitors pick an apartment type, press a room button and the camera walks there, or they play one film through every room. Dark navy and gold page with one large video and a strip of room buttons; also called a virtual tour or property walkthrough.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin-standard-normal.woff2" crossorigin>
+<link rel="stylesheet" href="walk.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <img src="mark.webp" alt="" width="123" height="160">
+    <h1>Ali's Twin Tower walkthrough</h1>
+    <div class="sets" id="sets" role="group" aria-label="What to visit"></div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Walkthrough film">
+      <div class="video" id="video"><img id="still" alt="" width="1600" height="900" fetchpriority="high">
+        <script>/* the still of the set that is asked for, before any other script */ { const k = /^#(type-[abc]|rooftop)$/.exec(location.hash)?.[1] || 'type-a'; document.getElementById('still').src = `media/${k}/still/${k === 'rooftop' ? 'garden' : 'lounge'}.webp`; }</script></div>
+      <div class="busy" id="busy"></div>
+      <p class="tag">Artist's impression</p>
+      <div class="foot">
+        <p class="where" id="where" aria-live="polite"><b></b><span></span></p>
+        <button class="round" id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button>
+      </div>
+    </section>
+    <div class="rooms" id="rooms" role="group" aria-label="Rooms"></div>
+    <p class="note" id="note"></p>
+  </main>
+</div>
+<script type="module" src="walk.js"></script>
+</body>
+</html>

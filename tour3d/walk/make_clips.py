@@ -170,12 +170,12 @@ def check(key, out):
     for size in ("1080", "720"):
         names = [n for n in [f"{hub}-loop"] + [f"{r}-{k}" for r in rooms for k in ("in", "loop", "out")] + ["tour"] if os.path.exists(f"{out}/{size}/{n}.mp4")]
         with Pool(4) as p: F = dict(zip(names, p.map(ends, [f"{out}/{size}/{n}.mp4" for n in names], 1)))
-        J = [(f"{r}-in", f"{r}-loop") for r in rooms] + [(f"{r}-out", f"{hub}-loop") for r in rooms] + [(f"{r}-out", f"{q}-in") for r in rooms for q in rooms] + [("tour", f"{hub}-loop")] + [(n, n) for n in names if n.endswith("-loop")]; low = 99; print(f"joints of the {size}p files:")
+        J = [(f"{r}-in", f"{r}-loop") for r in rooms] + [(f"{r}-out", f"{hub}-loop") for r in rooms] + [(f"{r}-out", f"{q}-in") for r in rooms for q in rooms] + [("tour", f"{hub}-loop")] + [(n, n) for n in names if n.endswith("-loop")]; low = 99; num = 0; print(f"joints of the {size}p files:")
         for a, b in J:
             if a not in F or b not in F: continue
-            x, y = F[a][1].astype(float), F[b][0].astype(float); m = np.abs(x - y).mean(); p = 10 * np.log10(255 ** 2 / max(1e-9, ((x - y) ** 2).mean())); low = min(low, p); ok = p > 36 or (a == b and m <= F[a][3]); bad += not ok
+            num += 1; x, y = F[a][1].astype(float), F[b][0].astype(float); m = np.abs(x - y).mean(); p = 10 * np.log10(255 ** 2 / max(1e-9, ((x - y) ** 2).mean())); low = min(low, p); ok = p > 36 or (a == b and m <= F[a][3]); bad += not ok
             if not ok or a == b or b.endswith("-loop"): print(f"  {a:>16s} -> {b:16s} {p:5.1f} dB   difference {m:4.2f} of 255" + (f"   (largest step inside the loop {F[a][3]:.2f})" if a == b else "") + ("" if ok else "   <-- NOT OK"))
-        print(f"  {len(J)} joints, the weakest one {low:.1f} dB (from about 36 dB on nobody can see a difference)")
+        print(f"  {num} joints compared, the weakest one {low:.1f} dB (from about 36 dB on nobody can see a difference)")
     print("JOINTS OK" if not bad else f"JOINT PROBLEMS: {bad}"); return bad
 
 if __name__ == "__main__":
