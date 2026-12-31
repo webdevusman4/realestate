@@ -4,7 +4,7 @@ import cv2, numpy as np
 from PIL import Image, ImageDraw
 import clips as C, path as W, pathmap as M
 from layouts import LAYOUTS
-src, top, out = sys.argv[1:4]; key, room, w, h, VW, VH = "a", "bedroom-3", 768, 432, 1280, 720; os.makedirs(out, exist_ok=True)
+src, top, out = sys.argv[1:4]; key, room, VW, VH = "a", "bedroom-3", 1280, 720; os.makedirs(out, exist_ok=True)
 hub, rl, pin = W.clip_loop(key, "lounge"), W.clip_loop(key, room), W.clip_in(key, room)
 def plan():
     """plan of the path as one picture"""
@@ -20,11 +20,15 @@ def plan():
     d.text((30, H0 + 213), "Laal line: chalne ka raasta.   Neela pankha: camera ko kya nazar aata hai.   Halki neeli patti: khirki.   Bhoori patti: band darwaza.", font=M.FONT(19, False), fill=(80, 84, 90))
     d.text((30, H0 + 244), "Artist's impression. Furniture misaal ke liye hai.", font=M.FONT(19, False), fill=(80, 84, 90)); page.save(f"{out}/type-a-camera-path.png", optimize=True)
 if os.environ.get("PLAN"): plan(); sys.exit(0)
-A, B = C.loop(f"{src}/lounge.png", hub, w, h), C.loop(f"{src}/bed3.png", rl, w, h)
-raw = [cv2.imread(f"{src}/in/{i:04d}.jpg") for i in range(len(pin))]; IN = C.joined(raw, pin, f"{src}/lounge.png", hub, f"{src}/bed3.png", rl); OUT = IN[::-1]
+raw = [cv2.imread(f"{src}/in/{i:04d}.jpg") for i in range(len(pin))]; h, w = raw[0].shape[:2]
+A, B = C.loop(f"{src}/lounge.png", hub, w, h), C.loop(f"{src}/{room}.png", rl, w, h)
+IN = C.joined(raw, pin, f"{src}/lounge.png", hub, f"{src}/{room}.png", rl); OUT = IN[::-1]
 parts = {"lounge-loop": (A, hub), f"{room}-in": (IN, pin), f"{room}-loop": (B, rl), f"{room}-out": (OUT, pin[::-1])}
 os.makedirs(f"{src}/clips", exist_ok=True)
 for n, (fr, _) in parts.items(): print(f"  {n}.mp4  {len(fr) / 30:.1f} s  {C.encode(fr, f'{src}/clips/{n}.mp4', 20) / 1e6:.2f} MB")
+print("  before compression:")
+for a, b in ((f"{room}-in", f"{room}-loop"), (f"{room}-out", "lounge-loop"), (f"{room}-out", f"{room}-in")): print(f"  {a:>15s} -> {b:15s} largest difference of any pixel: {np.abs(parts[a][0][-1].astype(int) - parts[b][0][0]).max()}")
+print("  after compression, read back from the files:")
 C.check_joints(f"{src}/clips", "lounge", [room])
 
 # small map, top right

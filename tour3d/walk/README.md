@@ -13,15 +13,23 @@ Nothing in this folder is used by the live website.
 - `check_path.py`: tests every frame of every path against the 3D model: distance to the nearest surface, nothing cut through, walls crossed only inside a door opening.
 - `render.py`: `prep` makes a fast copy of the scene, `poses` renders the walking frames, `pano` renders one wide picture per standing point. A "look around" loop is cut out of that wide picture, so it is seamless and free of flicker.
 - `clips.py`: loops, joints, encoding, and the script that compares the last frame of each clip with the first frame of the next.
-- `make_rough.py`, `topview.py`, `pathmap.py`: the review film with its small map, and the path drawing.
+- `make_rough.py`, `topview.py`, `pathmap.py`: the review film with its small map, and the path drawing. `run_rough.sh` runs all of step 1.
 
 `<room>-out` uses the same camera positions as `<room>-in`, backwards: the camera backs out while still facing the room. Turning around twice inside five seconds would be a fast turn.
 
 ## Rebuild step 1
 ```bash
-python build_apt.py a save a.blend && python walk/render.py prep a.blend a_fast.blend && python walk/check_path.py a.blend a
+PY=/path/to/python-with-bpy ./walk/run_rough.sh WORKDIR walk/step1     # about 15 minutes on 4 CPU cores, no GPU
 ```
-Then `render.py pano` for the two loops, `render.py poses` for the walk, `topview.py`, and `make_rough.py`.
+
+## Numbers of the step 1 path (from `path.py` and `check_path.py`)
+| clip | length | way | top speed | fastest turn |
+|---|---|---|---|---|
+| lounge-loop | 12.0 s | stands still | 0 | 21 degrees/s |
+| bedroom-3-in / -out | 5.0 s | 4.6 m | 1.2 m/s | 35 degrees/s |
+| bedroom-3-loop | 10.0 s | stands still | 0 | 13 degrees/s |
+
+Closest the camera comes to anything: 25 cm (the frame of the Bedroom 3 opening). Surfaces cut: 0. The wall is crossed only inside the opening.
 
 ## Changes to the Type A model made for the walk
 Checked opening by opening against the printed plan (`public/plans/type-a.jpg`):

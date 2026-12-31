@@ -7,7 +7,7 @@ Eye height 1.6 m and the 24 mm lens are set in render.py.
   loop  camera stands still and turns slowly one way and back; speed is zero at the seam.
   out   the same way back, camera still facing the room (it backs out). Same poses as "in" in reverse, so both ends match by construction.
 """
-import math
+import json, math, os, sys
 import numpy as np
 FT, FPS = 0.3048, 30
 
@@ -67,6 +67,9 @@ def motion(ps):
     return v, np.diff(v) * FPS, w, np.diff(w) * FPS
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "json":             # python path.py json a bedroom-3 DIR -> the poses that render.py needs
+        key, room, out = sys.argv[2:5]; hub = TOURS[key]["hub"]["id"]; dump = lambda n, v: json.dump(v, open(os.path.join(out, n + ".json"), "w"))
+        dump(hub, clip_loop(key, hub)); dump(room, clip_loop(key, room)); dump("in", [dict(p, name=f"{i:04d}") for i, p in enumerate(clip_in(key, room))]); sys.exit(0)
     for key, T in TOURS.items():
         for name, ps in [(T["hub"]["id"] + "-loop", clip_loop(key, T["hub"]["id"]))] + [(f"{r}-{k}", f(key, r)) for r in T["rooms"] for k, f in (("in", clip_in), ("loop", clip_loop))]:
             v, a, w, _ = motion(ps); m = np.array([(p["x"], p["y"]) for p in ps]); L = np.linalg.norm(np.diff(m, axis=0), axis=1).sum() * FT

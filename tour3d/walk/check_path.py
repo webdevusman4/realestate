@@ -33,4 +33,4 @@ for room in sys.argv[3:] or T["rooms"]:
                 door = [(x, y, w) for x, y, w in L["doors"] if abs(p["x"] - x) <= w / 2 and abs(p["y"] - y) <= w / 2]; cross.append(f"{where(q)} -> {where(p)} at ({p['x']:.1f}, {p['y']:.1f}) {'through door' if door else 'NOT A DOOR'}"); bad += not door
     ok = best[0] >= 0.22 and not hits; bad += not ok
     print(f"{room:10s} {'ok ' if ok else 'BAD'} closest thing {best[0] * 100:.0f} cm: {best[1]} (frame {best[2]}, {best[3]} m high, x {best[4]} y {best[5]}); surfaces cut: {hits}; {'; '.join(cross)}")
-print("PATH OK" if not bad else f"PROBLEMS: {bad}")
+print("PATH OK" if not bad else f"PROBLEMS: {bad}"); sys.stdout.flush(); sys.exit(1 if bad else 0)
