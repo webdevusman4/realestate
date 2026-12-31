@@ -22,8 +22,9 @@ name0 = lambda m: m.name.split(".")[0]
 def get(col, what, dtype, n=1):
     a = np.empty(len(col) * n, dtype); col.foreach_get(what, a); return a.reshape(-1, n) if n > 1 else a
 
-def flat_charts(me, R):
-    """splits a mesh into flat pieces (faces that look the same way and touch). Returns piece per face, flat coordinates in metres per corner, and which pieces touch"""
+def flat_charts(me, R, cell=0.0):
+    """splits a mesh into flat pieces (faces that look the same way and touch). Returns piece per face, flat coordinates in metres per corner, and which pieces touch.
+    cell = metres: thin pieces that run around a large empty area (kerbs, lines of the jogging track) are cut into lengths, else they would fill the light picture with nothing"""
     nP = len(me.polygons); n = get(me.polygons, "normal", np.float32, 3) @ R; ax = np.abs(n).argmax(1); key = ax * 2 + (n[np.arange(nP), ax] > 0)
     tot = get(me.polygons, "loop_total", np.int32); lp = np.repeat(np.arange(nP), tot); vi = get(me.loops, "vertex_index", np.int32); co = get(me.vertices, "co", np.float32, 3)[vi]
     if "puv" in me.uv_layers:                                        # curtains, leaves: the mesh brings its own flat coordinates
@@ -31,7 +32,11 @@ def flat_charts(me, R):
         return np.unique(f, return_inverse=True)[1], uv, lp, np.zeros((0, 2), int)
     ei = get(me.loops, "edge_index", np.int32); o = np.argsort(ei, kind="stable"); e, p = ei[o], lp[o]; s = (e[1:] == e[:-1]) & (key[p[1:]] == key[p[:-1]])
     comp = connected_components(coo_matrix((np.ones(s.sum()), (p[:-1][s], p[1:][s])), shape=(nP, nP)), directed=False)[1]
-    c = co @ R; a = ax[lp]; k = np.arange(len(lp)); q = (e[1:] == e[:-1]) & (comp[p[1:]] != comp[p[:-1]]); return comp, np.stack([c[k, (a + 1) % 3], c[k, (a + 2) % 3]], 1), lp, np.stack([comp[p[:-1][q]], comp[p[1:][q]]], 1)
+    c = co @ R; a = ax[lp]; k = np.arange(len(lp))
+    if cell:
+        uv = np.stack([c[k, (a + 1) % 3], c[k, (a + 2) % 3]], 1); lc = comp[lp]; m = comp.max() + 1; lo = np.full((m, 2), 1e9); hi = -lo; np.minimum.at(lo, lc, uv); np.maximum.at(hi, lc, uv); real = np.bincount(comp, weights=get(me.polygons, "area", np.float32), minlength=m); thin = ((hi - lo).prod(1) > 4 * real) & ((hi - lo).max(1) > 1.5 * cell)
+        if thin.any(): mid = np.stack([np.bincount(lp, weights=uv[:, j], minlength=nP) / tot for j in (0, 1)], 1); g = np.where(thin[comp][:, None], np.floor((mid - lo[comp]) / cell), 0).astype(int); comp = np.unique(comp * 1000003 + g[:, 0] * 1009 + g[:, 1], return_inverse=True)[1]
+    q = (e[1:] == e[:-1]) & (comp[p[1:]] != comp[p[:-1]]); return comp, np.stack([c[k, (a + 1) % 3], c[k, (a + 2) % 3]], 1), lp, np.stack([comp[p[:-1][q]], comp[p[1:][q]]], 1)
 
 def join(objs, name):
     if len(objs) > 1:
@@ -64,7 +69,7 @@ def charts(src, points, dst):
         if not len(me.polygons): continue
         nm = name0(me.materials[0]); n = bpy.data.objects.new("s", me); scn.collection.objects.link(n)
         if nm in ASIS: lit.setdefault(nm, []).append(n); n["asis"] = nm; continue
-        R = np.array(mw.to_3x3().normalized()); comp, uv, lp, tch = flat_charts(me, R); touch.append(tch + base - 1); k = comp.max() + 1; at = me.attributes.new("piece", "FLOAT", "FACE"); at.data.foreach_set("value", (comp + base).astype(np.float32))
+        R = np.array(mw.to_3x3().normalized()); comp, uv, lp, tch = flat_charts(me, R, 2.5 if out else 0.0); touch.append(tch + base - 1); k = comp.max() + 1; at = me.attributes.new("piece", "FLOAT", "FACE"); at.data.foreach_set("value", (comp + base).astype(np.float32))
         lc = comp[lp]; lo = np.full((k, 2), 1e9); hi = -lo; np.minimum.at(lo, lc, uv); np.maximum.at(hi, lc, uv); base += k; info.append((lo, hi)); objs.append((n, uv, lc)); wish += [WISH.get(o.name.split(".")[0], 1.0)] * k
     for o in [o for o in scn.objects if o.type == "MESH" and o.name.split(".")[0] != "s" and not o.get("keep")]: bpy.data.objects.remove(o, do_unlink=True)
     lo, hi = np.concatenate([a for a, _ in info]), np.concatenate([b for _, b in info]); sz = hi - lo; print("surfaces", len(objs), "pieces", len(sz), round(time.time() - t0, 1), "s", flush=True)
@@ -208,6 +213,15 @@ def borrow(me, rows):
     if not none.any() or none.all(): return 0
     k = np.concatenate([get(me.polygons, "center", np.float32, 3), get(me.polygons, "normal", np.float32, 3) * 0.5], 1); mid = np.stack([np.bincount(lp, weights=uv[:, q], minlength=nP) / tot for q in (0, 1)], 1); lit = np.nonzero(~none)[0]; i = lit[cKDTree(k[lit]).query(k[none], workers=-1)[1]]; new = np.full((nP, 2), np.nan); new[none] = mid[i]; w = none[lp]; uv[w] = new[lp[w]]; lay.foreach_set("uv", uv.ravel()); return none.sum()
 
+def glass(m):
+    """clear glass without grain: the view goes straight through, and what it mirrors (sky above, town below) is added as a glow that grows towards flat angles"""
+    nt = m.node_tree; n, l = nt.nodes, nt.links; n.clear(); t = n.new("ShaderNodeBsdfTransparent"); e = n.new("ShaderNodeEmission"); ad = n.new("ShaderNodeAddShader"); o = n.new("ShaderNodeOutputMaterial"); f = n.new("ShaderNodeFresnel"); f.inputs["IOR"].default_value = 1.45
+    ge = n.new("ShaderNodeNewGeometry"); fr = n.new("ShaderNodeMath"); fr.operation = "SUBTRACT"; fr.inputs[0].default_value = 1.0; l.new(ge.outputs["Backfacing"], fr.inputs[1]); mu = n.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; l.new(f.outputs[0], mu.inputs[0]); l.new(fr.outputs[0], mu.inputs[1])
+    tint = n.new("ShaderNodeMix"); tint.data_type = "RGBA"; l.new(mu.outputs[0], tint.inputs[0]); tint.inputs[6].default_value = (0.86, 0.93, 0.91, 1); tint.inputs[7].default_value = (0, 0, 0, 1); l.new(tint.outputs[2], t.inputs[0])
+    tc = n.new("ShaderNodeTexCoord"); sp = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Reflection"], sp.inputs[0]); r = n.new("ShaderNodeValToRGB"); c = r.color_ramp.elements; mr = n.new("ShaderNodeMapRange"); mr.inputs[1].default_value = -0.12; mr.inputs[2].default_value = 0.30; l.new(sp.outputs[2], mr.inputs[0]); l.new(mr.outputs[0], r.inputs[0])
+    c[0].position, c[0].color = 0.0, (0.34, 0.33, 0.31, 1); c[1].position, c[1].color = 1.0, (0.52, 0.66, 0.84, 1); q = c.new(0.36); q.color = (0.78, 0.82, 0.85, 1); l.new(r.outputs[0], e.inputs[0]); st = n.new("ShaderNodeMath"); st.operation = "MULTIPLY"; st.inputs[1].default_value = 2.4; l.new(mu.outputs[0], st.inputs[0]); l.new(st.outputs[0], e.inputs[1])
+    l.new(t.outputs[0], ad.inputs[0]); l.new(e.outputs[0], ad.inputs[1]); l.new(ad.outputs[0], o.inputs["Surface"])
+
 GLINT = 4.0                                                        # lamps are never brighter than this in a reflection: no sparkling dots on edges
 def film(src, lm, dst):
     bpy.ops.wm.open_mainfile(filepath=src); scn = bpy.context.scene; im = bpy.data.images.load(lm); im.colorspace_settings.name = "Non-Color"; h = bpy.data.objects["home"]; print("faces with borrowed light:", borrow(h.data, scn["lm_rows"]))
@@ -227,6 +241,8 @@ def film(src, lm, dst):
             lp = n.new("ShaderNodeLightPath"); mu = n.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; l.new(fac, mu.inputs[0]); l.new(lp.outputs["Is Camera Ray"], mu.inputs[1]); fac = mu.outputs[0]       # seen in a mirror there is no second reflection: that would only be grain
             l.new(fac, q.inputs[0]); l.new(last, q.inputs[1]); l.new(g.outputs[0], q.inputs[2]); last = q.outputs[0]
         l.new(last, next(x for x in n if x.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    for m in bpy.data.materials:
+        if name0(m) == "railglass": glass(m)
     for m in bpy.data.materials:                                     # a mirror only mirrors: no matt share, no blur, so no grain
         if name0(m) == "mirror" and m.node_tree and "Principled BSDF" in m.node_tree.nodes: q = m.node_tree.nodes["Principled BSDF"]; q.inputs["Metallic"].default_value = 1.0; q.inputs["Roughness"].default_value = 0.0
     for m in bpy.data.materials:                                     # lamps: full brightness for the camera, softer in reflections

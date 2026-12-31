@@ -18,17 +18,18 @@ FT, FPS = 0.3048, 30
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # at = standing point, h = direction of the first picture, p = tilt, loop = (degrees, seconds), t = seconds from the hub to the room
+# over = a direction that the turn passes (left or right around)
 # bright = (from x, to x, stops): the picture gets darker on the way to the sunny terrace
 # wait = part of the time in which the camera only turns, for a room that lies behind it
 TOURS = {
-    "a": dict(
+    "a": dict(bright=(31.0, 35.5, -0.35),
         hub=dict(id="lounge", at=(13.0, 17.3), h=190, p=-2.5, loop=(75, 12.0)),
         rooms={
             "drawing": dict(t=5.0, at=(3.45, 25.6), h=222, p=-3.0, loop=(42, 11.0)),
             "bedroom-1": dict(t=5.0, at=(18.8, 9.0), h=40, p=-1.5, loop=(52, 10.0)),
             "bedroom-2": dict(t=4.8, at=(20.2, 15.3), h=142, p=-1.5, loop=(-45, 10.0)),
             "bedroom-3": dict(t=5.0, at=(22.9, 25.75), h=140, p=-1.5, loop=(-45, 10.0)),
-            "terrace": dict(t=8.8, at=(36.6, 9.9), h=0, p=-5.0, loop=(72, 12.0)),      # further away than the rooms: 5 seconds would be running
+            "terrace": dict(t=8.8, at=(36.6, 9.9), h=0, p=-5.0, loop=(72, 12.0), over=60),      # further away than the rooms: 5 seconds would be running
         },
         # the film: ("look", seconds, [(second, direction), ...]) standing still; ("walk", from, to, seconds) own frames; ("clip", name) = a finished clip; ("loop", room, degrees, seconds) = a short look around and back
         points=dict(entrance=(1.9, 20.5)),

@@ -4,7 +4,7 @@ Final clips of one set (an apartment or the rooftop), made from the scene with s
   python make_clips.py build  KEY DIR OUT           OUT/1080 and OUT/720 (H.264, 30 FPS), OUT/still (WebP), OUT/tour.json, and then compares every joint
   python make_clips.py check  KEY OUT               only the comparison: last frame of a clip against the first frame of the next one, read back from the finished files
   python make_clips.py holes  KEY LIT.blend         looks for surfaces that are in the picture but got no stored light (bake.py left them out)
-Env: WIDTH (1920) SAMPLES (8) PANO_SAMPLES (64) EXPOSURE LOOK ONLY (names of clips, comma)
+Env: WIDTH (1920) SAMPLES (8) PANO_SAMPLES (64) EXPOSURE LOOK ONLY (names of clips, comma) PART (0/2 and 1/2: two processes share the work)
 
 Where the pictures come from: when the camera stands still, every frame is an exact cut-out of one wide picture. The first and last picture of a walk are cut out of the same
 wide pictures, so a clip ends on the very same picture the next one starts with. "out" is "in" played backwards, the film is put together from the finished walks.
@@ -45,15 +45,17 @@ def plan(key):
 def render(key, blend, out):
     import render as R
     wide, walks, _ = plan(key); os.makedirs(out, exist_ok=True); scn, co = R.setup(blend, True); s = scn.cycles.samples; ex = scn.view_settings.exposure; scn.render.resolution_x, scn.render.resolution_y = WIDTH, HEIGHT; only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
-    todo = [(n, i, p) for n, (ps, _, _) in walks.items() if not only or n in only for i, p in enumerate(ps) if 0 < i < len(ps) - 1 and not os.path.exists(f"{out}/{n}/{i:04d}.png")]
-    for n, ps in wide.items():
+    todo = [(n, i, p) for n, (ps, _, _) in walks.items() if not only or n in only for i, p in enumerate(ps) if 0 < i < len(ps) - 1 and not os.path.exists(f"{out}/{n}/{i:04d}.jpg")]
+    part, of = (int(v) for v in os.environ.get("PART", "0/1").split("/")); todo = todo[part::of]      # two processes share the work: the parts that need only one core then overlap
+    for n, ps in list(wide.items())[part::of]:
         f = f"{out}/{n}.png"
         if os.path.exists(f): continue
         a0, a1, *_ = R.pano_box(ps, WIDTH, HEIGHT); assert a1 - a0 < 359, f"{n}: the camera turns too far around ({a1 - a0:.0f} degrees with the picture width)"
         scn.view_settings.exposure = ex + W.exposure(key, ps[0]["x"]); scn.cycles.samples = int(os.environ.get("PANO_SAMPLES", 64)); R.pano(scn, co, ps, WIDTH, f); scn.cycles.samples = s
+    scn.render.image_settings.file_format = "JPEG"; scn.render.image_settings.quality = 100      # colour in full resolution; quicker and smaller than PNG, the film codec sees no difference
     t0 = time.time(); print(f"{len(todo)} pictures to render", flush=True)
     for k, (n, i, p) in enumerate(todo):
-        os.makedirs(f"{out}/{n}", exist_ok=True); f = f"{out}/{n}/{i:04d}.png"; R.place(co, p); scn.view_settings.exposure = ex + W.exposure(key, p["x"]); scn.render.filepath = f + ".part.png"; R.bpy.ops.render.render(write_still=True); os.replace(f + ".part.png", f)
+        os.makedirs(f"{out}/{n}", exist_ok=True); f = f"{out}/{n}/{i:04d}.jpg"; R.place(co, p); scn.view_settings.exposure = ex + W.exposure(key, p["x"]); scn.render.filepath = f + ".part.jpg"; R.bpy.ops.render.render(write_still=True); os.replace(f + ".part.jpg", f)
         if k % 50 == 49 or k == len(todo) - 1: t = time.time() - t0; print(f"{k + 1}/{len(todo)}  {n}  {t / (k + 1):.1f} s each, {(len(todo) - k - 1) * t / (k + 1) / 60:.0f} min to go", flush=True)
     print("RENDER DONE", flush=True)
 
@@ -94,7 +96,7 @@ def step(name, i):
     ps, a, b = G["walks"][name]; n = len(ps) - 1
     if i == 0: return cut(a, ps[0])
     if i == n: return cut(b, ps[n])
-    f = G["cv2"].imread(f"{G['src']}/{name}/{i:04d}.png"); assert f is not None, f"{name}/{i:04d}.png is missing"
+    f = G["cv2"].imread(f"{G['src']}/{name}/{i:04d}.jpg"); assert f is not None, f"{name}/{i:04d}.jpg is missing"
     for pt, k in ((a, i), (b, n - i)):
         if k < SOFT: q = k / SOFT; f = np.clip(cut(pt, ps[i]) * (1 - q) + f * q + 0.5, 0, 255).astype(np.uint8)
     return f
