@@ -9,7 +9,7 @@ const SETS = Object.fromEntries(Object.entries({
   'type-a': { name: 'Type A', note: APARTMENT, rooms: { lounge: ['Lounge', 'Kitchen and dining'], drawing: ['Drawing room', "14' × 14'"], 'bedroom-1': ['Bedroom 1', "11'-6\" × 13'-4\""], 'bedroom-2': ['Bedroom 2', "11'-6\" × 13'-4\""], 'bedroom-3': ['Bedroom 3', "11'-6\" × 13'-4\""], terrace: ['Terrace', 'Open air'] } },
   'type-b': { name: 'Type B', note: APARTMENT, rooms: { lounge: ['Lounge', 'Kitchen and dining'], drawing: ['Drawing room', "12'-6\" × 14'"], 'bedroom-1': ['Bedroom 1', "11'-6\" × 16'"], 'bedroom-2': ['Bedroom 2', "11'-6\" × 16'"], terrace: ['Terrace', "8'-7\" × 4'-1\""] } },
   'type-c': { name: 'Type C', note: APARTMENT, rooms: { lounge: ['Lounge', 'Kitchen and dining'], drawing: ['Drawing room', "12'-4\" × 13'-6\""], bedroom: ['Bedroom', "11'-6\" × 16'"], terrace: ['Terrace', "5' × 5'-6\""] } },
-  rooftop: { name: 'Rooftop', note: ROOF, rooms: { garden: ['Rooftop garden', 'Lawn, plants and seating'], padel: ['Padel court', '10 × 20 m, standard size'], track: ['Jogging track', 'A loop around both towers'], play: ["Children's play area", 'Slides, swings, climbing'] } },
+  rooftop: { name: 'Rooftop', note: ROOF, rooms: { garden: ['Rooftop garden', 'Lawn, plants and seating'], padel: ['Padel court', '10 × 20 m, standard size'], track: ['Jogging track', 'Around both towers'], play: ["Children's play area", 'Slides, swings, climbing'] } },
 }).filter(([key]) => READY.includes(key)));
 const walkTo = (name) => `Walking to ${/^Bedroom \d/.test(name) ? '' : 'the '}${name[0].toLowerCase()}${name.slice(1)}`;
 
@@ -37,7 +37,7 @@ async function open(key) {
     for (const e of ['pointerenter', 'focus']) b.addEventListener(e, () => t.preload(i));
     return b;
   });
-  $('rooms').replaceChildren(film, ...buttons); $('rooms').style.setProperty('--n', ids.length);
+  $('rooms').replaceChildren(film, ...buttons); $('rooms').style.setProperty('--n', ids.length); $('rooms').style.setProperty('--m', ids.length > 5 ? 3 : ids.length);
 
   const draw = (s) => {
     const [name, size] = set.rooms[ids[s.stage]], [b, small] = $('where').children;
@@ -54,7 +54,7 @@ async function open(key) {
   if (document.readyState === 'complete') t.start(); else addEventListener('load', () => t.start(), { once: true });   // the still first, then the lounge loop
 }
 
-$('sets').replaceChildren(...Object.entries(SETS).map(([key, s]) => { const b = el('button', { type: 'button', textContent: s.name, onclick: () => { history.replaceState(null, '', `#${key}`); open(key); } }); b.dataset.key = key; return b; }));
+$('sets').replaceChildren(...Object.entries(SETS).map(([key, s]) => { const b = el('button', { type: 'button', textContent: s.name, onclick: () => { try { history.replaceState(null, '', `#${key}`); } catch { /* a frame that does not allow it: the address just stays the same */ } open(key); } }); b.dataset.key = key; return b; }));
 const wanted = () => (SETS[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(SETS)[0]);
 addEventListener('hashchange', () => open(wanted()));
 open(wanted());
