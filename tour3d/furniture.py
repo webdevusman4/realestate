@@ -104,9 +104,9 @@ def keyrug(w, h, field=(0.62, 0.54, 0.43), dark=(0.36, 0.27, 0.19), light_=(0.78
     r = np.random.default_rng(seed); rib = 0.05 * np.sin(Y * 2 * math.pi * 10); im *= (1 + rib * (e > 1.12) + 0.03 * noise2(X, Y, seed, 1.5) + 0.05 * r.standard_normal((H, W)))[..., None]; return im
 
 def rug(w, l, kind="key"):
-    """rug lying centred on x = 0, from y = 0 to l. kind: key (beige with border) or persian (red)"""
+    """rug lying centred on x = 0, from y = 0 to l. kind: key (beige with border), persian (red) or brown (persian pattern in brown and cream)"""
     rbox(-w / 2, w / 2, 0, l, 0.0, 0.045, CLOTH((0.30, 0.22, 0.16) if kind == "key" else (0.12, 0.10, 0.14)), 0.01, "rug"); nm = f"rug_{kind}_{w:.1f}x{l:.1f}"
-    m = _mats.get(nm) or picture_mat(nm, persian(w, l) if kind == "persian" else keyrug(w, l)); g = np.array([[(x, y, 0.052) for y in (0.02, l - 0.02)] for x in (-w / 2 + 0.02, w / 2 - 0.02)]); q = np.array([[(0, 0), (0, 1)], [(1, 0), (1, 1)]], float); p = q * (w, l)
+    m = _mats.get(nm) or picture_mat(nm, persian(w, l) if kind == "persian" else persian(w, l, (0.60, 0.47, 0.33), (0.33, 0.20, 0.13), (0.74, 0.60, 0.42), (0.87, 0.79, 0.66), 4) if kind == "brown" else keyrug(w, l)); g = np.array([[(x, y, 0.052) for y in (0.02, l - 0.02)] for x in (-w / 2 + 0.02, w / 2 - 0.02)]); q = np.array([[(0, 0), (0, 1)], [(1, 0), (1, 1)]], float); p = q * (w, l)
     sheet(g, p, m, "rug", (0, 0, 1), q)
 
 # ------------------------------------------------------------------ seats
@@ -120,6 +120,14 @@ def sofa(w=7.5, d=3.0, col=(0.52, 0.40, 0.30), back_h=2.75, pillows=((0.72, 0.53
         for y in (0.3, d - 0.4): rod((x, y, 0.4), (x + (0.05 if x > 1 else -0.05), y + (0.05 if y > 1 else -0.05), 0.0), 0.075, 0.045, leg, "sofaleg")
     xs = {0: [], 1: [w / 2], 2: [a + 0.62, w - a - 0.62], 3: [a + 0.62, w - a - 1.72, w - a - 0.62], 4: [a + 0.60, a + 1.72, w - a - 1.72, w - a - 0.60]}[min(4, len(pillows)) if w > 6 else min(3, len(pillows)) if w > 4 else min(1, len(pillows))]
     for i, (x, c) in enumerate(zip(xs, pillows)): s = -1 if x > w / 2 else 1; inner = (i == 1 and len(xs) > 2) or i == 2 and len(xs) > 3; cushion(x, 1.60 if inner else 1.30, 2.16 if inner else 2.24, 1.30 if inner else 1.42, 1.20 if inner else 1.32, 0.46, CLOTH(c, 0.14), 27 if inner else 19 + i, s * (-7 if inner else 14))
+
+def corner_sofa(w=7.5, d=2.4, cw=2.6, cl=4.2, col=(0.62, 0.52, 0.40), back_h=2.7, pillows=((0.72, 0.53, 0.22), (0.34, 0.22, 0.14), (0.25, 0.37, 0.36), (0.74, 0.62, 0.42))):
+    """sofa with a long seat (cw wide, cl long) at its far end (x = w): back along y = 0 and along x = w"""
+    f = CLOTH(col); a = 0.5; n = 2; k = (w - a - cw) / n; soft(0.04, w - 0.04, 0.02, d - 0.10, 0.36, 0.98, f, 0.10, 0.02, name="sofabase"); soft(w - cw + 0.04, w - 0.04, d - 0.4, cl - 0.06, 0.36, 0.98, f, 0.10, 0.02, name="sofabase"); soft(0.05, w - 0.05, 0.0, 0.60, 0.5, back_h - 0.12, f, 0.2, 0.03, name="sofaback"); soft(0, a, 0.02, d - 0.04, 0.36, 2.02, f, 0.16, 0.035, name="sofaarm")
+    soft(w - 0.52, w, 0.02, cl - 1.5, 0.5, back_h - 0.35, f, 0.18, 0.03, name="sofaback"); soft(w - cw + 0.012, w - 0.50, 0.55, cl, 0.95, 1.52, f, 0.13, 0.05, name="seatcushion", m=6); soft(w - cw + 0.02, w - 0.55, 0.50, 1.02, 1.46, back_h, f, 0.17, 0.09, 9, "backcushion", 5)
+    for i in range(n): x = a + i * k; soft(x + 0.012, x + k - 0.012, 0.55, d, 0.95, 1.52, f, 0.13, 0.06, name="seatcushion", m=5); soft(x + 0.02, x + k - 0.02, 0.50, 1.02, 1.46, back_h, f, 0.17, 0.09, 9, "backcushion", 5)
+    for x, y in ((0.3, 0.3), (0.3, d - 0.4), (w - cw + 0.3, cl - 0.4), (w - 0.3, cl - 0.4), (w - 0.3, 0.3)): rod((x, y, 0.4), (x, y, 0.0), 0.075, 0.045, WALNUT(), "sofaleg")
+    for x, c, t, r in zip((a + 0.62, a + 1.72, w - cw - 0.35, w - 1.35), pillows, (19, 27, 21, 20), (14, 7, -8, -14)): cushion(x, 1.32 if t < 25 else 1.6, 2.22, 1.40, 1.30, 0.46, CLOTH(c, 0.14), t, r)
 
 def armchair(col=(0.45, 0.42, 0.36)): sofa(2.9, 2.8, col, 2.7, ((0.72, 0.53, 0.22),))
 
@@ -138,8 +146,8 @@ def place_setting(z):
     c = CHINA(); cyl(0, 0.02, 0.43, z, z + 0.035, c, 0.012, 40, "plate", r2=0.46); cyl(0, 0.02, 0.30, z + 0.035, z + 0.06, c, 0.01, 36, "plate", r2=0.33); cyl(0, 0.02, 0.15, z + 0.06, z + 0.17, c, 0.01, 32, "plate", r2=0.25)
     rbox(-0.72, -0.52, -0.25, 0.30, z, z + 0.02, CLOTH((0.72, 0.53, 0.22), 0.14), 0.005, "napkin"); cyl(0.56, 0.38, 0.09, z, z + 0.36, principled("vase", (0.75, 0.80, 0.78), 0.1), 0.01, 24, "glass", r2=0.11)
 
-def dining_table(l=7.0, w=3.6, n_side=3, ends=True, along="x"):
-    top = WTOP() if along == "x" else WTOPY(); g = WALNUT(); z = 2.46; rbox(0, l, 0, w, z - 0.13, z, top, 0.035, "dtop"); rbox(0.45, l - 0.45, 0.35, w - 0.35, z - 0.42, z - 0.13, g, 0.01, "dskirt")
+def dining_table(l=7.0, w=3.6, n_side=3, ends=True, along="x", top=None):
+    top = top or (WTOP() if along == "x" else WTOPY()); g = WALNUT(); z = 2.46; rbox(0, l, 0, w, z - 0.13, z, top, 0.035, "dtop"); rbox(0.45, l - 0.45, 0.35, w - 0.35, z - 0.42, z - 0.13, g, 0.01, "dskirt")
     for x in (0.42, l - 0.42):
         for y in (0.36, w - 0.36): rod((x, y, z - 0.15), (x + (0.08 if x > l / 2 else -0.08), y + (0.06 if y > w / 2 else -0.06), 0), 0.14, 0.075, g, "dleg", 18)
     seats = [((i + 0.5) * l / n_side, s) for i in range(n_side) for s in (0, 1)]
@@ -287,5 +295,5 @@ def tv_unit(w=7.0, wall=True):
         with Frame(*to_world(w / 2, 0), _frame["rot"]): slat_wall(w + 1.0, 8.6)
     rbox(0, w, 0.3, 1.6, 0.75, 1.75, WALNUT(), 0.02, "tvunit")
     for i in range(4): rbox(i * w / 4 + 0.012, (i + 1) * w / 4 - 0.012, 1.58, 1.65, 0.78, 1.72, WRDOOR(), 0.01, "tvdoor")
-    rbox(w / 2 - 2.35, w / 2 + 2.35, 0.32, 0.46, 2.55, 5.20, SCREEN(), 0.015, "tv"); cyl(0.8, 0.95, 0.16, 1.75, 2.45, principled("vase2", (0.55, 0.62, 0.60), 0.1), 0.02, 28, r2=0.10); sprig(0.8, 0.95, 2.4, 0.9, 6, 34)
+    k = min(2.35, w / 2 - 0.15); rbox(w / 2 - k, w / 2 + k, 0.32, 0.46, 3.87 - k * 0.564, 3.87 + k * 0.564, SCREEN(), 0.015, "tv"); cyl(0.8, 0.95, 0.16, 1.75, 2.45, principled("vase2", (0.55, 0.62, 0.60), 0.1), 0.02, 28, r2=0.10); sprig(0.8, 0.95, 2.4, 0.9, 6, 34)
     rbox(w - 1.5, w - 0.6, 0.6, 1.2, 1.75, 1.84, principled("book1", (0.10, 0.17, 0.20), 0.6), 0.01, "book"); rbox(w - 1.45, w - 0.65, 0.63, 1.17, 1.84, 1.92, principled("book2", (0.70, 0.48, 0.20), 0.6), 0.01, "book")

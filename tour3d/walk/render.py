@@ -32,14 +32,15 @@ def prep(src, dst):
     bpy.ops.wm.save_as_mainfile(filepath=dst, compress=False)
     print("prep: objects", len(scn.objects), "faces", sum(len(o.data.polygons) for o in scn.objects if o.type == "MESH"))
 
-def setup(blend):
-    bpy.ops.wm.open_mainfile(filepath=blend); scn = bpy.context.scene
-    scn.render.engine = "CYCLES"; scn.cycles.device = "CPU"; scn.cycles.samples = E("SAMPLES", 16); scn.cycles.use_denoising = True
-    scn.render.resolution_x, scn.render.resolution_y, scn.render.resolution_percentage = E("RES_X", 640), E("RES_Y", 360), 100
-    b = E("BOUNCES", 4); scn.cycles.max_bounces = b + 2; scn.cycles.diffuse_bounces = b; scn.cycles.glossy_bounces = 2; scn.cycles.sample_clamp_indirect = 6.0
-    scn.cycles.caustics_reflective = scn.cycles.caustics_refractive = False
-    scn.view_settings.exposure = E("EXPOSURE", -0.9); scn.render.use_persistent_data = True
-    scn.render.image_settings.file_format = E("FORMAT", "JPEG"); scn.render.image_settings.quality = 95
+def setup(blend, final=False):
+    """final = the scene made by bake.py: the light is stored on the surfaces, so there is nothing to denoise and no light to follow around"""
+    bpy.ops.wm.open_mainfile(filepath=blend); scn = bpy.context.scene; c = scn.cycles; b = E("BOUNCES", 4)
+    scn.render.engine = "CYCLES"; c.device = "CPU"; c.samples = E("SAMPLES", 8 if final else 16); c.use_denoising = not final; c.caustics_reflective = c.caustics_refractive = False; c.glossy_bounces = 2
+    scn.render.resolution_x, scn.render.resolution_y, scn.render.resolution_percentage = E("RES_X", 1920 if final else 640), E("RES_Y", 1080 if final else 360), 100
+    if final: c.use_adaptive_sampling = False; c.max_bounces = 2; c.sample_clamp_indirect = 2.5; scn.view_settings.look = os.environ.get("LOOK", "AgX - Medium High Contrast")
+    else: c.max_bounces = b + 2; c.diffuse_bounces = b; c.sample_clamp_indirect = 6.0
+    scn.view_settings.exposure = E("EXPOSURE", -0.6 if final else -0.9); scn.render.use_persistent_data = True
+    scn.render.image_settings.file_format = E("FORMAT", "PNG" if final else "JPEG"); scn.render.image_settings.quality = 95; scn.render.image_settings.compression = 15
     for c in [o for o in scn.objects if o.type == "CAMERA"]: bpy.data.objects.remove(c, do_unlink=True)
     cam = bpy.data.cameras.new("walk"); cam.lens, cam.sensor_width, cam.shift_y, cam.clip_start, cam.clip_end = LENS, 36.0, SHIFT, 0.02, 20000
     co = bpy.data.objects.new("walk", cam); scn.collection.objects.link(co); scn.camera = co
@@ -62,6 +63,16 @@ def pano_box(poses, w, h):
     r = [frame_rays(w // 8, h // 8, hd, poses[0]["p"]) for hd in (min(p["h"] for p in poses), max(p["h"] for p in poses))]; d = np.degrees
     return d(min(a.min() for a, _ in r)) - 1, d(max(a.max() for a, _ in r)) + 1, d(min(e.min() for _, e in r)) - 1, d(max(e.max() for _, e in r)) + 1
 
+def pano(scn, co, poses, w, dst):
+    """one wide picture that holds every frame of a look around from one place. w = width of the finished frames"""
+    h = round(w * 9 / 16); a0, a1, e0, e1 = pano_box(poses, w, h); c = co.data; r = scn.render; keep = (r.resolution_x, r.resolution_y, r.image_settings.file_format)
+    c.type = "PANO"; c.panorama_type = "EQUIRECTANGULAR"; c.shift_y = 0; mid = (a0 + a1) / 2; place(co, dict(poses[0], h=mid, p=0))
+    c.longitude_min, c.longitude_max, c.latitude_min, c.latitude_max = (math.radians(v) for v in (a0 - mid, a1 - mid, e0, e1))
+    k = E("SHARP", 1.25) * w * LENS / 36.0 * math.pi / 180        # pixels per degree: a little finer than the frames, so nothing gets soft
+    r.resolution_x, r.resolution_y = round((a1 - a0) * k), round((e1 - e0) * k); r.image_settings.file_format = "PNG"
+    t = time.time(); r.filepath = dst; bpy.ops.render.render(write_still=True); print("pano", os.path.basename(dst), r.resolution_x, r.resolution_y, round(time.time() - t, 1), "s", flush=True)
+    c.type = "PERSP"; c.shift_y = SHIFT; r.resolution_x, r.resolution_y, r.image_settings.file_format = keep
+
 def loop_frames(pano, poses, w, h):
     """cuts the frames of a loop out of its wide picture (array H x W x 3)"""
     import numpy as np, cv2
@@ -73,12 +84,7 @@ def loop_frames(pano, poses, w, h):
 if __name__ == "__main__":
     if sys.argv[1] == "prep": prep(*sys.argv[2:4])
     if sys.argv[1] == "pano":                                    # poses = the frames of the loop; WIDTH = width of the finished frames
-        poses = json.load(open(sys.argv[4])); w = int(sys.argv[5]); h = round(w * 9 / 16); a0, a1, e0, e1 = pano_box(poses, w, h); scn, co = setup(sys.argv[2]); c = co.data
-        c.type = "PANO"; c.panorama_type = "EQUIRECTANGULAR"; c.shift_y = 0; mid = (a0 + a1) / 2; place(co, dict(poses[0], h=mid, p=0))
-        c.longitude_min, c.longitude_max, c.latitude_min, c.latitude_max = (math.radians(v) for v in (a0 - mid, a1 - mid, e0, e1))
-        k = E("SHARP", 1.25) * w * LENS / 36.0 * math.pi / 180    # pixels per degree: a little finer than the frames, so nothing gets soft
-        scn.render.resolution_x, scn.render.resolution_y = round((a1 - a0) * k), round((e1 - e0) * k); scn.render.image_settings.file_format = "PNG"
-        t = time.time(); scn.render.filepath = sys.argv[3]; bpy.ops.render.render(write_still=True); print("pano", scn.render.resolution_x, scn.render.resolution_y, round(time.time() - t, 1), "s")
+        scn, co = setup(sys.argv[2]); pano(scn, co, json.load(open(sys.argv[4])), int(sys.argv[5]), sys.argv[3])
     if sys.argv[1] == "poses":
         scn, co = setup(sys.argv[2]); out = sys.argv[3]; os.makedirs(out, exist_ok=True); poses = json.load(open(sys.argv[4]))
         i0, i1, st = (int(v) for v in (sys.argv[5:8] if len(sys.argv) > 7 else (0, len(poses), 1)))

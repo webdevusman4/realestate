@@ -32,6 +32,26 @@ TOURS = {
         points=dict(entrance=(1.9, 20.5)),
         film=[("look", 1.2, [(0, 36), (1.0, 38)]), ("walk", "entrance", "lounge", 6.2), ("look", 3.2, [(2.9, 190)]), ("clip", "drawing-in"), ("loop", "drawing", 42, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-3-in"), ("loop", "bedroom-3", -36, 5.6), ("clip", "bedroom-3-out"),
               ("clip", "bedroom-2-in"), ("loop", "bedroom-2", -36, 5.6), ("clip", "bedroom-2-out"), ("clip", "bedroom-1-in"), ("look", 2.6, [(2.4, 74)]), ("walk", "bedroom-1", "terrace", 5.6), ("look", 6.0, [(1.0, 62), (5.6, -6)])]),
+    "b": dict(
+        hub=dict(id="lounge", at=(15.1, 11.2), h=214, p=-2.5, loop=(88, 12.0)),
+        rooms={
+            "drawing": dict(t=5.2, at=(3.7, 14.1), h=224, p=-3.0, loop=(-44, 11.0)),
+            "bedroom-1": dict(t=5.0, at=(20.0, 9.3), h=74, p=-1.5, loop=(-38, 10.0)),
+            "bedroom-2": dict(t=4.4, at=(20.7, 15.45), h=128, p=-1.5, loop=(-48, 10.0)),
+            "terrace": dict(t=7.4, at=(35.6, 14.2), h=72, p=-5.0, loop=(-46, 11.0)),
+        },
+        points=dict(entrance=(1.7, 9.9)),
+        film=[("look", 1.4, [(0, 78), (1.2, 80)]), ("walk", "entrance", "lounge", 6.4), ("look", 3.4, [(3.1, 214)]), ("clip", "drawing-in"), ("loop", "drawing", -44, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-1-in"), ("loop", "bedroom-1", -36, 6.0), ("clip", "bedroom-1-out"),
+              ("clip", "bedroom-2-in"), ("look", 3.0, [(2.8, 96)]), ("walk", "bedroom-2", "terrace", 5.6), ("look", 6.0, [(1.0, 80), (5.6, 26)])]),
+    "c": dict(
+        hub=dict(id="lounge", at=(15.4, 15.6), h=38, p=-2.5, loop=(84, 12.0)),
+        rooms={
+            "drawing": dict(t=4.2, at=(11.75, 10.3), h=312, p=-3.0, loop=(-46, 11.0)),
+            "bedroom": dict(t=5.0, at=(28.4, 9.4), h=52, p=-1.5, loop=(48, 10.0)),
+            "terrace": dict(t=9.2, at=(43.2, 10.5), h=72, p=-5.0, loop=(46, 11.0)),
+        },
+        points=dict(entrance=(11.2, 14.7)),
+        film=[("look", 1.6, [(0, 70), (1.4, 74)]), ("walk", "entrance", "lounge", 3.0), ("look", 5.0, [(2.0, 112), (4.7, 38)]), ("clip", "drawing-in"), ("loop", "drawing", -44, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-in"), ("look", 3.0, [(2.8, 92)]), ("walk", "bedroom", "terrace", 5.4), ("look", 6.0, [(1.0, 80), (5.6, 124)])]),
 }
 
 def point(key, name):

@@ -6,7 +6,7 @@ import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.p
 import numpy as np
 import bpy; from mathutils import Vector                              # mathutils comes with bpy
 import path as W, plan_path as M
-from layouts import LAYOUTS
+from layouts import LAYOUTS, OPEN_PAIRS
 FT = 0.3048; key = sys.argv[2]; tree, N = M.solid(sys.argv[1]); L = LAYOUTS[key]; cell = {}
 for rid, x, y, w, h in L["rects"]:
     for i in range(round(x * 4), round((x + w) * 4)):
@@ -25,7 +25,8 @@ for name, ps in C.items():
                 a, b = Vector((q["x"] * FT, -q["y"] * FT, z)), Vector((p["x"] * FT, -p["y"] * FT, z)); d = (b - a).length
                 if d > 1e-6 and tree.ray_cast(a, (b - a) / d, d)[0]: hits += 1
             if where(p) != where(q):
-                door = [1 for x, y, w in L["doors"] if abs(p["x"] - x) <= w / 2 and abs(p["y"] - y) <= w / 2 and (x, y) not in L.get("closed", [])]; cross.append(f"{where(q)}>{where(p)}{'' if door else ' NOT A DOOR'}"); bad += not door
+                door = [1 for x, y, w in L["doors"] if abs(p["x"] - x) <= w / 2 and abs(p["y"] - y) <= w / 2 and (x, y) not in L.get("closed", [])] or frozenset((where(q), where(p))) in OPEN_PAIRS      # an open lounge has no wall and no door
+                cross.append(f"{where(q)}>{where(p)}{'' if door else ' NOT A DOOR'}"); bad += not door
         q = p
     ok = best[0] >= 0.22 and not hits; bad += not ok
     print(f"{name:14s} {'ok ' if ok else 'BAD'} nearest {best[0] * 100:.0f} cm: {best[1]} (frame {best[2]}, {best[3]} m high, x {best[4]} y {best[5]}); cuts: {hits}; doors: {', '.join(cross)}")

@@ -3,7 +3,7 @@ Apartment layouts for Ali's Twin Tower, Type A / B / C.
 
 Units: feet. x runs right, y runs DOWN the page (same as the floor-plan images).
 Room SIZES come from the labels printed on the plans (also in src/lib/plans.ts),
-because the plan images are not drawn to scale (the printed dimension lines
+because the plan images are not drawn to scale (some printed dimension lines
 disagree with each other). The images are used only for which room touches which.
 Everything not printed on the plans is an ASSUMPTION and is marked below.
 
@@ -63,34 +63,59 @@ LAYOUTS = {
     "b": dict(
         title="Type B",
         rects=[
-            ("living", 0, 0, 16.4, 11.5),        # kitchen + dining 16'-5" x 11'-6"
-            ("living", 5, 11.5, 11.4, 7),        # lounge
-            ("corridor", 16.4, 11.5, 16, 7),
-            ("drawing", -7.5, 11.5, 12.5, 14),     # 12'-6" x 14'
-            ("bath2", 5, 18.5, 5, 7),            # 7' x 5'
-            ("bed1", 16.4, 0, 16, 11.5),         # 11'-6" x 16'
-            ("bath1", 32.4, 0, 5, 7),
-            ("terrace", 32.4, 7, 8.6, 9.4),      # 8'-7" wide, 9'-5" long
-            ("bed2", 16.4, 18.5, 16, 11.5),
-            ("bath3", 32.4, 23, 5, 7),
+            ("living", 0, 0, 17, 12),            # kitchen + dining 16'-5" x 11'-6"
+            ("lounge", 6, 12, 11, 4.5),          # 10'-5" wide, open to the dining side
+            ("drawing", -8.5, 12, 14.5, 13),     # 12'-6" x 14' (12'-6" is up and down the page)
+            ("bath3", 6, 16.5, 7.5, 7.5),        # label 7' x 5', see note
+            ("bed1", 17, 0, 16.5, 12),           # 11'-6" x 16'
+            ("bed1", 33.5, 7.5, 4, 4.5),         # its passage to the terrace
+            ("bath1", 33.5, 0, 7.5, 7.5),
+            ("bed2", 17, 12, 16.5, 12),          # 11'-6" x 16'
+            ("bath2", 33.5, 16.5, 7.5, 7.5),
+            ("terrace", 37.5, 7.5, 5, 9),        # 4'-5" wide, 8'-7" long inside (outside 9'-5")
+            ("terrace", 33.5, 12, 4, 4.5),       # lower part 4'-1"; together 8'-7" from bedroom 2 to the railing
         ],
-        doors=[(0, 9.5, 3.5), (5, 13.5, 3), (7.5, 18.5, 2.5), (16.4, 8, 3), (22, 18.5, 3), (24, 11.5, 3),
-               (32.4, 12.5, 3), (32.4, 5, 2.5), (32.4, 26, 2.5)],
-        windows=[(0, 3, 3), (-7.5, 18, 4), (-1, 25.5, 4), (25, 0, 4), (25, 30, 4), (37.4, 3.5, 3), (37.4, 26.5, 3)],
+        # NOTES, to CONFIRM with the architect: baths are labelled 7' x 5', but the outer dimensions (7'-5" beside them, 24'-3" below) only fit 7' x 7'.
+        # The drawing room is labelled 12'-6", the outer dimension next to it is 12'-4". The room label is used.
+        # Openings read from the printed plan (public/plans/type-b.jpg), room by room.
+        doors=[(0, 9.6, 3.2),         # entrance
+               (4.25, 12, 2.9),       # dining -> drawing room (open)
+               (-6.7, 12, 2.9),       # drawing room, own door to the outside
+               (17, 10.2, 2.8),       # lounge side -> bedroom 1
+               (17, 13.75, 2.9),      # lounge side -> bedroom 2
+               (37.5, 8.9, 2.3),      # bedroom 1 -> terrace
+               (33.5, 14.25, 3.8),    # bedroom 2 -> terrace (wide opening)
+               (6, 22.5, 2.4),        # drawing room -> bath 3
+               (33.5, 22.5, 2.3),     # bedroom 2 -> bath 2
+               (34.95, 7.5, 2.2)],    # ASSUMPTION: bath 1 has no door on the plan
+        closed=[(0, 9.6), (-6.7, 12), (6, 22.5), (33.5, 22.5), (34.95, 7.5)],
+        # windows drawn on the plan: drawing room, glazing beside the lounge sofa, small one from bath 1 to the terrace
+        windows=[(-8.5, 18.0, 4), (15.25, 16.5, 2.7, 1.2, 7.6), (39.75, 7.5, 1.4, 5.0, 7.0)],
     ),
     # ------------------------------------------------------------------ Type C
     "c": dict(
         title="Type C",
         rects=[
-            ("drawing", 0, 0, 12.33, 13.5),      # 12'-4" x 13'-6"
-            ("bath1", 12.33, 0, 5, 7),           # 5' x 7'
-            ("lounge", 12.33, 7, 7.5, 6.5),
-            ("living", 5, 13.5, 15, 11.5),       # kitchen, dining, TV lounge 15' x 11'-6"
-            ("bed", 17.33, 0, 16, 11.5),         # 11'-6" x 16'
-            ("bath2", 33.33, 0, 7, 7),           # 7' x 7'
-            ("terrace", 33.33, 7, 5, 5.5),       # 5' x 5'-6"
+            ("drawing", 0, 0, 14, 12.75),        # 12'-4" x 13'-6" (12'-4" is up and down the page)
+            ("bath2", 14, 0, 7.5, 8.5),          # label 5' x 7', see note
+            ("lounge", 14, 8.5, 11.25, 4.25),    # 10'-10" wide
+            ("living", 9.75, 12.75, 15.5, 12),   # kitchen, dining, TV lounge 15' x 11'-6"
+            ("bed", 25.25, 0, 16.5, 12),         # 11'-6" x 16'
+            ("bath1", 41.75, 0, 7.5, 7.5),       # 7' x 7'
+            ("terrace", 41.75, 7.5, 3.5, 4.5),   # part next to the bedroom, 4'-1" deep
+            ("terrace", 45.25, 7.5, 5.5, 6),     # 5' x 5'-6"
         ],
-        doors=[(5, 16.5, 3.5), (8, 13.5, 3), (14.8, 7, 2.5), (12.33, 10, 3), (17.33, 9.2, 3), (33.33, 3.5, 2.5), (33.33, 9.5, 2.8)],
-        windows=[(0, 6, 4), (6, 0, 4), (26, 0, 4), (27, 11.5, 4), (5, 22, 4), (16.5, 25, 4), (40.33, 3.5, 3)],
+        # NOTES, to CONFIRM with the architect: the kitchen is labelled 15'-0", the outer dimension below it (17'-3") would give 16'-5"; the room label is used.
+        # Bath 2 is labelled 5' x 7', the outer dimension 8'-5" gives 7' x 8'. The left 24'-3" on top does not fit the rooms under it (21'-9").
+        # Openings read from the printed plan (public/plans/type-c.jpg), room by room.
+        doors=[(9.75, 14.6, 2.9),     # entrance
+               (12.2, 12.75, 2.9),    # living -> drawing room (open)
+               (25.25, 10.2, 2.9),    # lounge -> bedroom
+               (14, 1.4, 2.2),        # drawing room -> bath 2
+               (41.75, 1.4, 2.2),     # bedroom -> bath 1
+               (41.75, 10.6, 2.2)],   # bedroom -> terrace
+        closed=[(9.75, 14.6), (14, 1.4), (41.75, 1.4)],
+        # windows drawn on the plan: drawing room, glazing beside the lounge sofa, long window at the dining table (two parts), kitchen side, beside the entrance, bedroom
+        windows=[(0, 6.1, 4), (23.4, 8.5, 2.9, 1.2, 7.6), (25.25, 15.9, 4.4, 2.4, 7.7), (25.25, 20.9, 4.4, 2.4, 7.7), (19.9, 24.75, 3.7), (9.75, 17.1, 1.9, 3.6, 7.0), (35.0, 12, 4)],
     ),
 }

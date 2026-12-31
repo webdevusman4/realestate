@@ -10,7 +10,7 @@ import numpy as np, bpy
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 FT, EYE, SIZE, PAD = 0.3048, 1.6, 4096, 2
-WISH = dict(ceil=2.2, wall=1.5, floor=1.2, rug=1.2, tub=2, tubin=2)     # these get coarser texels than furniture
+WISH = dict(wallfacade=3.0, ceil=2.2, wall=1.5, floor=1.2, rug=1.2, tub=2, tubin=2)     # these get coarser texels than furniture
 ASIS = ("city", "dlglow", "lampglow", "cove", "mirror", "railglass")   # these shine or only mirror: no stored light, kept as they are
 METAL = ("steel", "brass")
 E = lambda k, d: type(d)(os.environ.get(k, d))
@@ -155,7 +155,7 @@ def light(src, dst):
     a = bake(1, E("ROUND2", 128), 1); save(a, dst.replace(".exr", "_raw.exr")); a = clean(a, rect); save(a, dst); print(f"light done, {time.time() - t0:.0f} s; mean {a[a.max(2) > 0].mean(0).round(3)}", flush=True)
 
 # reflections in the film: material name starts with -> (strength at a straight look, roughness). Everything else is matt
-SHINE = dict(steel=(0.50, 0.24), brass=(0.45, 0.26), porcelain=(0.045, 0.07), bathtile=(0.04, 0.12), stone=(0.03, 0.3), granite=(0.05, 0.08), tilewall=(0.045, 0.10), whitechina=(0.05, 0.10), white=(0.045, 0.15), marble=(0.05, 0.06), oaklight=(0.03, 0.3), oak=(0.035, 0.16),
+SHINE = dict(steel=(0.50, 0.24), brass=(0.45, 0.26), porcelain=(0.045, 0.07), bathtile=(0.04, 0.12), stone=(0.03, 0.3), granite=(0.05, 0.08), tilewall=(0.045, 0.10), whitechina=(0.05, 0.10), white=(0.045, 0.15), marble=(0.05, 0.06), greywood=(0.03, 0.24), oaklight=(0.03, 0.3), oak=(0.035, 0.16),
              walnut=(0.03, 0.24), wrdoor=(0.03, 0.22), doorwood=(0.03, 0.25), blackmetal=(0.05, 0.3), black=(0.05, 0.12), screen=(0.05, 0.05), vase=(0.05, 0.08), jar=(0.045, 0.2), updoor=(0.035, 0.25), winframe=(0.03, 0.25), tubin=(0.045, 0.15), turf=None)
 def film(src, lm, dst):
     bpy.ops.wm.open_mainfile(filepath=src); scn = bpy.context.scene; im = bpy.data.images.load(lm); im.colorspace_settings.name = "Non-Color"; h = bpy.data.objects["home"]

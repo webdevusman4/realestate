@@ -84,6 +84,7 @@ def floor_mat(rid):
     if rid.startswith("bath"): return S.tile_mat("bathtile", (0.66, 0.67, 0.68), (0.60, 0.61, 0.63), 1.0, 0.015, 0.18)
     k = "bed" if rid.startswith("bed") else rid
     if FLOOR_KIND.get(k) == "tile": return S.porcelain()
+    if KEY == "b": return S.wood_floor("oakpale", (0.55, 0.375, 0.215), (0.44, 0.285, 0.15))      # the plan of Type B shows a light floor
     return S.wood_floor("oak", turn=90 if KEY == "a" else 0)   # Type A plan: planks run up and down the page
 
 # ------------------------------------------------------------------ shell
@@ -307,7 +308,6 @@ def terrace_seats(x, y, rot):
 
 def furnish_a():
     """furniture stands where the printed plan draws it (inside faces of the walls are at line +- 0.25)"""
-    MUSTARD, COCOA, TEAL, SAND = (0.72, 0.53, 0.22), (0.34, 0.22, 0.14), (0.25, 0.37, 0.36), (0.74, 0.62, 0.42)
     # ---- kitchen: L-shaped counter in the north-west corner, fridge next to the entrance
     with Frame(0.25, 8.75, 0): S.kitchen_run(5.6, True, False, True, skip=2.0)
     with Frame(0.25, 14.9, 270): S.kitchen_run(3.95, True, True, False, hood=2.6)
@@ -366,63 +366,105 @@ def furnish_a():
         with Frame(x, y, 0): S.plant(h_, 0.8, sd)
     with Frame(38.3, 22.25, 0): S.plant(4.6, 0.7, 15)
 
+MUSTARD, COCOA, TEAL, SAND = (0.72, 0.53, 0.22), (0.34, 0.22, 0.14), (0.25, 0.37, 0.36), (0.74, 0.62, 0.42)
+CREAM, NUT = (0.62, 0.53, 0.41), (0.25, 0.158, 0.108)              # NUT: the brown of the drawing room sofas on the plans of Type B and C
+
+def furnish_b():
+    """furniture stands where the printed plan of Type B draws it. Added: lamps, pictures, plants, low table in the drawing room"""
+    # ---- kitchen: L-shaped counter in the north-west corner
+    with Frame(0.25, 0.25, 0): S.kitchen_run(7.1, True, True, False, hood=5.05, skip=2.0)
+    with Frame(0.25, 6.5, 270): S.kitchen_run(4.05, True, False, True)
+    # ---- dining: long side east-west, brown carpet, eight chairs
+    with Frame(10.75, 2.7, 0): S.rug(10.9, 6.8, "brown")
+    with Frame(6.75, 4.35, 0): S.dining_table(8.0, 3.5, 3, top=S.porcelain("marbletop", (0.74, 0.715, 0.69), 60.0))
+    if not DOLL:
+        for x in (8.9, 12.6):
+            with Frame(x, 6.1, 0): S.pendant(5.85, CEILING, 0.55)
+    # ---- lounge: corner sofa on the south wall, glazing beside it
+    with Frame(13.9, 16.2, 180): S.corner_sofa(7.5, 2.4, 2.6, 4.2, CREAM)
+    with Frame(12.0, 12.75, 0): S.coffee_table(0.95, 1.3)
+    with Frame(14.55, 15.75, 0): S.plant(5.0, 0.42, 3)
+    art(10.5, 16.27, 180, 3.4, 2.3, 4.2, 4); art(6.23, 14.3, 270, 2.0, 2.7, 3.9, 2)
+    # ---- bedroom 1: bed on the north wall, sofa at its foot, wardrobe along the west wall, TV on the east wall
+    bedroom_king(26.0, 0.25, 0)
+    with Frame(17.25, 8.4, 270): S.wardrobe(8.1, 1.9, 9.16)
+    with Frame(29.2, 11.7, 180): S.sofa(6.4, 2.3, TAUPE, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(33.25, 1.9, 90): S.tv_unit(4.2)
+    with Frame(36.55, 11.05, 0): S.plant(4.6, 0.45, 5)
+    art(26.0, 11.77, 180, 3.6, 2.4, 4.3, 6)
+    # ---- bedroom 2: the same, mirrored
+    bedroom_king(26.0, 23.75, 180)
+    with Frame(17.25, 23.7, 270): S.wardrobe(8.1, 1.9, 9.16)
+    with Frame(22.8, 12.3, 0): S.sofa(6.4, 2.3, TAUPE, pillows=(TEAL, COCOA, SAND, MUSTARD))
+    with Frame(33.25, 17.1, 90): S.tv_unit(3.3)
+    art(26.0, 12.23, 0, 3.6, 2.4, 4.3, 8)
+    # ---- drawing room: three sofas around the red carpet, TV on the wall towards the bath
+    with Frame(-4.4, 12.3, 0): S.sofa(6.4, 2.7, NUT, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(-7.6, 21.5, 270): S.sofa(6.8, 2.7, NUT, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(1.9, 24.7, 180): S.sofa(6.6, 2.7, NUT, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(5.75, 15.4, 90): S.tv_unit(5.6)
+    with Frame(-1.1, 15.4, 0): S.rug(7.8, 6.2, "persian")
+    with Frame(-2.9, 17.65, 0): S.coffee_rect(3.6, 1.7)
+    with Frame(-6.7, 23.3, 0): S.plant(4.8, 0.8, 7)
+    drapes(-8.25, 18.0, 270, 4.0, panel=1.4); art(-1.4, 24.77, 180, 3.6, 2.4, 4.3, 3); art(-1.2, 12.23, 0, 3.6, 2.4, 4.3, 9)
+    if not DOLL:
+        with Frame(-1.1, 18.5, 0): S.ring_light(8.1, CEILING, 1.7)
+    # ---- baths + terrace
+    bathroom(33.5, 0, 7.5, 7.5, "S"); bathroom(33.5, 16.5, 7.5, 7.5, "W"); bathroom(6, 16.5, 7.5, 7.5, "W")
+    with Frame(39.0, 7.9, 0): S.armchair((0.62, 0.54, 0.42))
+    with Frame(41.7, 16.1, 180): S.armchair((0.62, 0.54, 0.42))
+    with Frame(40.9, 12.0, 0): S.coffee_table(0.75, 1.45)
+    with Frame(37.2, 15.7, 0): S.plant(3.9, 0.55, 11)
+
+def furnish_c():
+    """furniture stands where the printed plan of Type C draws it. Added: lamps, pictures, plants"""
+    # ---- kitchen: L-shaped counter in the south-west corner
+    with Frame(10.0, 24.5, 270): S.kitchen_run(6.5, True, False, True, skip=2.0)
+    with Frame(16.7, 24.5, 180): S.kitchen_run(4.5, True, True, False, hood=2.6)
+    # ---- dining: long side north-south along the windows, red carpet, eight chairs
+    with Frame(21.45, 13.35, 0): S.rug(6.7, 10.7, "persian")
+    with Frame(23.2, 15.0, 90): S.dining_table(7.6, 3.5, 3, top=S.wood("greywood", (0.33, 0.29, 0.255), (0.22, 0.19, 0.165), along="y"))
+    if not DOLL:
+        for y in (17.1, 20.5):
+            with Frame(21.45, y, 0): S.pendant(5.85, CEILING, 0.55)
+    # ---- lounge: brown sofa on the north wall, glazing beside it
+    with Frame(15.3, 8.8, 0): S.sofa(6.4, 2.5, NUT, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(14.72, 9.35, 0): S.floor_lamp()
+    with Frame(22.3, 9.2, 0): S.plant(5.0, 0.40, 3)
+    art(18.5, 8.73, 0, 3.6, 2.4, 4.2, 4)
+    # ---- drawing room: three sofas around the red carpet, TV on the east wall
+    with Frame(4.0, 0.3, 0): S.sofa(6.4, 2.7, NUT, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(0.9, 8.5, 270): S.sofa(4.8, 2.7, NUT, pillows=(MUSTARD, SAND, TEAL))
+    with Frame(10.3, 12.45, 180): S.sofa(6.4, 2.7, NUT, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(13.75, 3.5, 90): S.tv_unit(5.4)
+    with Frame(7.3, 3.2, 0): S.rug(7.4, 6.0, "persian")
+    with Frame(5.5, 5.35, 0): S.coffee_rect(3.6, 1.7)
+    with Frame(2.0, 1.9, 0): S.plant(4.6, 0.7, 7)
+    with Frame(2.0, 10.9, 0): S.plant(4.6, 0.7, 9)
+    drapes(0.25, 6.1, 270, 4.0, panel=1.4); art(7.2, 0.23, 0, 3.6, 2.4, 4.3, 9); art(7.1, 12.52, 180, 3.6, 2.4, 4.3, 3)
+    if not DOLL:
+        with Frame(7.3, 6.2, 0): S.ring_light(8.1, CEILING, 1.6)
+    # ---- bedroom: bed on the north wall, sofa under the window, wardrobe along the west wall, TV on the east wall
+    bedroom_king(35.0, 0.25, 0)
+    with Frame(25.5, 8.3, 270): S.wardrobe(8.0, 1.9, 9.16)
+    with Frame(38.2, 11.7, 180): S.sofa(6.4, 2.2, TAUPE, pillows=(MUSTARD, SAND, COCOA, TEAL))
+    with Frame(41.5, 3.9, 90): S.tv_unit(4.2)
+    # ---- baths + terrace
+    bathroom(14, 0, 7.5, 8.5, "W"); bathroom(41.75, 0, 7.5, 7.5, "W")
+    with Frame(46.3, 7.95, 0): S.armchair((0.62, 0.54, 0.42))
+    with Frame(49.3, 11.7, 0): S.coffee_table(0.75, 1.45)
+    with Frame(49.75, 8.6, 0): S.plant(4.4, 0.6, 11)
+
 def furnish():
-    if KEY == "a": furnish_a()
-    elif KEY == "b":
-        with Frame(0.5, 0.3, 0): S.kitchen_run(9.0, True, True)
-        with Frame(4.5, 4.7, 0): S.dining_table()
-        with Frame(16.2, 18.2, 180): S.sofa(5.5, 3.0, (0.50, 0.40, 0.31))
-        with Frame(13.4, 15.0, 0): S.coffee_table(1.5)
-        with Frame(6.0, 12.5, 0): S.plant()
-        bedroom_king(25.0, 0.25, 0)
-        with Frame(16.65, 6.0, 270): S.wardrobe(5.7)
-        with Frame(32.0, 11.2, 180): S.sofa(5.0, 2.6, (0.46, 0.40, 0.33))
-        if not DOLL:
-            with Frame(25.0, 0.25, 0): S.curtains(4.6)
-        bedroom_king(25.0, 29.75, 180)
-        with Frame(16.65, 29.5, 270): S.wardrobe(5.5)
-        with Frame(27.0, 18.9, 0): S.sofa(5.0, 2.6, (0.46, 0.40, 0.33))
-        with Frame(30.0, 18.2, 180): S.sofa(5.0, 2.6, (0.50, 0.40, 0.31)) if False else None
-        with Frame(26.0, 11.7, 0): S.sofa(5.0, 2.6, (0.50, 0.42, 0.33))
-        with Frame(17.4, 17.5, 0): S.plant()
-        with Frame(-7.1, 13.0, 90): S.sofa(7.0, 3.0, (0.47, 0.37, 0.28))
-        with Frame(-1.0, 25.1, 180): S.sofa(6.5, 3.0, (0.47, 0.37, 0.28))
-        with Frame(4.6, 16.5, 90): S.tv_unit(7.0)
-        with Frame(-2.0, 13.5, 0): S.rug(7.0, 8.5, (0.58, 0.20, 0.17), (0.25, 0.10, 0.08))
-        with Frame(-2.0, 17.5, 0): S.coffee_table(1.4)
-        bathroom(32.4, 0, 5, 7, "W"); bathroom(32.4, 23, 5, 7, "W"); bathroom(5, 18.5, 5, 7, "N")
-        with Frame(38.6, 9.0, 270): S.armchair((0.45, 0.40, 0.30))
-        with Frame(38.6, 13.4, 270): S.armchair((0.45, 0.40, 0.30))
-        with Frame(40.2, 15.8, 0): S.plant()
-    else:  # c
-        with Frame(12.5, 24.8, 180): S.kitchen_run(7.2, True, False)
-        with Frame(5.25, 19.0, 90): S.kitchen_run(3.5, False, False)
-        with Frame(11.5, 15.5, 0): S.dining_table()
-        with Frame(14.5, 9.0, 0): S.plant() if False else None
-        with Frame(15.0, 12.7, 0): S.plant()
-        with Frame(0.45, 2.2, 90): S.sofa(7.0, 3.0, (0.47, 0.37, 0.28))
-        with Frame(11.9, 1.0, 90): S.tv_unit(6.5)
-        with Frame(7.2, 3.0, 0): S.rug(6.0, 7.5, (0.58, 0.20, 0.17), (0.25, 0.10, 0.08))
-        with Frame(7.2, 6.8, 0): S.coffee_table(1.4)
-        with Frame(5.5, 12.6, 0): S.plant()
-        bedroom_king(26.0, 0.25, 0)
-        with Frame(17.55, 7.3, 270): S.wardrobe(7.0)
-        with Frame(29.5, 11.2, 180): S.sofa(5.0, 2.6, (0.46, 0.40, 0.33))
-        if not DOLL:
-            with Frame(26.0, 0.25, 0): S.curtains(4.6)
-        with Frame(15.0, 10.0, 0): S.armchair((0.45, 0.40, 0.30)) if False else None
-        bathroom(12.33, 0, 5, 7, "S"); bathroom(33.33, 0, 7, 7, "W")
-        with Frame(36.0, 8.0, 270): S.armchair((0.45, 0.40, 0.30))
-        with Frame(37.8, 11.8, 0): S.plant()
-    S.smooth_all()
+    dict(a=furnish_a, b=furnish_b, c=furnish_c)[KEY](); S.smooth_all()
 
 furnish(); outside()
 
 # ------------------------------------------------------------------ cameras / lights / render
 ROOMS = {  # room -> eye point (feet) for the 360 view; standing on free floor, not on the bed
     "a": {"bed1": (26.6, 4.2), "bed2": (28.3, 16.0), "bed3": (27.0, 32.5), "drawing": (0.5, 27.5), "living": (3.0, 19.2)},
-    "b": {"bed1": (30.6, 4.5), "bed2": (30.6, 24.5), "drawing": (1.0, 21.0), "living": (8.0, 12.0)},
-    "c": {"bed": (31.8, 6.0), "drawing": (9.8, 10.8), "living": (16.5, 21.5)},
+    "b": {"bed1": (31.0, 8.6), "bed2": (31.0, 15.4), "drawing": (3.4, 13.9), "living": (15.2, 11.0)},
+    "c": {"bed": (28.6, 9.6), "drawing": (11.9, 10.4), "living": (16.4, 14.2)},
 }[KEY]
 
 if not DOLL:
