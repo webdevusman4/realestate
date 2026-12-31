@@ -13,15 +13,15 @@ sys.path.insert(0, os.path.dirname(__file__))
 import bpy, bmesh
 from mathutils import Vector
 from layouts import LAYOUTS, CEILING, OPEN_PAIRS, LOW_WALL_ROOMS
-import scene_lib as S
-from scene_lib import Frame, FT, rbox, cyl
+import furniture as S                                                 # furniture + everything of scene_lib.py
+from furniture import Frame, FT, rbox, cyl
 
 KEY, MODE, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 ARG = sys.argv[4] if len(sys.argv) > 4 else None
 DOLL = MODE.startswith("doll") or MODE == "clips"
 CUT = 4.5 if DOLL else None
 L = LAYOUTS[KEY]
-RES, WT, PARAPET = 0.25, 0.45, 3.5
+RES, WT, PARAPET = 0.25, 0.5, 3.5
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scn = bpy.context.scene
@@ -80,10 +80,10 @@ FLOOR_KIND = {  # from the plans: bedrooms wooden, kitchen / drawing (Type A, C)
     "c": dict(bed="wood", living="tile", drawing="wood", lounge="wood", corridor="wood"),
 }[KEY]
 def floor_mat(rid):
-    if rid in LOW_WALL_ROOMS: return S.tile_mat("stone", (0.62, 0.58, 0.52), (0.56, 0.52, 0.47), 1.5, 0.02, 0.6)
+    if rid in LOW_WALL_ROOMS: return S.tile_mat("stone", (0.62, 0.55, 0.45), (0.56, 0.49, 0.39), 1.5, 0.02, 0.6)
     if rid.startswith("bath"): return S.tile_mat("bathtile", (0.66, 0.67, 0.68), (0.60, 0.61, 0.63), 1.0, 0.015, 0.18)
     k = "bed" if rid.startswith("bed") else rid
-    if FLOOR_KIND.get(k) == "tile": return S.tile_mat("porcelain", (0.66, 0.60, 0.50), (0.61, 0.55, 0.46), 2.0, 0.012, 0.15)
+    if FLOOR_KIND.get(k) == "tile": return S.porcelain()
     return S.wood_floor("oak", turn=90 if KEY == "a" else 0)   # Type A plan: planks run up and down the page
 
 # ------------------------------------------------------------------ shell
@@ -91,6 +91,17 @@ windows_made = []
 def wall_box(axis, lf, a0, a1, top, mat=None):
     t = WT / 2
     return rbox(lf - t, lf + t, a0, a1, 0, top, mat or S.PAINT(), 0, "wall") if axis == "v" else rbox(a0, a1, lf - t, lf + t, 0, top, mat or S.PAINT(), 0, "wall")
+
+def corner_low(axis, line, p):
+    """does another parapet run meet this one here?"""
+    other = hr if axis == "v" else vr; return any(k == "low" and q in (line - 1, line) for q, k in other.get(p, []))
+def railing(axis, lf, a0, a1, corners):
+    """low kerb, glass panes between steel posts, steel handrail: like the balconies in the picture of the building"""
+    t = WT / 2; put = lambda u0, u1, p0, p1, z0, z1, m, b, nm: rbox(lf + u0, lf + u1, p0, p1, z0, z1, m, b, nm) if axis == "v" else rbox(p0, p1, lf + u0, lf + u1, z0, z1, m, b, nm)
+    put(-t, t, a0 - t + 0.04, a1 + t - 0.04, -0.35, 0.36, S.principled("kerb", (0.86, 0.84, 0.80), 0.6), 0.015, "wallkerb"); st = S.STEEL(); n = max(1, math.ceil((a1 - a0) / 4.2)); w = (a1 - a0) / n
+    for i in range(n + 1): p = a0 + i * w; put(-0.05, 0.05, p - 0.05, p + 0.05, 0.3, 3.45, st, 0.008, "post")
+    for i in range(n): put(-0.018, 0.018, a0 + i * w + 0.11, a0 + (i + 1) * w - 0.11, 0.5, 3.28, S.GLASS(), 0, "pane")
+    put(-0.10, 0.10, a0 - 0.1, a1 + 0.1, 3.44, 3.56, st, 0.03, "handrail")
 
 _n = 0
 def build_walls(runs, axis):
@@ -103,6 +114,7 @@ def build_walls(runs, axis):
             top = PARAPET if k == "low" else CEILING + 0.25
             if CUT is not None: top = min(top, CUT)
             _n += 1; top -= (_n % 50) * 0.004
+            if k == "low" and not DOLL: railing(axis, lf, s_ * RES, e_ * RES, sum(1 for q in ((line, s_), (line, e_)) if corner_low(axis, *q))); continue
             w = wall_box(axis, lf, a0, a1, top)
             if k == "low":
                 (rbox(lf - t - 0.06, lf + t + 0.06, a0 - 0.03, a1 + 0.03, top, top + 0.15, S.principled("cope", (0.8, 0.78, 0.72), 0.5), 0, "wallcope") if axis == "v"
@@ -116,9 +128,9 @@ def build_walls(runs, axis):
                 elif DOLL: pass
                 else:
                     tt = 0.07  # architrave
-                    for (p0, p1) in ((lo - 0.35, lo), (hi, hi + 0.35)):
+                    for (p0, p1) in ((lo - 0.35, lo + 0.015), (hi - 0.015, hi + 0.35)):    # 5 mm proud of the opening: no two surfaces in one plane
                         (rbox(lf - t - tt, lf + t + tt, p0, p1, 0, 7.35, S.OAKLT(), 0.01, "arch") if axis == "v" else rbox(p0, p1, lf - t - tt, lf + t + tt, 0, 7.35, S.OAKLT(), 0.01, "arch"))
-                    (rbox(lf - t - tt, lf + t + tt, lo - 0.35, hi + 0.35, 7.0, 7.35, S.OAKLT(), 0.01, "arch") if axis == "v" else rbox(lo - 0.35, hi + 0.35, lf - t - tt, lf + t + tt, 7.0, 7.35, S.OAKLT(), 0.01, "arch"))
+                    (rbox(lf - t - tt, lf + t + tt, lo - 0.35, hi + 0.35, 6.985, 7.35, S.OAKLT(), 0.01, "arch") if axis == "v" else rbox(lo - 0.35, hi + 0.35, lf - t - tt, lf + t + tt, 6.985, 7.35, S.OAKLT(), 0.01, "arch"))
                     if ty == "shut":
                         with (Frame(lf, lo, 90) if axis == "v" else Frame(lo, lf, 0)): S.door_leaf(hi - lo)
 
@@ -203,6 +215,10 @@ def shrink(cs, k):
     return {(i, j) for (i, j) in cs if all((i + a, j + b) in cs for a in (-k, 0, k) for b in (-k, 0, k)) and all((i + a, j + b) in cs for a in range(-k, k + 1) for b in (-k, k)) and all((i + a, j + b) in cs for a in (-k, k) for b in range(-k, k + 1))}
 def grow(cs, k):
     return {(i + a, j + b) for (i, j) in cs for a in range(-k, k + 1) for b in range(-k, k + 1)}
+def downlight(px, py, zc, watt=70):
+    spot = bpy.data.lights.new("dl", "SPOT"); spot.energy = watt; spot.spot_size = math.radians(120); spot.spot_blend = 0.8; spot.color = (1.0, 0.89, 0.75); spot.shadow_soft_size = 0.05
+    o = bpy.data.objects.new("dl", spot); scn.collection.objects.link(o); o.location = (px * FT, -py * FT, (zc - 0.1) * FT)
+    cyl(px, py, 0.24, zc - 0.03, zc + 0.02, S.principled("dlglow", (1, 0.9, 0.75), 0.4, Emission_Color=(1, 0.85, 0.6, 1), Emission_Strength=6.0), 0.0, 24); cyl(px, py, 0.31, zc - 0.02, zc + 0.02, fr, 0, 24)
 if not DOLL:
     ceil_m, cove_m = S.CEIL(), S.COVE()
     regions, seen = [], set()
@@ -231,11 +247,7 @@ if not DOLL:
             for j in range(ny):
                 px, py = x + (i + 0.5) * w / nx, y + (j + 0.5) * h / ny
                 flat = next((True for r, cs in regions if (int(px // RES), int(py // RES)) in cs and (int(px // RES), int(py // RES)) not in grow(shrink(shrink(cs, 6), 6), 6)), False)
-                zc = CEILING - (DROP if flat else 0)
-                spot = bpy.data.lights.new("dl", "SPOT"); spot.energy = 70; spot.spot_size = math.radians(120); spot.spot_blend = 0.8
-                spot.color = (1.0, 0.82, 0.62); spot.shadow_soft_size = 0.05
-                o = bpy.data.objects.new("dl", spot); scn.collection.objects.link(o); o.location = (px * FT, -py * FT, (zc - 0.1) * FT)
-                cyl(px, py, 0.24, zc - 0.03, zc + 0.02, S.principled("dlglow", (1, 0.9, 0.75), 0.4, Emission_Color=(1, 0.85, 0.6, 1), Emission_Strength=6.0), 0.0, 24); cyl(px, py, 0.31, zc - 0.02, zc + 0.02, fr, 0, 24)
+                downlight(px, py, CEILING - (DROP if flat else 0))
 
 # ------------------------------------------------------------------ furniture
 def at(lx, ly, extra=0):
@@ -249,74 +261,110 @@ def bathroom(x, y, w, h, door):
         with at(0.35, max(3.4, Dd - 3.2), 270): S.wc()
         with at(Wd - 0.3, min(max(2.75, Dd - 3.4), Dd - 2.3), 90): S.basin()      # stays inside the room (it used to stick through the door wall)
 
-def bedroom_king(cx, wall_y, rot, side_gap=3.9, panel=10.5, length=6.8):
+def bedroom_king(cx, wall_y, rot, side_gap=3.95, panel=8.9, length=7.1):
     with Frame(cx, wall_y, rot):
         with at(0, -0.03): S.slat_wall(panel, 4.4 if DOLL else 8.6)
         S.bed(l=length)
         with at(-side_gap, 0): S.side_table()
         with at(side_gap, 0): S.side_table()
-        with at(0, 2.7): S.rug(7.0, 6.0)
+        with at(0, 3.0): S.rug(8.0, 5.4)
 
 
 BEIGE, TAUPE, BROWN = (0.50, 0.43, 0.35), (0.42, 0.38, 0.33), (0.40, 0.31, 0.24)
 def art(x, y, rot, w, h, z=4.0, seed=1):
     if DOLL: return
     with Frame(x, y, rot): S.frame_art(w, h, z, seed)
-def drapes(x, y, rot, width, h=8.9, z0=0.1, folds=4):
+def drapes(x, y, rot, width, h=8.95, panel=1.5, folds=6, **k):
     if DOLL: return
-    with Frame(x, y, rot): S.curtains(width, h, sheer=False, z0=z0, folds=folds)
+    with Frame(x, y, rot): S.curtains(width, h, panel=panel, folds=folds, **k)
+
+def outside():
+    """what is seen of the building from windows, terrace and balcony: facade colour on the outer walls, and the slab of the floor above"""
+    if DOLL: return
+    fc = S.FACADE(); t = WT / 2
+    for runs, axis in ((vr, "v"), (hr, "h")):
+        for line, lst in runs.items():
+            for side in (-1, 1):
+                def out(p):
+                    a, b = ((line - (side < 0), p), (line - (side > 0), p)) if axis == "v" else ((p, line - (side < 0)), (p, line - (side > 0))); r, q = cells.get(a), cells.get(b); return (r is None or r in LOW_WALL_ROOMS) and q is not None and q not in LOW_WALL_ROOMS
+                for s_, e_, _ in merge([(p, "k") for p, kk in lst if kk == "full" and out(p)]):
+                    lf = line * RES; u, v = sorted((lf + side * (t + 0.004), lf + side * (t + 0.03))); lo, hi = s_ * RES, e_ * RES; put = lambda a, b, z0, z1: b - a > 0.02 and z1 - z0 > 0.02 and (rbox(u, v, a, b, z0, z1, fc, 0, "wallfacade") if axis == "v" else rbox(a, b, u, v, z0, z1, fc, 0, "wallfacade")); at_ = lo
+                    for a, b, ty, z0, z1 in cuts_for(axis, lf, lo, hi):
+                        a, b = (a - 0.12, b + 0.12) if ty == "win" else (a - 0.35, b + 0.35); z0, z1 = (z0 - 0.1, z1 + 0.1) if ty == "win" else (0, 7.35); put(at_, a, 0, CEILING); put(a, b, z1, CEILING); put(a, b, 0, z0); at_ = b
+                    put(at_, hi, 0, CEILING)
+    low = {c for c, r in cells.items() if r in LOW_WALL_ROOMS}
+    if not low: return
+    slab(low, CEILING, CEILING + 0.5, S.CEIL(), "ceil")
+    for rid, x, y, w, h in L["rects"]:                               # warm lamps under the slab, as in the picture of the building
+        if rid in LOW_WALL_ROOMS and w > 3 and h > 3: downlight(x + w / 2, y + h * (0.5 if h < 8 else 0.3), CEILING, 50); h >= 8 and downlight(x + w / 2, y + h * 0.75, CEILING, 50)
+
+def terrace_seats(x, y, rot):
+    """two outdoor chairs with a small table between them, backs to the wall"""
+    with Frame(x, y, rot):
+        with at(-3.4, 0.3, 14): S.armchair((0.62, 0.54, 0.42))
+        with at(0.5, 0.3, -14): S.armchair((0.62, 0.54, 0.42))
+        with at(0, 1.0): S.coffee_table(0.75, 1.45)
 
 def furnish_a():
-    """furniture stands where the printed plan draws it (walls sit on the 3-inch grid, so inside faces are at line +- 0.225)"""
+    """furniture stands where the printed plan draws it (inside faces of the walls are at line +- 0.25)"""
+    MUSTARD, COCOA, TEAL, SAND = (0.72, 0.53, 0.22), (0.34, 0.22, 0.14), (0.25, 0.37, 0.36), (0.74, 0.62, 0.42)
     # ---- kitchen: L-shaped counter in the north-west corner, fridge next to the entrance
-    with Frame(0.25, 8.25, 0): S.kitchen_run(4.9, True, False, hob=False)
-    with Frame(0.25, 13.4, 270): S.kitchen_run(2.95, False, False, sink=False)
-    with Frame(0.25, 16.5, 270): S.fridge()
-    # ---- dining: long side north-south
-    with Frame(10.5, 9.3, 90): S.dining_table(6.0, 3.4, 3, ends=False)
-    # ---- lounge: sofa on the south wall, wooden table in front, glazing beside it
-    with Frame(13.9, 26.7, 180): S.sofa(7.2, 2.9, BEIGE)
-    with Frame(10.3, 19.9, 0): S.rug(8.0, 5.4, (0.50, 0.45, 0.38), (0.30, 0.24, 0.19))
-    with Frame(8.1, 21.0, 0): S.coffee_rect(3.6, 1.7)
-    with Frame(5.95, 26.0, 0): S.floor_lamp()
-    with Frame(15.0, 26.15, 0): S.plant(5.2, 0.42, 3)
-    with Frame(16.25, 16.8, 90): S.console(3.6, 0.95)
+    with Frame(0.25, 8.75, 0): S.kitchen_run(5.6, True, False, True, skip=2.0)
+    with Frame(0.25, 14.9, 270): S.kitchen_run(3.95, True, True, False, hood=2.6)
+    with Frame(0.25, 18.1, 270): S.fridge()
+    # ---- dining: long side north-south, red carpet
+    with Frame(8.9, 9.2, 0): S.rug(6.3, 8.6, "persian")
+    with Frame(10.6, 10.5, 90): S.dining_table(6.0, 3.4, 3, ends=False)
     if not DOLL:
-        with Frame(16.27, 18.6, 90): S.wall_mirror(1.15, 5.3)
-    art(9.6, 26.77, 180, 3.3, 2.3, 4.2, 4); art(5.23, 22.2, 270, 2.0, 2.7, 3.9, 2); art(5.23, 24.8, 270, 2.0, 2.7, 3.9, 5); art(16.27, 21.35, 90, 1.9, 2.6, 4.0, 3)
+        for y in (12.2, 14.8):
+            with Frame(8.9, y, 0): S.pendant(5.85, CEILING, 0.55)
+    # ---- lounge: sofa on the south wall, wooden table in front, glazing beside it
+    with Frame(14.6, 29.2, 180): S.sofa(6.5, 2.9, BEIGE, pillows=(MUSTARD, COCOA, TEAL, SAND))
+    with Frame(10.8, 21.7, 0): S.rug(7.4, 5.3)
+    with Frame(9.55, 23.1, 0): S.coffee_rect(3.6, 1.7)
+    with Frame(7.42, 28.55, 0): S.floor_lamp()
+    with Frame(15.62, 28.6, 0): S.plant(5.2, 0.42, 3)
+    with Frame(16.75, 17.4, 90): S.console(3.6, 0.95)
+    if not DOLL:
+        with Frame(16.77, 19.2, 90): S.wall_mirror(1.15, 5.3)
+    art(11.35, 29.27, 180, 3.3, 2.3, 4.2, 4); art(6.73, 24.5, 270, 2.0, 2.7, 3.9, 2); art(6.73, 27.1, 270, 2.0, 2.7, 3.9, 5); art(16.77, 22.5, 90, 1.8, 2.5, 4.0, 3)
     # ---- bedroom 1: bed on the north wall, sofa at its foot, wardrobe on the east wall
-    bedroom_king(22.0, 0.25, 0, panel=9.6, length=6.2)
-    with Frame(29.5, 0.3, 90): S.wardrobe(8.4, 1.9)
-    with Frame(26.0, 11.25, 180): S.sofa(5.2, 2.3, TAUPE)
+    bedroom_king(22.3, 0.25, 0)
+    with Frame(30.45, 0.3, 90): S.wardrobe(8.4, 1.9, 9.16)
+    with Frame(26.0, 11.72, 180): S.sofa(5.2, 2.2, TAUPE, pillows=(MUSTARD, SAND, TEAL))         # keeps the way to the terrace open
+    art(26.0, 11.77, 180, 3.6, 2.4, 4.3, 6)
     # ---- bedroom 2: bed on the south wall, sofa on the north wall, wardrobe along the west wall
-    bedroom_king(23.9, 22.75, 180, panel=9.6, length=6.2)
-    with Frame(16.75, 22.7, 270): S.wardrobe(7.9, 1.8)
-    with Frame(21.2, 11.75, 0): S.sofa(5.2, 2.3, TAUPE)
+    bedroom_king(24.6, 23.75, 180)
+    with Frame(17.3, 23.7, 270): S.wardrobe(7.9, 1.8, 9.16)
+    with Frame(21.9, 12.3, 0): S.sofa(5.2, 2.4, TAUPE, pillows=(TEAL, MUSTARD, COCOA))
+    art(21.9, 12.23, 0, 3.6, 2.4, 4.3, 8)
+    with Frame(30.5, 13.9, 90): S.dresser(3.2, 1.4)                  # the plan draws a dark cupboard here
+    if not DOLL:
+        with Frame(30.49, 15.5, 90): S.wall_mirror(1.15, 5.2)
     # ---- bedroom 3: bed on the south wall, sofa on the north wall, wardrobe and window on the east wall
-    bedroom_king(27.3, 34.25, 180, length=6.4)
-    with Frame(34.5, 23.3, 90): S.wardrobe(6.9)
-    with Frame(25.2, 23.25, 0): S.sofa(5.0, 2.3, TAUPE)
-    with Frame(33.6, 33.35, 0): S.plant(5.0, 0.6, 5)
-    drapes(34.5, 32.4, 90, 2.9, folds=3); art(27.7, 23.24, 0, 3.4, 2.3, 4.2, 7)
-    # ---- drawing room: three sofas around the rug, TV on the wall towards the lounge
-    with Frame(-5.6, 20.3, 0): S.sofa(6.6, 2.8, BROWN)
-    with Frame(-8.75, 30.2, 270): S.sofa(6.6, 2.8, BROWN)
-    with Frame(1.0, 33.75, 180): S.sofa(6.8, 2.8, BROWN)
-    with Frame(4.75, 23.2, 90): S.tv_unit(7.0)
-    with Frame(-2.0, 23.6, 0): S.rug(7.8, 6.2, (0.42, 0.12, 0.10), (0.20, 0.07, 0.06))
-    with Frame(-3.8, 25.9, 0): S.coffee_rect(3.6, 1.7)
-    with Frame(2.2, 32.9, 0): S.plant(4.6, 0.8, 7)
-    with Frame(-7.6, 32.6, 0): S.plant(4.6, 0.8, 9)
-    if not DOLL:                                                 # outside faces of the light well next to the lounge glazing: facade colour, not indoor paint
-        fc = S.principled("facade", (0.40, 0.36, 0.31), 0.85)
-        rbox(10.73, 10.76, 27.3, 34.2, -0.3, 10.2, fc, 0, "wallfacade"); rbox(16.24, 16.27, 27.3, 34.7, -0.3, 10.2, fc, 0, "wallfacade")
+    bedroom_king(27.8, 35.75, 180)
+    with Frame(35.95, 24.3, 90): S.wardrobe(6.8, 2.0, 9.16)
+    with Frame(25.7, 24.3, 0): S.sofa(5.0, 2.4, TAUPE, pillows=(COCOA, SAND, MUSTARD))
+    with Frame(35.0, 34.9, 0): S.plant(4.6, 0.45, 5)
+    drapes(36.0, 33.4, 90, 2.7, panel=1.1, folds=5); art(28.2, 24.23, 0, 3.4, 2.3, 4.2, 7)
+    # ---- drawing room: three sofas around the red carpet, TV on the wall towards the lounge
+    with Frame(-4.4, 23.1, 0): S.sofa(6.6, 2.8, BROWN, pillows=(MUSTARD, SAND, MUSTARD, COCOA))
+    with Frame(-7.3, 32.9, 270): S.sofa(6.6, 2.8, BROWN, pillows=(MUSTARD, COCOA, SAND, MUSTARD))
+    with Frame(2.2, 36.3, 180): S.sofa(6.8, 2.8, BROWN, pillows=(SAND, MUSTARD, COCOA, MUSTARD))
+    with Frame(6.25, 26.0, 90): S.tv_unit(7.0)
+    with Frame(-0.8, 26.3, 0): S.rug(8.0, 6.6, "persian")
+    with Frame(-2.6, 28.75, 0): S.coffee_rect(3.6, 1.7)
+    with Frame(3.6, 35.4, 0): S.plant(4.6, 0.7, 7)
+    with Frame(-6.4, 35.2, 0): S.plant(4.6, 0.7, 9)
+    drapes(-1.2, 36.75, 180, 4.0, panel=1.4); drapes(-7.75, 29.6, 270, 4.0, panel=1.4)
+    if not DOLL:
+        with Frame(-0.8, 29.6, 0): S.ring_light(8.1, CEILING, 1.7)
     # ---- baths + terrace
-    bathroom(11.4, 0, 5, 8, "E"); bathroom(29.73, 11.5, 5, 8, "W"); bathroom(16.4, 26.5, 5, 8, "N"); bathroom(5, 27, 5.5, 7, "W")
-    with Frame(35.6, 3.2, 270): S.armchair((0.45, 0.40, 0.30))
-    with Frame(35.6, 8.0, 270): S.armchair((0.45, 0.40, 0.30))
-    with Frame(36.6, 5.6, 0): S.coffee_table(1.0, 1.3)
-    with Frame(38.0, 10.6, 0): S.plant()
-    with Frame(37.0, 21.5, 0): S.plant()
+    bathroom(11.5, 0, 5.5, 8.5, "E"); bathroom(30.75, 12, 5.5, 8.5, "W"); bathroom(17, 27.5, 5.5, 8.5, "N"); bathroom(6.5, 29.5, 6, 7.5, "W")
+    terrace_seats(31.4, 4.2, 270)
+    for x, y, h_, sd in ((39.35, -1.3, 5.0, 11), (39.4, 5.3, 4.2, 12), (39.35, 11.2, 5.0, 13), (32.4, -1.4, 4.6, 14)):
+        with Frame(x, y, 0): S.plant(h_, 0.8, sd)
+    with Frame(38.3, 22.25, 0): S.plant(4.6, 0.7, 15)
 
 def furnish():
     if KEY == "a": furnish_a()
@@ -368,7 +416,7 @@ def furnish():
         with Frame(37.8, 11.8, 0): S.plant()
     S.smooth_all()
 
-furnish()
+furnish(); outside()
 
 # ------------------------------------------------------------------ cameras / lights / render
 ROOMS = {  # room -> eye point (feet) for the 360 view; standing on free floor, not on the bed

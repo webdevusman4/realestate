@@ -86,6 +86,30 @@ def tile_mat(name, c1=(0.78, 0.74, 0.66), c2=(0.70, 0.66, 0.58), size=2.0, grout
     l.new(mix.outputs[2], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = rough
     _mats[name] = m; return m
 
+def porcelain(name="porcelain", c=(0.70, 0.655, 0.575), size=2.0):
+    """large polished floor tiles: thin joints, faint veins, a slightly different tone per tile"""
+    if name in _mats: return _mats[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, n, l, b = _nodes(m); tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / (size * FT),) * 3; l.new(tc.outputs["Object"], mp.inputs["Vector"])
+    br = n.new("ShaderNodeTexBrick"); br.offset = 0.0; br.squash = 1.0; l.new(mp.outputs[0], br.inputs["Vector"])
+    for k, v in (("Color1", tuple(q * 1.03 for q in c) + (1,)), ("Color2", tuple(q * 0.95 for q in c) + (1,)), ("Mortar", (0.46, 0.42, 0.36, 1)), ("Scale", 1.0), ("Mortar Size", 0.0045), ("Mortar Smooth", 0.3), ("Bias", 0.0), ("Brick Width", 1.0), ("Row Height", 1.0)): br.inputs[k].default_value = v
+    no = n.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 0.9; no.inputs["Detail"].default_value = 4.0; no.inputs["Distortion"].default_value = 1.4; l.new(tc.outputs["Object"], no.inputs["Vector"])
+    r = n.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position, e[0].color = 0.44, (1, 1, 1, 1); e[1].position, e[1].color = 0.56, (1, 1, 1, 1); x = e.new(0.5); x.color = (0.90, 0.885, 0.86, 1); l.new(no.outputs["Fac"], r.inputs["Fac"])
+    mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1.0; l.new(br.outputs["Color"], mx.inputs[6]); l.new(r.outputs["Color"], mx.inputs[7]); l.new(mx.outputs[2], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.12; _mats[name] = m; return m
+
+def wood(name, c1, c2, rough=0.35, along="z", scale=1.0):
+    """wood with grain along one direction (real size: the grain does not stretch with the object)"""
+    if name in _mats: return _mats[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, n, l, b = _nodes(m); tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); k = [26 * scale] * 3; k["xyz".index(along)] = 1.5 * scale; mp.inputs["Scale"].default_value = k
+    l.new(tc.outputs["Object"], mp.inputs["Vector"]); no = n.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.0; no.inputs["Detail"].default_value = 3.0; no.inputs["Distortion"].default_value = 0.6; l.new(mp.outputs[0], no.inputs["Vector"])
+    r = n.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position, e[0].color = 0.32, (*c2, 1); e[1].position, e[1].color = 0.68, (*c1, 1); l.new(no.outputs["Fac"], r.inputs["Fac"]); l.new(r.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = rough; _mats[name] = m; return m
+
+def weave(name, col, k=0.10):
+    """cloth: the own colour with a fine woven mottling"""
+    if name in _mats: return _mats[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, n, l, b = _nodes(m); tc = n.new("ShaderNodeTexCoord"); no = n.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 230.0; no.inputs["Detail"].default_value = 2.0; l.new(tc.outputs["Object"], no.inputs["Vector"])
+    r = n.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position, e[0].color = 0.3, (*(c * (1 - k) for c in col), 1); e[1].position, e[1].color = 0.7, (*(min(1, c * (1 + k)) for c in col), 1); l.new(no.outputs["Fac"], r.inputs["Fac"]); l.new(r.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.92; _mats[name] = m; return m
+CLOTH = lambda col, k=0.10: weave("cloth_" + "_".join(f"{int(c * 99):02d}" for c in col), col, k)
+
 def fabric(name, col, rough=0.9, bump=0.25, scale=900):
     if name in _mats: return _mats[name]
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -130,8 +154,11 @@ def leaf_mat():
 
 PAINT = lambda: principled("paint", (0.86, 0.83, 0.77), 0.7)
 CEIL = lambda: principled("ceiling", (0.93, 0.92, 0.89), 0.9)
-WALNUT = lambda: principled("walnut", (0.20, 0.10, 0.05), 0.35, Coat_Weight=0.2)
-OAKLT = lambda: principled("oaklight", (0.55, 0.38, 0.22), 0.4)
+WALNUT = lambda: wood("walnut", (0.235, 0.125, 0.064), (0.135, 0.066, 0.033))
+WRDOOR = lambda: wood("wrdoor", (0.36, 0.215, 0.115), (0.255, 0.142, 0.072))
+WTOP = lambda: wood("walnuttop", (0.30, 0.17, 0.09), (0.19, 0.10, 0.05), along="x")
+WTOPY = lambda: wood("walnuttopy", (0.30, 0.17, 0.09), (0.19, 0.10, 0.05), along="y")
+OAKLT = lambda: wood("oaklight", (0.56, 0.39, 0.23), (0.45, 0.30, 0.17), 0.4)
 WHITE = lambda: principled("white", (0.9, 0.9, 0.9), 0.4)
 MARBLE = lambda: principled("marble", (0.92, 0.91, 0.89), 0.12, Coat_Weight=0.4)
 STEEL = lambda: principled("steel", (0.65, 0.66, 0.68), 0.25, 1.0)
@@ -141,8 +168,25 @@ GREEN = lambda: principled("leaf", (0.10, 0.28, 0.08), 0.6)
 POT = lambda: principled("pot", (0.55, 0.50, 0.44), 0.5)
 FRAME = lambda: principled("frame", (0.30, 0.22, 0.15), 0.5)
 GLASSF = lambda: principled("glassish", (0.7, 0.8, 0.85), 0.05, Transmission_Weight=0.0)
-LAMP = lambda: emissive("lampglow", (1.0, 0.72, 0.42), 6.0)
-COVE = lambda: emissive("cove", (1.0, 0.76, 0.5), 14.0)
+def LAMP():
+    """lit lamp shade: bright in the middle, warmer and darker towards the rim, like cloth with a bulb inside"""
+    if "lampglow" in _mats: return _mats["lampglow"]
+    m = emissive("lampglow", (1.0, 0.80, 0.57), 5.0); nt = m.node_tree; n, l = nt.nodes, nt.links; e = n["Principled BSDF"]; w = n.new("ShaderNodeLayerWeight"); w.inputs["Blend"].default_value = 0.35; r = n.new("ShaderNodeValToRGB"); q = r.color_ramp.elements
+    q[0].position, q[0].color = 0.0, (1.0, 0.82, 0.60, 1); q[1].position, q[1].color = 0.85, (0.52, 0.31, 0.15, 1); l.new(w.outputs["Facing"], r.inputs["Fac"]); l.new(r.outputs["Color"], e.inputs["Emission Color"]); return m
+def FACADE():
+    """sand coloured outer wall with cladding joints, as on the picture of the building"""
+    if "facade" in _mats: return _mats["facade"]
+    m = principled("facade", (0.48, 0.385, 0.28), 0.85); nt, n, l, b = m.node_tree, m.node_tree.nodes, m.node_tree.links, m.node_tree.nodes["Principled BSDF"]; tc = n.new("ShaderNodeTexCoord"); sp = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Object"], sp.inputs[0]); ad = n.new("ShaderNodeMath"); ad.operation = "ADD"; l.new(sp.outputs[0], ad.inputs[0]); l.new(sp.outputs[1], ad.inputs[1])
+    cb = n.new("ShaderNodeCombineXYZ"); l.new(ad.outputs[0], cb.inputs[0]); l.new(sp.outputs[2], cb.inputs[1]); br = n.new("ShaderNodeTexBrick"); br.offset = 0.5; br.squash = 1.0; l.new(cb.outputs[0], br.inputs["Vector"])
+    for k, v in (("Color1", (0.50, 0.40, 0.29, 1)), ("Color2", (0.455, 0.365, 0.265, 1)), ("Mortar", (0.25, 0.20, 0.15, 1)), ("Scale", 1.0), ("Mortar Size", 0.007), ("Mortar Smooth", 0.2), ("Bias", 0.0), ("Brick Width", 1.2), ("Row Height", 0.45)): br.inputs[k].default_value = v
+    l.new(br.outputs["Color"], b.inputs["Base Color"]); return m
+COVE = lambda: emissive("cove", (1.0, 0.83, 0.62), 12.0)
+def GLASS():
+    """clear railing glass: lets light and view through, mirrors a little at flat angles. Cheap: no refraction"""
+    if "railglass" in _mats: return _mats["railglass"]
+    m = bpy.data.materials.new("railglass"); m.use_nodes = True; nt = m.node_tree; n, l = nt.nodes, nt.links; n.clear(); t = n.new("ShaderNodeBsdfTransparent"); t.inputs[0].default_value = (0.86, 0.93, 0.91, 1); g = n.new("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = 0.02
+    f = n.new("ShaderNodeFresnel"); f.inputs["IOR"].default_value = 1.45; q = n.new("ShaderNodeMixShader"); o = n.new("ShaderNodeOutputMaterial"); ge = n.new("ShaderNodeNewGeometry"); fr = n.new("ShaderNodeMath"); fr.operation = "SUBTRACT"; fr.inputs[0].default_value = 1.0; l.new(ge.outputs["Backfacing"], fr.inputs[1]); mu = n.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; l.new(f.outputs[0], mu.inputs[0]); l.new(fr.outputs[0], mu.inputs[1])      # only the outer side mirrors: inside the pane the ray would bounce for ever and turn black
+    l.new(mu.outputs[0], q.inputs[0]); l.new(t.outputs[0], q.inputs[1]); l.new(g.outputs[0], q.inputs[2]); l.new(q.outputs[0], o.inputs["Surface"]); _mats["railglass"] = m; return m
 SCREEN = lambda: principled("screen", (0.01, 0.012, 0.015), 0.08)
 
 # ------------------------------------------------------------------ primitives (local frame, feet)
@@ -204,123 +248,15 @@ def cushion(cx, cy, cz, w, h, d, mat, tilt=18, turn=0, name="cushion2"):
 
 def smooth_all():
     for o in bpy.data.objects:
-        if o.type == "MESH" and o.name.split(".")[0] not in ("wall", "floor", "ceil", "base", "cope"):
-            for p in o.data.polygons: p.use_smooth = True
+        if o.type != "MESH" or o.name.split(".")[0] in ("wall", "floor", "ceil", "base", "cope", "wallfacade") or (len(o.data.vertices) == 8 and not o.modifiers): continue
+        for p in o.data.polygons: p.use_smooth = len(p.vertices) < 5          # round sides smooth, flat ends flat
 
-# ------------------------------------------------------------------ furniture (local: front = +y, back/headboard = y 0)
-def bed(w=6.0, l=6.8, fab=(0.82, 0.78, 0.70), duvet=(0.88, 0.86, 0.82), head=(0.55, 0.50, 0.44), accent=(0.42, 0.30, 0.20)):
-    """king bed, headboard at y=0, centred on x=0"""
-    f = fabric("bed_head", head, 0.95, 0.3); d = fabric("bed_duvet", duvet, 0.95, 0.35, 500); ac = fabric("bed_accent", accent, 0.9, 0.3)
-    rbox(-w / 2 - 0.2, w / 2 + 0.2, 0, 0.5, 0.0, 4.2, f, 0.12, "headboard", 5)         # upholstered headboard
-    rbox(-w / 2 - 0.1, w / 2 + 0.1, 0.4, l, 0.35, 1.05, WALNUT(), 0.06, "bedbase")      # frame
-    rbox(-w / 2, w / 2, 0.55, l - 0.1, 1.0, 1.75, fabric("sheet", (0.93, 0.92, 0.89), 0.9, 0.1), 0.18, "mattress", 5)
-    rbox(-w / 2 - 0.05, w / 2 + 0.05, 2.7, l + 0.15, 1.55, 1.95, d, 0.28, "duvet", 8)       # duvet over lower part
-    rbox(-w / 2 - 0.07, w / 2 + 0.07, 2.55, 3.35, 1.7, 2.1, d, 0.18, "duvetfold", 8)       # turned-down fold
-    rbox(-w / 2 - 0.06, w / 2 + 0.06, l - 1.6, l + 0.18, 1.6, 1.99, ac, 0.15, "runner", 5)  # bed runner
-    for px in (-w / 4, w / 4):                                                               # two sleeping pillows and one smaller cushion per side, one in the middle
-        cushion(px, 0.98, 2.42, 2.55, 1.55, 0.62, fabric("pillow", (0.93, 0.92, 0.88), 0.9, 0.1), 24)
-        cushion(px * 0.93, 1.52, 2.30, 1.75, 1.25, 0.52, fabric("pillow2", (0.52, 0.38, 0.27), 0.9, 0.25), 30)
-    cushion(0, 2.02, 2.16, 1.45, 0.95, 0.45, fabric("pillow3", (0.76, 0.68, 0.52), 0.9, 0.25), 34)
-
-def side_table(lamp=True):
-    rbox(-0.8, 0.8, 0, 1.5, 0.0, 1.75, WALNUT(), 0.04, "sidetable")
-    rbox(-0.7, 0.7, 1.46, 1.52, 0.9, 1.6, principled("drawerline", (0.12, 0.06, 0.03), 0.4), 0.01, "drawer")
-    rbox(-0.18, 0.18, 1.52, 1.58, 1.22, 1.28, BRASS(), 0.02, "knob")
-    if lamp:
-        cyl(0, 0.75, 0.22, 1.75, 2.05, BRASS(), 0.02)
-        cyl(0, 0.75, 0.05, 2.05, 2.6, BRASS())
-        cyl(0, 0.75, 0.5, 2.6, 3.35, LAMP(), 0.0, 32, r2=0.36)
-        if lamp == "decor": decor_table_top(1.75)
-
-def wardrobe(length=6.0, depth=2.0, h=8.0):
-    """built-in wardrobe: body against y=0 wall (doors face +y)"""
-    rbox(0, length, 0, depth, 0, h, WALNUT(), 0.02, "wr")
-    n = max(2, round(length / 1.5))
-    for i in range(n):
-        x0 = i * length / n
-        rbox(x0 + 0.03, x0 + length / n - 0.03, depth - 0.02, depth + 0.05, 0.1, h - 0.1, principled("wrdoor", (0.34, 0.20, 0.10), 0.3, Coat_Weight=0.25), 0.02, "wrdoor")
-        hx = x0 + (length / n - 0.18 if i % 2 == 0 else 0.18)
-        rbox(hx - 0.03, hx + 0.03, depth + 0.05, depth + 0.12, 3.4, 4.8, BRASS(), 0.01, "wrhandle")
-
-def rug(w, l, col=(0.46, 0.40, 0.33), border=(0.20, 0.14, 0.10)):
-    rbox(-w / 2, w / 2, 0, l, 0.0, 0.05, fabric("rug_b", border, 0.95, 0.6, 300), 0.01, "rug")
-    rbox(-w / 2 + 0.35, w / 2 - 0.35, 0.35, l - 0.35, 0.05, 0.08, fabric("rug_c", col, 0.95, 0.6, 300), 0.01, "rug")
-
-def sofa(w=7.5, d=3.0, col=(0.52, 0.40, 0.30), back_h=3.0):
-    f = fabric("sofa_" + "".join(f"{int(c*99)}" for c in col), col, 0.92, 0.35, 400)
-    rbox(0, w, 0, d, 0.25, 1.35, f, 0.2, "sofabase", 5)
-    rbox(0, w, 0, 0.9, 0.9, back_h, f, 0.25, "sofaback", 5)
-    for side in (0, w - 0.7):
-        rbox(side, side + 0.7, 0, d, 0.9, 2.2, f, 0.25, "sofaarm", 5)
-    n = 3 if w > 6 else 2
-    cw = (w - 1.4) / n
-    for i in range(n):
-        x0 = 0.7 + i * cw
-        rbox(x0 + 0.03, x0 + cw - 0.03, 0.9, d - 0.05, 1.3, 1.95, f, 0.22, "cushion", 5)
-    rbox(0.5, w - 0.5, 0.05, 0.35, 1.6, 2.3, fabric("sofa_bk", tuple(c * 0.9 for c in col), 0.92, 0.35, 400), 0.2, "backcushion", 5)
-    for x in (0.2, w - 0.45):
-        rbox(x, x + 0.25, 0.15, 0.3, 0.0, 0.3, WALNUT(), 0.02, "sofaleg")
-    for px, c, tn in ((1.35, (0.70, 0.60, 0.42), 12), (w - 1.35, (0.36, 0.41, 0.42), -12)):
-        cushion(px, 1.28, 2.52, 1.45, 1.35, 0.5, fabric("scatter%d" % int(c[0] * 99), c, 0.9, 0.3), 22, tn)
-
-def armchair(col=(0.45, 0.42, 0.36)):
-    sofa(3.0, 3.0, col, 3.0)
-
-def coffee_table(r=1.5, h=1.4):
-    cyl(0, 0, r, h - 0.12, h, principled("glasstop", (0.8, 0.85, 0.85), 0.08), 0.02, 48)
-    cyl(0, 0, r * 0.75, 0.6, 0.72, WALNUT(), 0.02, 48)
-    for a in range(3):
-        t = a * 2 * math.pi / 3
-        cyl(math.cos(t) * r * 0.45, math.sin(t) * r * 0.45, 0.06, 0, h - 0.12, BRASS(), 0.0, 12)
-
-def tv_unit(w=7.0):
-    rbox(0, w, 0, 1.6, 0.9, 1.8, WALNUT(), 0.03, "tvunit")
-    for i in range(3):
-        rbox(i * w / 3 + 0.04, (i + 1) * w / 3 - 0.04, 1.58, 1.64, 0.95, 1.75, principled("tvdoor", (0.30, 0.17, 0.09), 0.35), 0.01, "tvdoor")
-    rbox(w / 2 - 2.4, w / 2 + 2.4, 0.5, 0.65, 2.0, 4.8, SCREEN(), 0.02, "tv")
-    rbox(w / 2 - 0.5, w / 2 + 0.5, 0.45, 0.8, 1.8, 2.0, BLACK(), 0.02, "tvstand")
-
-def dining_table(l=7.0, w=3.6, n_side=3, ends=True):
-    rbox(0, l, 0, w, 2.3, 2.45, principled("dtop", (0.30, 0.18, 0.09), 0.25, Coat_Weight=0.3), 0.03, "dtop")
-    rbox(0.5, l - 0.5, 0.3, w - 0.3, 1.9, 2.3, WALNUT(), 0.02, "dskirt")
-    for x in (0.35, l - 0.55):
-        for y in (0.3, w - 0.5):
-            rbox(x, x + 0.2, y, y + 0.2, 0, 2.3, WALNUT(), 0.03, "dleg")
-    chairs = []
-    for i in range(n_side):
-        x = (i + 0.5) * l / n_side
-        chairs += [(x, -0.75, 0), (x, w + 0.75, 180)]
-    if ends: chairs += [(-0.9, w / 2, 90), (l + 0.9, w / 2, 270)]
-    for cx, cy, rot in chairs:
-        wx, wy = to_world(cx, cy)
-        with Frame(wx, wy, _frame["rot"] + rot):
-            dining_chair()
-    cyl(l / 2, w / 2, 0.45, 2.45, 2.52, principled("runnerc", (0.85, 0.82, 0.75), 0.8), 0.0, 8)
-    cyl(l / 2, w / 2, 0.22, 2.45, 3.0, principled("vase", (0.75, 0.80, 0.78), 0.1), 0.02, 24, r2=0.12)
-
-def dining_chair():
-    f = fabric("chair_fab", (0.70, 0.62, 0.50), 0.9, 0.3)
-    rbox(-0.8, 0.8, -0.8, 0.8, 1.4, 1.65, f, 0.1, "seat")
-    rbox(-0.8, 0.8, 0.65, 0.8, 1.6, 3.2, f, 0.1, "chairback")
-    for x in (-0.7, 0.6):
-        for y in (-0.7, 0.6):
-            rbox(x, x + 0.1, y, y + 0.1, 0, 1.4, WALNUT(), 0.02, "chairleg")
-
-def curtains(width=5.5, h=9.4, col=(0.84, 0.80, 0.72), sheer=True, z0=0.4, folds=7):
-    """sheer (optional) + side drapes hung on the wall at y=0, facing +y"""
-    rbox(-width / 2 - 0.4, width / 2 + 0.4, 0.08, 0.2, h, h + 0.15, BRASS(), 0.04, "rod")
-    if sheer: rbox(-width / 2, width / 2, 0.15, 0.17, 0.5, h, principled("sheer", (0.93, 0.91, 0.86), 0.9), 0.0, "sheercur")
-    f = fabric("drape", col, 0.95, 0.3, 200)
-    for side in (-1, 1):
-        for i in range(folds):
-            x = side * (width / 2 + 0.55 - i * 0.26); d = 0.35 + 0.12 * math.sin(i * 1.9)
-            rbox(x - 0.13, x + 0.13, 0.2, 0.2 + d, z0, h, f, 0.07, "fold", 4)
-
+# ------------------------------------------------------------------ plants, doors, bathroom (local: front = +y). All other furniture is in furniture.py
 def plant(h=4.8, spread=1.0, seed=1, leaves=95):
     """potted plant: thin curved stems with separate bent leaves (one mesh)"""
     cyl(0, 0, 0.42, 0, 1.25, POT(), 0.04, 32, r2=0.58); cyl(0, 0, 0.52, 1.2, 1.22, principled("soil", (0.05, 0.035, 0.025), 0.95), 0, 24)
     rnd = random.Random(seed * 7919 + int(h * 10)); wx, wy = to_world(0, 0)
-    me = bpy.data.meshes.new("leaves"); bm = bmesh.new(); me2 = bpy.data.meshes.new("stems"); bs = bmesh.new()
+    me = bpy.data.meshes.new("leaves"); bm = bmesh.new(); uv = bm.loops.layers.uv.new("puv"); me2 = bpy.data.meshes.new("stems"); bs = bmesh.new()
     stems = []
     for i in range(7):
         a = i * 2.4 + rnd.uniform(-0.3, 0.3); lean = (0.15 + 0.75 * (i % 4) / 3) * spread; top = h * (1.0 - 0.1 * (i % 4)) - rnd.uniform(0, 0.25)
@@ -340,7 +276,9 @@ def plant(h=4.8, spread=1.0, seed=1, leaves=95):
             u = k / 6; wd = W * math.sin(math.pi * min(1.0, 0.06 + 0.94 * u) ** 0.8); c = base + d * (L * u) + Vector((0, 0, up * L * u - 1.05 * L * u * u * (0.6 + 0.4 * up)))
             rows.append([bm.verts.new((c + sd * (wd * q) + Vector((0, 0, abs(q) * wd * 0.35))) * FT) for q in (-1, 0, 1)])
         for k in range(6):
-            for q in (0, 1): bm.faces.new([rows[k][q], rows[k][q + 1], rows[k + 1][q + 1], rows[k + 1][q]])
+            for q in (0, 1):
+                fc = bm.faces.new([rows[k][q], rows[k][q + 1], rows[k + 1][q + 1], rows[k + 1][q]])
+                for lp, (a_, b_) in zip(fc.loops, ((k, q), (k, q + 1), (k + 1, q + 1), (k + 1, q))): lp[uv].uv = (100 * i + b_ * W * FT, a_ / 6 * L * FT)
     for m_, b_, mt, nm in ((me, bm, leaf_mat(), "leaves"), (me2, bs, principled("stem", (0.10, 0.12, 0.04), 0.7), "stems")):
         b_.to_mesh(m_); b_.free(); o = bpy.data.objects.new(nm, m_); bpy.context.scene.collection.objects.link(o)
         o.location = (wx * FT, -wy * FT, 0); m_.materials.append(mt)
@@ -358,7 +296,7 @@ def frame_art(w=3.0, h=2.2, z=4.0, seed=1):
 
 def door_leaf(w, h=6.97, col=(0.24, 0.125, 0.06)):
     """shut panel door centred on the wall line, x 0..w"""
-    m = principled("doorwood", col, 0.38, Coat_Weight=0.15)
+    m = wood("doorwood", (0.29, 0.155, 0.078), (0.19, 0.095, 0.045), 0.38)
     rbox(0.02, w - 0.02, -0.07, 0.07, 0.03, h, m, 0.01, "doorleaf")
     for z0, z1 in ((0.7, 2.9), (3.5, h - 0.6)):
         for sd in (-1, 1):
@@ -368,23 +306,9 @@ def door_leaf(w, h=6.97, col=(0.24, 0.125, 0.06)):
         rbox(w - 0.75, w - 0.28, *sorted((sd * 0.17, sd * 0.22)), 3.3, 3.37, BRASS(), 0.02, "doorhandle")
         rbox(w - 0.36, w - 0.28, *sorted((sd * 0.08, sd * 0.2)), 3.3, 3.37, BRASS(), 0.01, "doorneck")
 
-def fridge():
-    rbox(0, 2.9, 0, 2.4, 0.05, 6.1, STEEL(), 0.05, "fridge")
-    rbox(0.02, 2.88, 2.4, 2.44, 3.98, 4.02, BLACK(), 0.0, "fridgegap")
-    for z0, z1 in ((2.4, 3.8), (4.2, 5.4)): rbox(2.55, 2.63, 2.47, 2.56, z0, z1, STEEL(), 0.02, "fridgehandle")
-
-def coffee_rect(l=3.6, w=1.7, h=1.35):
-    """low wooden coffee table, as on the Type A plan"""
-    t = principled("ctop", (0.27, 0.165, 0.09), 0.35, Coat_Weight=0.15)
-    rbox(0, l, 0, w, h - 0.16, h, t, 0.02, "ctop"); rbox(0.25, l - 0.25, 0.2, w - 0.2, 0.42, 0.52, t, 0.01, "cshelf")
-    for x in (0.12, l - 0.30):
-        for y in (0.12, w - 0.30): rbox(x, x + 0.18, y, y + 0.18, 0, h - 0.16, BLACK(), 0.01, "cleg")
-    rbox(0.55, 1.35, 0.45, 1.05, h, h + 0.09, principled("book1", (0.25, 0.20, 0.30), 0.6), 0.01, "book"); rbox(0.6, 1.3, 0.5, 1.0, h + 0.09, h + 0.17, principled("book2", (0.70, 0.55, 0.30), 0.6), 0.01, "book")
-    cyl(l - 0.95, w / 2, 0.30, h, h + 0.10, principled("tray", (0.62, 0.60, 0.55), 0.4), 0.02, 32); cyl(l - 0.95, w / 2, 0.13, h + 0.1, h + 0.55, principled("vase2", (0.55, 0.62, 0.60), 0.1), 0.02, 24, r2=0.08)
-
 def console(l=3.6, d=0.95, h=2.7):
     """slim wall console with a lamp, books and a round mirror above"""
-    t = principled("ctop", (0.27, 0.165, 0.09), 0.35, Coat_Weight=0.15)
+    t = WTOP()
     rbox(0, l, 0, d, h - 0.14, h, t, 0.015, "constop"); rbox(0.1, l - 0.1, 0.08, d - 0.08, 0.55, 0.63, t, 0.01, "consshelf")
     for x in (0.06, l - 0.16):
         for y in (0.06, d - 0.16): rbox(x, x + 0.1, y, y + 0.1, 0, h - 0.14, BRASS(), 0.01, "consleg")
@@ -415,30 +339,6 @@ def basin():
     cyl(1.0, 0.3, 0.05, 2.8, 3.4, STEEL(), 0.0, 12)
     rbox(0.3, 1.7, -0.05, 0.02, 3.4, 6.2, principled("mirror", (0.8, 0.85, 0.9), 0.02, 0.9), 0.03, "mirror")
 
-# kitchen units along a wall (local: wall y=0, units face +y)
-def kitchen_run(length, uppers=True, fridge=False, hob=True, sink=True):
-    rbox(0, length, 0, 2.1, 0.3, 2.95, WALNUT(), 0.02, "basecab")
-    rbox(0, length, 0, 2.2, 2.95, 3.1, MARBLE(), 0.02, "counter")
-    rbox(0, length, 0.1, 0.12, 3.1, 4.0, MARBLE(), 0.01, "splash")
-    for i in range(int(length // 1.5)):
-        rbox(i * 1.5 + 0.03, (i + 1) * 1.5 - 0.03, 2.08, 2.14, 0.35, 2.9, principled("kdoor", (0.33, 0.19, 0.10), 0.3), 0.01, "kdoor")
-        rbox(i * 1.5 + 0.55, i * 1.5 + 0.95, 2.14, 2.2, 2.5, 2.58, BRASS(), 0.01, "khandle")
-    rbox(0, length, 0.0, 2.1, 0, 0.3, BLACK(), 0.0, "kick")
-    if uppers:
-        rbox(0, length, 0, 1.1, 5.0, 7.6, principled("upper", (0.78, 0.75, 0.68), 0.35), 0.02, "upper")
-        for i in range(int(length // 1.5)):
-            rbox(i * 1.5 + 0.03, (i + 1) * 1.5 - 0.03, 1.08, 1.12, 5.05, 7.55, principled("updoor", (0.88, 0.85, 0.78), 0.3), 0.01, "updoor")
-    # hob + sink
-    if hob:
-        hx = length * 0.6 if sink else (length - 2.0) / 2
-        rbox(hx, hx + 2.0, 0.5, 1.7, 3.1, 3.14, BLACK(), 0.01, "hob")
-    if sink:
-        sx = length * 0.2 if hob else (length - 2.2) / 2
-        rbox(sx, sx + 2.2, 0.5, 1.7, 3.08, 3.12, STEEL(), 0.02, "sink"); cyl(sx + 1.1, 0.35, 0.05, 3.1, 4.0, STEEL(), 0.0, 12)
-    if fridge:
-        rbox(length, length + 3.0, 0, 2.6, 0, 6.2, STEEL(), 0.05, "fridge")
-        rbox(length + 1.45, length + 1.55, 2.6, 2.68, 1.5, 4.5, BLACK(), 0.01, "fridgehandle")
-
 # ------------------------------------------------------------------ world, cameras
 def daylight(sun_elev=38, sun_rot=215, strength=1.0, sun_size=0.8, view=1.0):
     """physical sky for the light; the camera itself sees a soft hazy sky (view = its brightness), so windows are not pure white"""
@@ -449,11 +349,14 @@ def daylight(sun_elev=38, sun_rot=215, strength=1.0, sun_size=0.8, view=1.0):
     sky = n.new("ShaderNodeTexSky"); sky.sky_type = "MULTIPLE_SCATTERING"; sky.sun_elevation = math.radians(sun_elev)
     sky.sun_rotation = math.radians(sun_rot); sky.sun_size = math.radians(sun_size); sky.sun_intensity = 1.0
     sky.air_density = 1.0; sky.ozone_density = 1.0; sky.aerosol_density = 1.0; sky.altitude = 10
-    bg = n.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = strength; l.new(sky.outputs["Color"], bg.inputs["Color"])
+    bg = n.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = strength; hs = n.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.5; l.new(sky.outputs["Color"], hs.inputs["Color"]); l.new(hs.outputs["Color"], bg.inputs["Color"])      # softer blue: a camera set for daylight
     tc = n.new("ShaderNodeTexCoord"); sp = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Generated"], sp.inputs["Vector"])
     r = n.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; l.new(sp.outputs["Z"], r.inputs["Fac"])
-    e[0].position, e[0].color = 0.0, (0.86, 0.87, 0.86, 1); e[1].position, e[1].color = 0.55, (0.30, 0.48, 0.74, 1); x = e.new(0.12); x.color = (0.66, 0.77, 0.88, 1)
-    bv = n.new("ShaderNodeBackground"); bv.inputs["Strength"].default_value = view * 3.2; l.new(r.outputs["Color"], bv.inputs["Color"])
+    e[0].position, e[0].color = 0.0, (0.80, 0.85, 0.89, 1); e[1].position, e[1].color = 0.6, (0.16, 0.34, 0.68, 1); x = e.new(0.14); x.color = (0.52, 0.70, 0.88, 1)
+    ad = n.new("ShaderNodeMath"); ad.operation = "ADD"; ad.inputs[1].default_value = 0.16; l.new(sp.outputs["Z"], ad.inputs[0]); dv = n.new("ShaderNodeVectorMath"); dv.operation = "DIVIDE"; cb = n.new("ShaderNodeCombineXYZ"); l.new(tc.outputs["Generated"], dv.inputs[0]); [l.new(ad.outputs[0], cb.inputs[k]) for k in range(3)]; l.new(cb.outputs[0], dv.inputs[1])
+    cn = n.new("ShaderNodeTexNoise"); cn.noise_dimensions = "2D"; cn.inputs["Scale"].default_value = 0.9; cn.inputs["Detail"].default_value = 6.0; cn.inputs["Roughness"].default_value = 0.55; cn.inputs["Distortion"].default_value = 0.4; l.new(dv.outputs[0], cn.inputs["Vector"]); cr = n.new("ShaderNodeValToRGB"); q = cr.color_ramp.elements; q[0].position, q[0].color = 0.50, (0, 0, 0, 1); q[1].position, q[1].color = 0.78, (0.75, 0.75, 0.75, 1); l.new(cn.outputs["Fac"], cr.inputs["Fac"])
+    cl = n.new("ShaderNodeMix"); cl.data_type = "RGBA"; l.new(cr.outputs["Color"], cl.inputs[0]); l.new(r.outputs["Color"], cl.inputs[6]); cl.inputs[7].default_value = (0.94, 0.95, 0.96, 1)
+    bv = n.new("ShaderNodeBackground"); bv.inputs["Strength"].default_value = view * 3.2; l.new(cl.outputs[2], bv.inputs["Color"])
     lp = n.new("ShaderNodeLightPath"); mx = n.new("ShaderNodeMixShader"); out = n.new("ShaderNodeOutputWorld")
     l.new(lp.outputs["Is Camera Ray"], mx.inputs["Fac"]); l.new(bg.outputs["Background"], mx.inputs[1]); l.new(bv.outputs["Background"], mx.inputs[2]); l.new(mx.outputs["Shader"], out.inputs["Surface"])
 
@@ -463,11 +366,11 @@ def skyline(centre, ground=-70.0, view=1.0, seed=11):
     def quad(p, c, uvs):
         f = bm.faces.new([bm.verts.new(Vector(q) * FT) for q in p])
         for lp, t in zip(f.loops, uvs): lp[uv].uv = t; lp[col] = (*c, 1)
-    haze = (0.86, 0.87, 0.86)
+    haze = (0.80, 0.85, 0.89)
     def tone(base, shade, dist):
-        k = 1 - math.exp(-dist / 1500.0); return tuple((b * shade) * (1 - k) + h * k for b, h in zip(base, haze))
-    for ring in range(26):                                               # ground: fades into the haze
-        r0, r1 = 45 * 1.27 ** ring, 45 * 1.27 ** (ring + 1); c = tone((0.52, 0.49, 0.43), 1.0, (r0 + r1) / 2)
+        k = 1 - math.exp(-dist / 2600.0); return tuple((b * shade) * (1 - k) + h * k for b, h in zip(base, haze))
+    for ring in range(-6, 26):                                           # ground: fades into the haze
+        r0, r1 = 45 * 1.27 ** ring, 45 * 1.27 ** (ring + 1); c = tone((0.44, 0.41, 0.34), 1.0, (r0 + r1) / 2)
         for k in range(48):
             a0, a1 = 2 * math.pi * k / 48, 2 * math.pi * (k + 1) / 48
             quad([(cx + r * math.cos(a), -cy + r * math.sin(a), ground) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))], c, [(0, 0)] * 4)
@@ -476,16 +379,27 @@ def skyline(centre, ground=-70.0, view=1.0, seed=11):
         h = rnd.choice((24, 34, 34, 44, 44, 56)) + (rnd.uniform(20, 70) if rnd.random() < 0.10 and d > 420 else 0); x, y, t = cx + d * math.cos(a), -cy + d * math.sin(a), rnd.choice((0, 0, 0.12, -0.2))
         base = rnd.choice(((0.80, 0.74, 0.64), (0.74, 0.70, 0.64), (0.84, 0.80, 0.73), (0.66, 0.62, 0.57), (0.78, 0.68, 0.58)))
         P = [(x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t)) for u, v in ((-w / 2, -dp / 2), (w / 2, -dp / 2), (w / 2, dp / 2), (-w / 2, dp / 2))]
-        for q, sh in zip(range(4), (0.80, 0.62, 0.70, 0.95)):
+        for q, sh in zip(range(4), (0.86, 0.46, 0.52, 1.0)):
             p0, p1 = P[q], P[(q + 1) % 4]; ln = w if q % 2 == 0 else dp
             quad([(*p0, ground), (*p1, ground), (*p1, ground + h), (*p0, ground + h)], tone(base, sh, d), [(0, 0), (ln / 9, 0), (ln / 9, h / 10.5), (0, h / 10.5)])
-        quad([(*p, ground + h) for p in P], tone(base, 1.02, d), [(0, 0)] * 4)
+        quad([(*p, ground + h) for p in P], tone(base, 1.04, d), [(0, 0)] * 4); I = [(x + (q[0] - x) * (1 - 2.4 / w), y + (q[1] - y) * (1 - 2.4 / dp)) for q in P]; quad([(*p, ground + h + 0.15) for p in I], tone(base, 0.74, d), [(0, 0)] * 4)      # light parapet, darker roof
+        if d < 1500:                                                     # stair head / water tank on the roof
+            k = rnd.uniform(0.07, 0.14); ox, oy = x + rnd.uniform(-0.2, 0.2) * w, y + rnd.uniform(-0.2, 0.2) * dp; B = [(ox + u * w * k, oy + v * dp * k) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; hh = h + rnd.uniform(6, 11)
+            for q, sh in zip(range(4), (0.86, 0.46, 0.52, 1.0)): quad([(*B[q], ground + h), (*B[(q + 1) % 4], ground + h), (*B[(q + 1) % 4], ground + hh), (*B[q], ground + hh)], tone(base, sh, d), [(0, 0)] * 4)
+            quad([(*p, ground + hh) for p in B], tone(base, 1.0, d), [(0, 0)] * 4)
+    t = bmesh.new(); bmesh.ops.create_icosphere(t, subdivisions=3, radius=1.0); tv = [v.co.copy() for v in t.verts]; tf = [[v.index for v in f.verts] for f in t.faces]; t.free()      # trees along the streets
+    for i in range(420):
+        d = 95 * (1500 / 95) ** rnd.random(); a = rnd.uniform(0, 2 * math.pi); r_ = rnd.uniform(7, 14); x, y = cx + d * math.cos(a), -cy + d * math.sin(a); g = rnd.uniform(0.8, 1.25); vs = [bm.verts.new(((x + v.x * r_ * (1 + 0.16 * math.sin(7 * v.y + i))) * FT, (y + v.y * r_ * (1 + 0.16 * math.sin(6 * v.z + i))) * FT, (ground + r_ * 1.25 + v.z * r_ * 0.9) * FT)) for v in tv]
+        cs = [(*tone((0.19 * g, 0.28 * g, 0.10), 0.42 + 0.75 * max(0.0, v.dot(Vector((-0.45, -0.45, 0.77)))) + 0.10 * math.sin(9 * v.x + 11 * v.z + i), d), 1) for v in tv]
+        for f_ in tf:
+            f = bm.faces.new([vs[k_] for k_ in f_])
+            for lp, k_ in zip(f.loops, f_): lp[uv].uv = (0, 0); lp[col] = cs[k_]
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new("city", me); bpy.context.scene.collection.objects.link(o)
     m = bpy.data.materials.new("city"); m.use_nodes = True; nt = m.node_tree; n, l = nt.nodes, nt.links
     for x in list(n): n.remove(x)
     ca = n.new("ShaderNodeVertexColor"); ca.layer_name = "tone"; u = n.new("ShaderNodeUVMap"); u.uv_map = "UVMap"
     br = n.new("ShaderNodeTexBrick"); br.offset = 0.0; br.inputs["Scale"].default_value = 1.0; br.inputs["Brick Width"].default_value = 1.0; br.inputs["Row Height"].default_value = 1.0
-    br.inputs["Mortar Size"].default_value = 0.27; br.inputs["Mortar Smooth"].default_value = 0.0; br.inputs["Color1"].default_value = br.inputs["Color2"].default_value = (0.70, 0.74, 0.78, 1); br.inputs["Mortar"].default_value = (1, 1, 1, 1)
+    br.inputs["Mortar Size"].default_value = 0.27; br.inputs["Mortar Smooth"].default_value = 0.0; br.inputs["Color1"].default_value = br.inputs["Color2"].default_value = (0.40, 0.46, 0.53, 1); br.inputs["Mortar"].default_value = (1, 1, 1, 1)
     l.new(u.outputs["UV"], br.inputs["Vector"]); mix = n.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 0.8
     l.new(ca.outputs["Color"], mix.inputs[6]); l.new(br.outputs["Color"], mix.inputs[7])
     em = n.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = view * 2.6; l.new(mix.outputs[2], em.inputs["Color"]); out = n.new("ShaderNodeOutputMaterial"); l.new(em.outputs["Emission"], out.inputs["Surface"])
@@ -514,13 +428,10 @@ def persp_camera(loc, target, lens=28):
 
 
 def slat_wall(width=10.0, h=8.5, slat=0.2, gap=0.3):
-    """vertical walnut slats on a dark backing (feature wall behind the bed / TV)"""
-    rbox(-width / 2, width / 2, 0, 0.1, 0, h, principled("slatback", (0.05, 0.03, 0.02), 0.7), 0.0, "slatback")
-    n = int(width / (slat + gap))
-    for i in range(n):
-        x = -width / 2 + gap / 2 + i * (slat + gap)
-        rbox(x, x + slat, 0.1, 0.3, 0.0, h, WALNUT(), 0.02, "slat", 2)
-    rbox(-width / 2, width / 2, 0.1, 0.3, h - 0.25, h - 0.1, COVE(), 0.0, "slatled")
+    """vertical walnut slats on a dark backing (feature wall behind the bed / TV). The light strip sits hidden behind the top board and washes down the slats"""
+    rbox(-width / 2, width / 2, 0, 0.1, 0, h, principled("slatback", (0.05, 0.03, 0.02), 0.7), 0.0, "slatback"); n = int(width / (slat + gap)); x0 = -(n * (slat + gap) - gap) / 2
+    for i in range(n): x = x0 + i * (slat + gap); rbox(x, x + slat, 0.1, 0.3, 0.0, h - 0.34, WALNUT(), 0.015, "slat", 2)
+    rbox(-width / 2, width / 2, 0.36, 0.44, h - 0.36, h, WALNUT(), 0.01, "slattop"); rbox(-width / 2, width / 2, 0.0, 0.44, h, h + 0.06, WALNUT(), 0.01, "slattop"); rbox(-width / 2 + 0.05, width / 2 - 0.05, 0.14, 0.30, h - 0.05, h - 0.02, COVE(), 0.0, "slatled")
 
 def bench(w=4.5, d=1.6, col=(0.50, 0.42, 0.34)):
     f = fabric("bench_" + str(int(col[0]*99)), col, 0.92, 0.35, 400)

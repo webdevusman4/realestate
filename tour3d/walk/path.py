@@ -1,76 +1,128 @@
 """
-Camera path of the filmed walk. Plain numpy, no Blender: used by the renderer, the checks and the map.
-Units: plan feet (x right, y DOWN the page), compass degrees (0 up the page, 90 right, 180 down), seconds.
-Eye height 1.6 m and the 24 mm lens are set in render.py.
+Camera path of the filmed walk: which frame is taken from where, and in which direction. No Blender in here: used by the renderer, the checks and the maps.
+Units: plan feet (x right, y DOWN the page), compass degrees (0 up the page, 90 right, 180 down), seconds. Eye height 1.6 m and the 24 mm lens are set in render.py.
 
   in    hub -> room. Starts on the first frame of the hub loop, ends on the first frame of the room loop.
-  loop  camera stands still and turns slowly one way and back; speed is zero at the seam.
-  out   the same way back, camera still facing the room (it backs out). Same poses as "in" in reverse, so both ends match by construction.
+  loop  the camera stands still and turns slowly one way and back; its speed is zero at the seam.
+  out   the same way back, still facing the room (the camera backs out). Same frames as "in" in reverse, so both ends match by construction.
+  film  one take from the entrance through every room to the terrace. It is put together from the same walks, so it never faces a blank wall and needs few frames of its own;
+        at the end a soft change to the first frame of the hub loop.
+
+The ways over the floor come from paths/KEY.json, written by plan_path.py, which finds them in the 3D model.
 """
 import json, math, os, sys
 import numpy as np
+from scipy import sparse
+from scipy.sparse.linalg import spsolve
 FT, FPS = 0.3048, 30
+HERE = os.path.dirname(os.path.abspath(__file__))
 
+# at = standing point, h = direction of the first picture, p = tilt, loop = (degrees, seconds), t = seconds from the hub to the room
 TOURS = {
     "a": dict(
-        hub=dict(id="lounge", x=12.7, y=16.4, h=181, p=-2.5, loop=(80, 12.0)),
-        rooms={   # via: points between the hub and the end; turns: (degrees, from s, to s); loop: (degrees, seconds)
-            "bedroom-1": dict(t=5.0, via=[(13.7, 13.8), (14.7, 11.0), (16.5, 9.85)], end=(18.7, 9.3), turns=[(-136, 0.1, 5.0)], p=-1.0, loop=(35, 10.0)),
-            "bedroom-2": dict(t=4.6, via=[(14.0, 14.4), (16.5, 13.05)], end=(19.6, 14.2), turns=[(-91, 0.1, 3.4), (42, 2.6, 4.6)], p=-1.0, loop=(-35, 10.0)),
-            "bedroom-3": dict(t=5.0, via=[(13.35, 19.2), (14.75, 22.5), (16.5, 24.5), (19.0, 24.85)], end=(22.3, 25.3), turns=[(-85, 0.05, 3.1), (46, 2.8, 5.0)], p=-1.0, loop=(-40, 10.0)),
-            "drawing": dict(t=4.8, via=[(9.4, 18.0), (5.6, 17.9), (3.6, 19.0), (3.3, 20.6)], end=(2.4, 22.6), turns=[(66, 0.1, 2.6), (-20, 2.7, 4.7)], p=-1.0, loop=(35, 10.0)),
-        }),
+        hub=dict(id="lounge", at=(13.0, 17.3), h=190, p=-2.5, loop=(75, 12.0)),
+        rooms={
+            "drawing": dict(t=5.0, at=(3.45, 25.6), h=222, p=-3.0, loop=(42, 11.0)),
+            "bedroom-1": dict(t=5.0, at=(18.8, 9.0), h=40, p=-1.5, loop=(52, 10.0)),
+            "bedroom-2": dict(t=4.8, at=(20.2, 15.3), h=142, p=-1.5, loop=(-45, 10.0)),
+            "bedroom-3": dict(t=5.0, at=(22.9, 25.75), h=140, p=-1.5, loop=(-45, 10.0)),
+            "terrace": dict(t=8.8, at=(36.6, 9.9), h=0, p=-5.0, loop=(72, 12.0)),      # further away than the rooms: 5 seconds would be running
+        },
+        # the film: ("look", seconds, [(second, direction), ...]) standing still; ("walk", from, to, seconds) own frames; ("clip", name) = a finished clip; ("loop", room, degrees, seconds) = a short look around and back
+        points=dict(entrance=(1.9, 20.5)),
+        film=[("look", 1.2, [(0, 36), (1.0, 38)]), ("walk", "entrance", "lounge", 6.2), ("look", 3.2, [(2.9, 190)]), ("clip", "drawing-in"), ("loop", "drawing", 42, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-3-in"), ("loop", "bedroom-3", -36, 5.6), ("clip", "bedroom-3-out"),
+              ("clip", "bedroom-2-in"), ("loop", "bedroom-2", -36, 5.6), ("clip", "bedroom-2-out"), ("clip", "bedroom-1-in"), ("look", 2.6, [(2.4, 74)]), ("walk", "bedroom-1", "terrace", 5.6), ("look", 6.0, [(1.0, 62), (5.6, -6)])]),
 }
 
-def ramp(u, r=0.2):
-    """0..1 with a soft start and stop: speed rises over the first r, stays constant, falls over the last r"""
-    u = np.clip(np.asarray(u, float), 0, 1); k = 1 / (1 - r)
-    def rise(x): x = np.clip(x / r, 0, 1); return r * (x ** 3 - 0.5 * x ** 4)          # integral of smoothstep
-    return k * np.where(u < r, rise(u), np.where(u > 1 - r, (1 - r) - rise(1 - u), r / 2 + (u - r)))
+def point(key, name):
+    T = TOURS[key]; H = T["hub"]; return H["at"] if name == H["id"] else T["rooms"][name]["at"] if name in T["rooms"] else T["points"][name]
 
-def spline(P):
-    """natural cubic spline through the points, returned as a dense polyline with its length"""
-    P = np.asarray(P, float); d = np.r_[0, np.cumsum(np.sqrt(np.linalg.norm(np.diff(P, axis=0), axis=1)))]; n = len(P)
-    A = np.eye(n); B = np.zeros((n, 2)); h = np.diff(d)
-    for i in range(1, n - 1):
-        A[i, i - 1:i + 2] = h[i - 1], 2 * (h[i - 1] + h[i]), h[i]; B[i] = 6 * ((P[i + 1] - P[i]) / h[i] - (P[i] - P[i - 1]) / h[i - 1])
-    M = np.linalg.solve(A, B); out = []
-    for i in range(n - 1):
-        t = np.linspace(0, h[i], 200, endpoint=i == n - 2)[:, None]
-        out.append((M[i] * (h[i] - t) ** 3 + M[i + 1] * t ** 3) / (6 * h[i]) + (P[i] / h[i] - M[i] * h[i] / 6) * (h[i] - t) + (P[i + 1] / h[i] - M[i + 1] * h[i] / 6) * t)
-    Q = np.concatenate(out); return Q, np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]
+def legs(key):
+    """all ways that plan_path.py has to find: (name, from, to)"""
+    T = TOURS[key]; hub = T["hub"]["id"]; r = [(f"{hub}>{n}", point(key, hub), point(key, n)) for n in T["rooms"]]
+    return r + [(f"{s[1]}>{s[2]}", point(key, s[1]), point(key, s[2])) for s in T.get("film", []) if s[0] == "walk"]
 
+_ways = {}
+def way(key, a, b):
+    if key not in _ways: _ways[key] = json.load(open(f"{HERE}/paths/{key}.json"))
+    P = np.array(_ways[key][f"{a}>{b}"], float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; return P, L
+
+def ease(u, a=0.24, b=0.24):
+    """0..1 with a soft start and stop: speed rises during the first part a, stays constant, falls during the last part b"""
+    u = np.clip(np.asarray(u, float), 0, 1); k = 1 / (1 - (a + b) / 2); rise = lambda x, r: r * ((x / r) ** 3 - 0.5 * (x / r) ** 4); up = rise(np.minimum(u, a), a); dn = rise(np.minimum(1 - u, b), b)
+    return k * np.where(u < a, up, np.where(u > 1 - b, (1 - (a + b) / 2) - dn, a / 2 + u - a))
+
+def along(P, L, s): return np.interp(s, L, P[:, 0]), np.interp(s, L, P[:, 1])
+
+def heading_to(P, L, s, ahead):
+    """direction from the camera to the point a few steps further along the way"""
+    x, y = along(P, L, s); q = np.minimum(s + ahead, L[-1]); x1, y1 = along(P, L, q); d = np.hypot(x1 - x, y1 - y); k = max(2, len(P) // 12); end = P[-1] - P[-k]; dx, dy = np.where(d > 0.4, x1 - x, end[0]), np.where(d > 0.4, y1 - y, end[1])
+    return np.degrees(np.arctan2(dx, -dy))
+
+def turn(n, soft, hard, top, jolt):
+    """the calmest turning that follows the wishes, with a top speed (deg/s) and no jolts (deg/s2). soft: [(frame, direction, weight)], hard: [(frame, direction)] are met exactly"""
+    d = lambda k, c: sparse.diags(list(c), list(range(k + 1)), shape=(n - k, n)) * float(FPS) ** k; D3, V, A = d(3, (-1.0, 3.0, -3.0, 1.0)), d(1, (-1.0, 1.0)), d(2, (1.0, -2.0, 1.0)); w = np.zeros(n); r = np.zeros(n); mv, ma = np.full(n - 1, 1e-6), np.full(n - 2, 1e-6)
+    for i, h, k in soft: w[i] += k; r[i] += k * h
+    fix = np.zeros(n, bool)
+    for i, h in hard: w[i] += 1e7; r[i] += 1e7 * h; fix[i] = True
+    fv, fa = fix[1:] & fix[:-1], fix[2:] & fix[1:-1] & fix[:-2]                       # frames that are given anyway are left alone
+    for _ in range(120):
+        h = spsolve((1e-5 * (D3.T @ D3) + sparse.diags(w) + V.T @ sparse.diags(mv) @ V + A.T @ sparse.diags(ma) @ A).tocsc(), r); v, a = np.where(fv, 0, abs(V @ h)) / top, np.where(fa, 0, abs(A @ h)) / jolt
+        if v.max() < 1.03 and a.max() < 1.05: break
+        mv *= np.where(v > 0.96, np.clip(v, 0.98, 1.6) ** 2, 1.0); ma *= np.where(a > 0.96, np.clip(a, 0.98, 1.6) ** 2, 1.0)
+    for i, q in hard: h[i] = q
+    return h
+
+def near(h, ref): return h + 360 * np.round((ref - h) / 360)
 def poses(xs, ys, hs, ps): return [dict(x=float(a), y=float(b), h=float(c), p=float(d)) for a, b, c, d in zip(xs, ys, hs, ps)]
 
 def clip_in(key, room):
-    T = TOURS[key]; H = T["hub"]; R = T["rooms"][room]; n = round(R["t"] * FPS) + 1; t = np.arange(n) / FPS
-    Q, L = spline([(H["x"], H["y"]), *R["via"], R["end"]]); s = ramp(t / R["t"], 0.24) * L[-1]
-    h = H["h"] + sum(d * ramp((t - a) / (b - a)) for d, a, b in R["turns"]); p = H["p"] + (R["p"] - H["p"]) * ramp(t / R["t"])
-    return poses(np.interp(s, L, Q[:, 0]), np.interp(s, L, Q[:, 1]), h, p)
+    T = TOURS[key]; H = T["hub"]; R = T["rooms"][room]; n = round(R["t"] * FPS) + 1; u = np.arange(n) / (n - 1); P, L = way(key, H["id"], room); a, b = R.get("ease", (0.30, 0.26)); s = ease(u, a, b) * L[-1]; x, y = along(P, L, s); h1 = near(R["h"], R.get("over", H["h"]))
+    d = heading_to(P, L, s, 4.5); m = near(d, H["h"] + (h1 - H["h"]) * u); w = R.get("follow", 0.6) * np.clip((u - 0.18) / 0.2, 0, 1) * np.clip((0.80 - u) / 0.2, 0, 1)
+    h = turn(n, [(i, m[i], w[i]) for i in range(n)], [(i, H["h"]) for i in range(2)] + [(n - 1 - i, h1) for i in range(2)], R.get("top", 36.0), R.get("jolt", 60.0)); return poses(x, y, h, H["p"] + (R["p"] - H["p"]) * ease(u))
 
 def clip_loop(key, room):
-    T = TOURS[key]
-    if room == T["hub"]["id"]: a = dict(T["hub"]); (deg, sec) = a["loop"]
-    else: a = clip_in(key, room)[-1]; (deg, sec) = T["rooms"][room]["loop"]
-    n = round(sec * FPS); h = a["h"] + deg * (1 - np.cos(2 * np.pi * np.arange(n) / n)) / 2
-    return poses([a["x"]] * n, [a["y"]] * n, h, [a["p"]] * n)
+    T = TOURS[key]; R = T["hub"] if room == T["hub"]["id"] else T["rooms"][room]; (deg, sec) = R["loop"]; x, y = R["at"]; h0 = R["h"] if room == T["hub"]["id"] else clip_in(key, room)[-1]["h"]
+    n = round(sec * FPS); return poses([x] * n, [y] * n, h0 + deg * (1 - np.cos(2 * np.pi * np.arange(n) / n)) / 2, [R["p"]] * n)
 
 def clip_out(key, room): return clip_in(key, room)[::-1]
 
-def clips(key, room):
-    return {f"{room}-in": clip_in(key, room), f"{room}-loop": clip_loop(key, room), f"{room}-out": clip_out(key, room)}
+def swing(h0, deg, n): return h0 + deg * (1 - np.cos(2 * np.pi * np.arange(n) / n)) / 2
+
+def film(key):
+    """poses of the whole film; every pose also says where its picture comes from: ("at", point) = cut out of the all-round picture there, ("clip", name, i) = frame of a finished clip, ("own", way) = its own frame.
+    Also returns the parts: (what, name, first frame, last frame + 1)"""
+    T = TOURS[key]; hub = T["hub"]["id"]; tilt = lambda n: T["hub"]["p"] if n == hub else T["rooms"][n]["p"] if n in T["rooms"] else -2.5; X, Y, Q, src, soft, hard, parts = [], [], [], [], [], [], []; here = next(s[1] for s in T["film"] if s[0] == "walk"); ref = None
+    for step in T["film"]:
+        f0 = len(X)
+        if step[0] in ("look", "loop"):
+            n = round((step[1] if step[0] == "look" else step[3]) * FPS); x, y = point(key, here); X += [x] * n; Y += [y] * n; Q += [tilt(here)] * n; src += [("at", here)] * n; parts.append(("at", here, f0, f0 + n))
+            if step[0] == "loop": hard += [(f0 + i, h) for i, h in enumerate(swing(ref, step[2], n))]
+            else:
+                for t, h in step[2]: h = h if ref is None else near(h, ref); soft += [(f0 + round(t * FPS) + k, h, 0.25) for k in range(-2, 3) if 0 <= f0 + round(t * FPS) + k]; ref = h
+        if step[0] == "walk":
+            a, b, sec = step[1:4]; P, L = way(key, a, b); n = round(sec * FPS); u = np.arange(1, n + 1) / n; s = ease(u, 0.22, 0.24) * L[-1]; x, y = along(P, L, s); X += list(x); Y += list(y); Q += list(tilt(a) + (tilt(b) - tilt(a)) * ease(u)); src += [("own", f"{a}>{b}")] * (n - 1) + [("at", b)]; here = b; parts.append(("walk", b, f0, f0 + n))
+            d = heading_to(P, L, s, 5.0); q = ref
+            for i in range(n): q = near(d[i], q); w = 0.35 * min(1, u[i] / 0.15) * min(1, max(0, (0.88 - u[i]) / 0.2)); soft.append((f0 + i, q, w))
+            ref = q
+        if step[0] == "clip":
+            room, way_ = step[1].rsplit("-", 1); c = clip_in(key, room) if way_ == "in" else clip_out(key, room); k = near(c[0]["h"], ref) - c[0]["h"]; X += [p["x"] for p in c]; Y += [p["y"] for p in c]; Q += [p["p"] for p in c]; src += [("clip", step[1], i) for i in range(len(c))]; hard += [(f0 + i, p["h"] + k) for i, p in enumerate(c)]
+            here = room if way_ == "in" else hub; ref = c[-1]["h"] + k; parts.append(("walk", here, f0, f0 + len(c)))
+    n = len(X); h0 = T["film"][0][2][0][1]; hard += [(0, h0), (1, h0)]; h = turn(n, soft, hard, T.get("top", 28.0), T.get("jolt", 40.0)); ps = poses(X, Y, h, Q)
+    for p, s in zip(ps, src): p["src"] = s
+    return ps, parts
 
 def motion(ps):
     """speed (m/s), acceleration (m/s2) and turning speed (deg/s) at every frame"""
-    xy = np.array([(p["x"], p["y"]) for p in ps]) * FT; h = np.array([p["h"] for p in ps])
-    v = np.linalg.norm(np.diff(xy, axis=0), axis=1) * FPS; w = np.diff(h) * FPS
-    return v, np.diff(v) * FPS, w, np.diff(w) * FPS
+    xy = np.array([(p["x"], p["y"]) for p in ps]) * FT; h = np.array([p["h"] for p in ps]); v = np.linalg.norm(np.diff(xy, axis=0), axis=1) * FPS; w = np.diff(h) * FPS; return v, np.diff(v) * FPS, w, np.diff(w) * FPS
+
+def all_clips(key):
+    T = TOURS[key]; hub = T["hub"]["id"]; r = {f"{hub}-loop": clip_loop(key, hub)}
+    for n in T["rooms"]: r[f"{n}-in"] = clip_in(key, n); r[f"{n}-loop"] = clip_loop(key, n)
+    if T.get("film"): r["tour"] = film(key)[0]
+    return r
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "json":             # python path.py json a bedroom-3 DIR -> the poses that render.py needs
-        key, room, out = sys.argv[2:5]; hub = TOURS[key]["hub"]["id"]; dump = lambda n, v: json.dump(v, open(os.path.join(out, n + ".json"), "w"))
-        dump(hub, clip_loop(key, hub)); dump(room, clip_loop(key, room)); dump("in", [dict(p, name=f"{i:04d}") for i, p in enumerate(clip_in(key, room))]); sys.exit(0)
-    for key, T in TOURS.items():
-        for name, ps in [(T["hub"]["id"] + "-loop", clip_loop(key, T["hub"]["id"]))] + [(f"{r}-{k}", f(key, r)) for r in T["rooms"] for k, f in (("in", clip_in), ("loop", clip_loop))]:
-            v, a, w, _ = motion(ps); m = np.array([(p["x"], p["y"]) for p in ps]); L = np.linalg.norm(np.diff(m, axis=0), axis=1).sum() * FT
-            print(f"type {key}  {name:16s} {len(ps) / FPS:5.2f} s  {L:4.2f} m  top speed {v.max():4.2f} m/s  accel {abs(a).max() if len(a) else 0:4.2f}  turning max {abs(w).max():5.1f} deg/s  start h {ps[0]['h']:.0f}  end h {ps[-1]['h']:.0f}")
+    for key in sys.argv[1:] or TOURS:
+        for name, ps in all_clips(key).items():
+            v, a, w, dw = motion(ps); print(f"type {key}  {name:16s} {len(ps) / FPS:5.2f} s  {v.sum() / FPS:5.2f} m  top speed {v.max():4.2f} m/s  accel {abs(a).max():4.2f}  turning max {abs(w).max():5.1f} deg/s (change {abs(dw).max():5.1f})  from {ps[0]['h']:.0f} to {ps[-1]['h']:.0f}")
