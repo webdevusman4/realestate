@@ -1,46 +1,62 @@
 # Filmed walk (footage, not a live 3D scene)
 
-The camera moves through the furnished apartment at eye level and the visitor watches. Played by `tour-player.js`, which is the owner's file and is used unchanged.
-Nothing in this folder is used by the live website.
+The camera moves through the furnished apartments and over the rooftop at eye level, and the visitor watches. Played by `tour-player.js`, which is the owner's file and is used unchanged.
+**Nothing in this folder is used by the live website.** The finished clips are only on the test page (`test-page/`).
 
-## Status
-1. **Rough path, Type A, lounge to Bedroom 3 and back: `step1/`** (waiting for approval).
-2. Full quality of the same clips + test page: not started.
-3. Other rooms, the tour film, Types B and C, outdoor areas: not started.
+## Sets
+| set | places (first one = where the visitor starts) | film |
+|---|---|---|
+| Type A | lounge, drawing room, bedrooms 1 to 3, terrace | entrance to terrace |
+| Type B | lounge, drawing room, bedrooms 1 and 2, terrace | entrance to terrace |
+| Type C | lounge, drawing room, bedroom, terrace | entrance to terrace |
+| Rooftop | garden, padel court, jogging track, children's play area | stair lobby through all four |
 
-## How it works
-- `path.py`: the camera path. One standing point ("hub") in the lounge serves all rooms. Eye height 1.6 m, 24 mm lens, 30 fps. Soft start and stop, turning speed limited to about 35 degrees per second.
-- `check_path.py`: tests every frame of every path against the 3D model: distance to the nearest surface, nothing cut through, walls crossed only inside a door opening.
-- `render.py`: `prep` makes a fast copy of the scene, `poses` renders the walking frames, `pano` renders one wide picture per standing point. A "look around" loop is cut out of that wide picture, so it is seamless and free of flicker.
-- `clips.py`: loops, joints, encoding, and the script that compares the last frame of each clip with the first frame of the next.
-- `make_rough.py`, `topview.py`, `pathmap.py`: the review film with its small map, and the path drawing. `run_rough.sh` runs all of step 1.
+Each set has `<place>-in`, `<place>-loop`, `<place>-out`, the loop of the first place and `tour`, all in 1080p and 720p, plus one WebP still per place and `tour.json` (order of the buttons, film times).
+Not filmed: bathrooms and the small balcony of Type A (too small to walk into, doors are shut).
 
-`<room>-out` uses the same camera positions as `<room>-in`, backwards: the camera backs out while still facing the room. Turning around twice inside five seconds would be a fast turn.
-
-## Rebuild step 1
+## How a set is made
 ```bash
-PY=/path/to/python-with-bpy ./walk/run_rough.sh WORKDIR walk/step1     # about 15 minutes on 4 CPU cores, no GPU
+PY=/path/to/python-with-bpy; T=tour3d                                  # bpy 5.3.1, numpy, scipy, opencv, pillow, pyoidn; ffmpeg
+$PY $T/build_apt.py a save a.blend          # rooftop: $PY $T/build_roof.py save roof.blend
+$PY $T/check_sizes.py a a.blend             # measures every room in the 3D model and compares it with the printed plan
+$PY $T/walk/plan_path.py a.blend a          # finds the ways over the floor, keeping clear of walls and furniture
+$PY $T/walk/check_path.py a.blend a         # checks every frame: distance to everything, nothing cut through, only real door openings, joints
+$PY $T/walk/points.py a points.json
+$PY $T/walk/bake.py charts a.blend points.json work.blend
+$PY $T/walk/bake.py mask   work.blend work_inside.npy
+ROUND1=48 ROUND2=128 $PY $T/walk/bake.py light work.blend light.exr    # about 25 minutes on 4 CPU cores
+$PY $T/walk/bake.py film   work.blend light.exr lit.blend
+$PY $T/walk/make_clips.py holes  a lit.blend                           # any surface in the picture without light?
+SAMPLES=6 $PY $T/walk/make_clips.py render a lit.blend frames          # 1 to 2 hours, can be stopped and started again
+$PY $T/walk/make_clips.py build  a frames test-page/media/type-a       # cuts, encodes, and compares every joint
+node walk/check_page.mjs type-a                                        # uses the test page like a visitor would (needs Playwright)
 ```
 
-## Numbers of the step 1 path (from `path.py` and `check_path.py`)
-| clip | length | way | top speed | fastest turn |
-|---|---|---|---|---|
-| lounge-loop | 12.0 s | stands still | 0 | 21 degrees/s |
-| bedroom-3-in / -out | 5.0 s | 4.6 m | 1.2 m/s | 35 degrees/s |
-| bedroom-3-loop | 10.0 s | stands still | 0 | 13 degrees/s |
+## Files
+- `path.py`: the camera. Standing points, directions, times, the order of the film. Eye height 1.6 m, 24 mm lens, 30 frames a second, soft start and stop, turning speed limited.
+- `paths/`: the ways found by `plan_path.py`.
+- `bake.py`: works the light of a set out once and stores it on the surfaces. A frame then takes seconds and has no grain or flicker. On the rooftop only the sky light is stored; the sun shines in every frame, so its shadows are sharp.
+- `render.py`: lens, frames, wide pictures, cleaning of the reflections. `make_clips.py`: plan of all pictures, encoding, comparison of the joints.
+- `test-page/`: the page with the buttons. `serve.mjs`, `check_page.mjs`: local server and page test.
+- History of step 1 (rough film of 31 December 2026): `clips.py`, `make_rough.py`, `pathmap.py`, `run_rough.sh`, `step1/`. They belong to the earlier version of `path.py`.
 
-Closest the camera comes to anything: 25 cm (the frame of the Bedroom 3 opening). Surfaces cut: 0. The wall is crossed only inside the opening.
+## Why the joints match
+When the camera stands still, every frame is an exact cut-out of one wide picture taken from that point, so a look around is seamless. The first and last picture of a walk are cut out of the same wide pictures.
+`-out` is `-in` played backwards: the camera backs out while still facing the room; turning round twice within five seconds would be a fast turn.
+The film is put together from the same walks, so only a few of its frames are its own. `make_clips.py check` reads the finished files back and compares the last picture of each clip with the first of the next.
 
-## Changes to the Type A model made for the walk
-Checked opening by opening against the printed plan (`public/plans/type-a.jpg`):
-- Moved to where the plan draws them: Bedroom 2 opening, terrace opening, Bath 4 door (it is off the drawing room, not the lounge), drawing room opening, entrance.
-- The lounge now ends at the glazing between Bath 4 and Bath 3; the extra piece behind it was a mistake.
-- Beds, wardrobes, sofas, kitchen counter and coffee tables stand where the plan draws them. Differences:
-  - the dining table has 6 chairs (8 on the plan) and stands about 2 ft further left, so there is room to walk to the bedrooms;
-  - the small second cupboard drawn in each bedroom is left out;
-  - fridge, lounge console, lamps, pictures and some plants are additions.
-- Bath 1 and Bath 2 have **no door on the printed plan**. The model has a shut door from Bedroom 1 and Bedroom 2: an assumption, ask the architect.
-- Fixed: black lines in the ceiling, black gaps in the wood floor, a basin that stuck through a wall, plants made of green balls, the dark band on the horizon.
-- The view outside the windows is an invented hazy skyline, not the real view.
+## Sizes
+Rooms are built to the sizes printed on the plans (`check_sizes.py`: every room within 1.5 inches). Where the plan contradicts itself:
+- Type A: the length of the lounge is printed twice; 20'-5" fits the drawing, 28'-5" does not.
+- Type A Bath 1 and Bath 2, Type B Bath 1: no door on the plan. The model has a shut door from the bedroom.
+- Type B: drawing room 12'-6" does not fit into the outer 12'-4"; its other side is printed "144" (built as 14'); terrace 9'-7" and 8'-7". No bedroom windows are drawn.
+- Type C: kitchen side 15'-0" against 17'-3" outside, left side 24'-3" against 21'-9", upper terrace 5'-0" but drawn about 8'.
 
-The dollhouse and 360 media on the website were rendered **before** these changes, so they still show the older furniture positions.
+## Assumptions (all output says "Artist's impression")
+- Ceiling height 10', most windows, all furniture, colours, tiles, lamps and plants. The view from the windows is an invented, hazy city.
+- Type A: 6 dining chairs instead of 8, the small second cupboard of bedrooms 1 and 3 left out; fridge, console, lamps, pictures and plants added.
+- **Rooftop: there is no drawing.** The 156 ft front was measured on the picture of the building, the depth of 104 ft, the joining part between the two towers and the place of everything on it are suggestions. Padel court 10 x 20 m (standard size), track 1.55 m wide. See `../build_roof.py`.
+- The dollhouse and 360 views on the website were made earlier and still show the older furniture positions of Type A.
+
+## Models
+Everything is made by the scripts in this repository, plants included. No bought or downloaded models.

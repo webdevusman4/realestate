@@ -107,7 +107,7 @@ def railing(axis, lf, a0, a1, corners):
 def reach(axis, line, p, beyond):
     """how far a wall goes past the crossing line at its end. In a corner one wall runs through to the outer face, the other one stops at it: no step, no two surfaces in one plane"""
     t = WT / 2; other, own = (hr, vr) if axis == "v" else (vr, hr); full = [any(q == c and k == "full" for q, k in other.get(p, [])) for c in (line - 1, line)]
-    if sum(full) != 1 or any(q == beyond for q, _ in own.get(line, [])): return t - 0.03
+    if sum(full) != 1 or any(q == beyond and (DOLL or k == "full") for q, k in own.get(line, [])): return t - 0.03     # a railing beyond it is no wall
     return t if axis == "v" else -t
 
 _n = 0
@@ -289,13 +289,14 @@ def outside():
     """what is seen of the building from windows, terrace and balcony: facade colour on the outer walls, and the slab of the floor above"""
     if DOLL: return
     fc = S.FACADE(); t = WT / 2
+    free = lambda axis, line, p: all(cells.get(c) is None or cells.get(c) in LOW_WALL_ROOMS for c in (((line - 1, p), (line, p)) if axis == "v" else ((p, line - 1), (p, line)))); g = {"v": t + 0.03, "h": t + 0.002}
     for runs, axis in ((vr, "v"), (hr, "h")):
         for line, lst in runs.items():
             for side in (-1, 1):
                 def out(p):
                     a, b = ((line - (side < 0), p), (line - (side > 0), p)) if axis == "v" else ((p, line - (side < 0)), (p, line - (side > 0))); r, q = cells.get(a), cells.get(b); return (r is None or r in LOW_WALL_ROOMS) and q is not None and q not in LOW_WALL_ROOMS
                 for s_, e_, _ in merge([(p, "k") for p, kk in lst if kk == "full" and out(p)]):
-                    lf = line * RES; u, v = sorted((lf + side * (t + 0.004), lf + side * (t + 0.03))); lo, hi = s_ * RES, e_ * RES; put = lambda a, b, z0, z1: b - a > 0.02 and z1 - z0 > 0.02 and (rbox(u, v, a, b, z0, z1, fc, 0, "wallfacade") if axis == "v" else rbox(a, b, u, v, z0, z1, fc, 0, "wallfacade")); at_ = lo
+                    lf = line * RES; u, v = sorted((lf + side * (t + 0.004), lf + side * (t + 0.03))); lo, hi = s_ * RES - g[axis] * free(axis, line, s_ - 1), e_ * RES + g[axis] * free(axis, line, e_); put = lambda a, b, z0, z1: b - a > 0.02 and z1 - z0 > 0.02 and (rbox(u, v, a, b, z0, z1, fc, 0, "wallfacade") if axis == "v" else rbox(a, b, u, v, z0, z1, fc, 0, "wallfacade")); at_ = lo
                     for a, b, ty, z0, z1 in cuts_for(axis, lf, lo, hi):
                         a, b = (a - 0.12, b + 0.12) if ty == "win" else (a - 0.35, b + 0.35); z0, z1 = (z0 - 0.1, z1 + 0.1) if ty == "win" else (0, 7.35); put(at_, a, 0, CEILING); put(a, b, z1, CEILING); put(a, b, 0, z0); at_ = b
                     put(at_, hi, 0, CEILING)
@@ -474,7 +475,7 @@ ROOMS = {  # room -> eye point (feet) for the 360 view; standing on free floor, 
 }[KEY]
 
 if not DOLL:
-    S.daylight(sun_elev=42, sun_rot=215, strength=1.0); S.skyline(((minx + maxx) / 2, (miny + maxy) / 2))
+    S.daylight(sun_elev=42, sun_rot=215, strength=1.0, sun=1.0 if KEY == "a" else 0.45); S.skyline(((minx + maxx) / 2, (miny + maxy) / 2))
     for axis, lf, lo, hi, z0, z1 in windows_made:
         c = (lo + hi) / 2
         if axis == "v": S.portal(lf, c, hi - lo, "v", z0, z1)

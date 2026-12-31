@@ -44,16 +44,16 @@ def plan(key):
 # ------------------------------------------------------------------ rendering (needs Blender's Python)
 def render(key, blend, out):
     import render as R
-    wide, walks, _ = plan(key); os.makedirs(out, exist_ok=True); scn, co = R.setup(blend, True); s = scn.cycles.samples; scn.render.resolution_x, scn.render.resolution_y = WIDTH, HEIGHT; only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
+    wide, walks, _ = plan(key); os.makedirs(out, exist_ok=True); scn, co = R.setup(blend, True); s = scn.cycles.samples; ex = scn.view_settings.exposure; scn.render.resolution_x, scn.render.resolution_y = WIDTH, HEIGHT; only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
     todo = [(n, i, p) for n, (ps, _, _) in walks.items() if not only or n in only for i, p in enumerate(ps) if 0 < i < len(ps) - 1 and not os.path.exists(f"{out}/{n}/{i:04d}.png")]
     for n, ps in wide.items():
         f = f"{out}/{n}.png"
         if os.path.exists(f): continue
         a0, a1, *_ = R.pano_box(ps, WIDTH, HEIGHT); assert a1 - a0 < 359, f"{n}: the camera turns too far around ({a1 - a0:.0f} degrees with the picture width)"
-        scn.cycles.samples = int(os.environ.get("PANO_SAMPLES", 64)); R.pano(scn, co, ps, WIDTH, f); scn.cycles.samples = s
+        scn.view_settings.exposure = ex + W.exposure(key, ps[0]["x"]); scn.cycles.samples = int(os.environ.get("PANO_SAMPLES", 64)); R.pano(scn, co, ps, WIDTH, f); scn.cycles.samples = s
     t0 = time.time(); print(f"{len(todo)} pictures to render", flush=True)
     for k, (n, i, p) in enumerate(todo):
-        os.makedirs(f"{out}/{n}", exist_ok=True); f = f"{out}/{n}/{i:04d}.png"; R.place(co, p); scn.render.filepath = f + ".part.png"; R.bpy.ops.render.render(write_still=True); os.replace(f + ".part.png", f)
+        os.makedirs(f"{out}/{n}", exist_ok=True); f = f"{out}/{n}/{i:04d}.png"; R.place(co, p); scn.view_settings.exposure = ex + W.exposure(key, p["x"]); scn.render.filepath = f + ".part.png"; R.bpy.ops.render.render(write_still=True); os.replace(f + ".part.png", f)
         if k % 50 == 49 or k == len(todo) - 1: t = time.time() - t0; print(f"{k + 1}/{len(todo)}  {n}  {t / (k + 1):.1f} s each, {(len(todo) - k - 1) * t / (k + 1) / 60:.0f} min to go", flush=True)
     print("RENDER DONE", flush=True)
 

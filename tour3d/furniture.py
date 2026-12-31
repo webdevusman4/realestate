@@ -135,7 +135,7 @@ def dining_chair(col=(0.50, 0.40, 0.29)):
     """back towards +y (away from the table), centred on 0"""
     f, g = CLOTH(col), WALNUT(); soft(-0.76, 0.76, -0.80, 0.72, 1.32, 1.62, f, 0.11, 0.04, name="seat"); rbox(-0.68, 0.68, -0.70, 0.66, 1.18, 1.34, g, 0.02, "chairframe")
     for s in (-1, 1):
-        rod((s * 0.62, -0.64, 1.25), (s * 0.66, -0.70, 0), 0.065, 0.04, g, "chairleg"); rod((s * 0.62, 0.60, 1.25), (s * 0.66, 0.86, 0), 0.065, 0.04, g, "chairleg"); rod((s * 0.62, 0.62, 1.2), (s * 0.60, 0.90, 2.95), 0.06, 0.045, g, "chairpost")
+        rod((s * 0.62, -0.64, 1.25), (s * 0.66, -0.70, 0), 0.065, 0.04, g, "chairleg"); rod((s * 0.62, 0.60, 1.25), (s * 0.66, 0.86, 0), 0.065, 0.04, g, "chairleg"); rod((s * 0.60, 0.68, 1.2), (s * 0.58, 1.01, 2.74), 0.06, 0.045, g, "chairpost")      # behind the padded back, never through it
     z = np.linspace(0, 1, 7); x = np.linspace(-1, 1, 9); front = [[(q * 0.70, 0.62 + 0.24 * k + 0.10 * (1 - q * q), 1.86 + 1.18 * k) for k in z] for q in x]                                                                      # curved padded back
     back = [[(q * 0.70, 0.62 + 0.24 * k + 0.10 * (1 - q * q) + 0.13, 1.86 + 1.18 * k) for k in z] for q in x]; p = [[((q + 1) * 0.72, k * 1.2) for k in z] for q in x]; P2 = [[(a[0], a[1]) for a in r] for r in p]
     sheet(front, P2, f, "chairback", (0, -1, 0)); sheet(back, P2, f, "chairback", (0, 1, 0))
@@ -175,12 +175,12 @@ def sprig(x, y, z, h, seed=4, n=46):
         for q0, q1 in zip(p, p[1:]): rod(q0, q1, 0.012, 0.010, principled("stem", (0.10, 0.12, 0.04), 0.7), "stems", 5)
 
 # ------------------------------------------------------------------ bed
-def cloth(w, y0, y1, top, side, foot, mat, seed, lift=0.0, amp=0.030, name="duvet"):
+def cloth(w, y0, y1, top, side, foot, mat, seed, lift=0.0, amp=0.030, name="duvet", ph=0.0):
     """a blanket lying over the bed: flat on top with soft creases, hanging over the sides and over the foot end"""
     s = np.linspace(-(w / 2 + side), w / 2 + side, 64); t = np.linspace(y0, y1 + foot, 72); S, T = np.meshgrid(s, t, indexing="ij"); r = 0.16
     def bend(u, edge):                                               # distance along the cloth -> (outwards, down): round corner of radius r
         a = np.clip((u - (edge - r)) / r, 0, math.pi / 2); out = np.where(u < edge - r, u, edge - r + r * np.sin(a)); dn = np.where(u < edge - r, 0, r * (1 - np.cos(a))) + np.maximum(0, u - (edge - r) - r * math.pi / 2); return out, dn
-    ox, dx = bend(np.abs(S), w / 2 + lift); oy, dy = bend(T, y1 + lift); hang = np.maximum(dx, dy); x, y = np.sign(S) * ox, oy; wave = 0.045 * np.clip(hang / 0.5, 0, 1); x = x + np.sign(S) * (dx > dy) * wave * (1 + np.sin(T * 7.5 + seed)); y = y + (dy >= dx) * (dy > 0) * wave * (1 + np.sin(S * 7.1 + seed * 2))
+    ox, dx = bend(np.abs(S), w / 2 + lift); oy, dy = bend(T, y1 + lift); hang = np.maximum(dx, dy); x, y = np.sign(S) * ox, oy; wave = 0.034 * np.clip(hang / 0.5, 0, 1); fold = lambda u, k: 1 + 0.55 * np.sin(u * 4.3 + k) + 0.30 * np.sin(u * 7.9 + 2.3 * k) + 0.15 * np.sin(u * 13.0 + 1.7 * k); x = x + np.sign(S) * (dx > dy) * wave * fold(T, seed + ph + np.sign(S)); y = y + (dy >= dx) * (dy > 0) * wave * fold(S, seed * 2 + ph)      # soft, uneven folds
     z = top + lift - hang + (amp * noise2(S, T * 0.7, seed, 1.7) + amp * 0.45 * noise2(S * 1.0, T, seed + 1, 0.62)) * np.exp(-(hang / 0.12)); z[:, 0] -= 0.03; sheet(np.stack([x, y, z], 2), np.stack([S, T], 2), mat, name, (0, 0, 1))
 
 def bed(w=6.0, l=7.1, fab=None, duvet=(0.87, 0.85, 0.80), head=(0.50, 0.43, 0.35), accent=(0.45, 0.30, 0.18)):
@@ -189,7 +189,7 @@ def bed(w=6.0, l=7.1, fab=None, duvet=(0.87, 0.85, 0.80), head=(0.50, 0.43, 0.35
     rbox(-W / 2, W / 2, 0, 0.18, 0.0, 4.12, hf, 0.05, "headboard")
     for i in range(n): soft(-W / 2 + i * W / n + 0.012, -W / 2 + (i + 1) * W / n - 0.012, 0.12, 0.46, 0.9, 4.15, hf, 0.13, 0.05, name="headboard", m=5)
     rbox(-w / 2 - 0.1, w / 2 + 0.1, 0.4, l, 0.35, 1.02, WALNUT(), 0.04, "bedbase"); soft(-w / 2, w / 2, 0.5, l - 0.1, 0.98, 1.72, wh, 0.17, 0.0, name="mattress")
-    cloth(w, 2.62, l - 0.1, 1.80, 0.85, 0.85, dv, 3); soft(-w / 2 - 0.05, w / 2 + 0.05, 2.42, 3.22, 1.76, 1.98, wh, 0.10, 0.02, name="duvetfold", m=8); cloth(w, l - 2.0, l - 0.1, 1.80, 0.95, 0.95, ac, 9, 0.045, 0.026, "throw")
+    cloth(w, 2.62, l - 0.1, 1.80, 0.85, 0.85, dv, 3); soft(-w / 2 - 0.05, w / 2 + 0.05, 2.42, 3.22, 1.76, 1.98, wh, 0.10, 0.02, name="duvetfold", m=8); cloth(w, l - 2.0, l - 0.1, 1.80, 0.95, 0.95, ac, 3, 0.045, 0.030, "throw", 1.0)      # same seed as the duvet: it follows its creases
     for px in (-w / 4, w / 4):                                                               # two sleeping pillows and one smaller cushion per side, one in the middle
         cushion(px, 0.98, 2.42, 2.55, 1.55, 0.62, wh, 24); cushion(px * 0.93, 1.50, 2.30, 1.75, 1.25, 0.52, CLOTH((0.46, 0.32, 0.21), 0.14), 30)
     cushion(0, 1.98, 2.16, 1.45, 0.95, 0.45, CLOTH((0.72, 0.53, 0.22), 0.14), 34)

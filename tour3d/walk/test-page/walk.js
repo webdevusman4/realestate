@@ -1,14 +1,17 @@
 // Buttons and texts around tour-player.js. Only the set that is open is loaded: media/<set>/ holds its tour.json (ids and film times), stills and clips.
 import { createTour, clipSize, wantsStill } from './tour-player.js';
 
-// Names and sizes are the ones on the website, taken from the printed floor plans. A set appears here once its clips are finished.
+// Names and sizes are the ones on the website, taken from the printed floor plans.
+const READY = ['type-a'];                                                    // a set is shown once its clips are finished and checked
 const APARTMENT = "Artist's impression. Room sizes follow the printed floor plan; furniture, colours and finishes show how the apartment can look and may differ.";
-const SETS = {
-  'type-a': {
-    name: 'Type A', note: APARTMENT, first: 'Lounge',
-    rooms: { lounge: ['Lounge', 'Kitchen and dining'], drawing: ['Drawing room', "14' × 14'"], 'bedroom-1': ['Bedroom 1', "11'-6\" × 13'-4\""], 'bedroom-2': ['Bedroom 2', "11'-6\" × 13'-4\""], 'bedroom-3': ['Bedroom 3', "11'-6\" × 13'-4\""], terrace: ['Terrace', 'Open air'] },
-  },
-};
+const ROOF = "Artist's impression. There is no drawing of the roof yet: the layout, sizes and equipment are a first suggestion and may change.";
+const SETS = Object.fromEntries(Object.entries({
+  'type-a': { name: 'Type A', note: APARTMENT, rooms: { lounge: ['Lounge', 'Kitchen and dining'], drawing: ['Drawing room', "14' × 14'"], 'bedroom-1': ['Bedroom 1', "11'-6\" × 13'-4\""], 'bedroom-2': ['Bedroom 2', "11'-6\" × 13'-4\""], 'bedroom-3': ['Bedroom 3', "11'-6\" × 13'-4\""], terrace: ['Terrace', 'Open air'] } },
+  'type-b': { name: 'Type B', note: APARTMENT, rooms: { lounge: ['Lounge', 'Kitchen and dining'], drawing: ['Drawing room', "12'-6\" × 14'"], 'bedroom-1': ['Bedroom 1', "11'-6\" × 16'"], 'bedroom-2': ['Bedroom 2', "11'-6\" × 16'"], terrace: ['Terrace', "8'-7\" × 4'-1\""] } },
+  'type-c': { name: 'Type C', note: APARTMENT, rooms: { lounge: ['Lounge', 'Kitchen and dining'], drawing: ['Drawing room', "12'-4\" × 13'-6\""], bedroom: ['Bedroom', "11'-6\" × 16'"], terrace: ['Terrace', "5' × 5'-6\""] } },
+  rooftop: { name: 'Rooftop', note: ROOF, rooms: { garden: ['Rooftop garden', 'Lawn, plants and seating'], padel: ['Padel court', '10 × 20 m, standard size'], track: ['Jogging track', 'A loop around both towers'], play: ["Children's play area", 'Slides, swings, climbing'] } },
+}).filter(([key]) => READY.includes(key)));
+const walkTo = (name) => `Walking to ${/^Bedroom \d/.test(name) ? '' : 'the '}${name[0].toLowerCase()}${name.slice(1)}`;
 
 const $ = (id) => document.getElementById(id);
 const PAUSE = 'M5 3h4v14H5zM11 3h4v14h-4z', PLAY = 'M6 3l11 7-11 7z';
@@ -38,7 +41,7 @@ async function open(key) {
 
   const draw = (s) => {
     const [name, size] = set.rooms[ids[s.stage]], [b, small] = $('where').children;
-    b.textContent = s.here ? name : `Walking to ${name === 'Lounge' ? 'the lounge' : name.toLowerCase()}`; small.textContent = s.here ? size : '';
+    b.textContent = s.here ? name : walkTo(name); small.textContent = s.here ? size : '';
     buttons.forEach((x, i) => x.setAttribute('aria-pressed', String(i === s.stage)));
     film.setAttribute('aria-pressed', String(s.touring)); film.firstChild.textContent = s.touring ? 'Stop the tour' : 'Full tour';
     $('busy').classList.toggle('on', s.busy);

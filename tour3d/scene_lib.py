@@ -340,14 +340,14 @@ def basin():
     rbox(0.3, 1.7, -0.05, 0.02, 3.4, 6.2, principled("mirror", (0.8, 0.85, 0.9), 0.02, 0.9), 0.03, "mirror")
 
 # ------------------------------------------------------------------ world, cameras
-def daylight(sun_elev=38, sun_rot=215, strength=1.0, sun_size=0.8, view=1.0):
+def daylight(sun_elev=38, sun_rot=215, strength=1.0, sun_size=0.8, view=1.0, sun=1.0):
     """physical sky for the light; the camera itself sees a soft hazy sky (view = its brightness), so windows are not pure white"""
     scn = bpy.context.scene
     w = bpy.data.worlds.new("sky"); scn.world = w; w.use_nodes = True
     nt = w.node_tree; n = nt.nodes; l = nt.links
     for x in list(n): n.remove(x)
     sky = n.new("ShaderNodeTexSky"); sky.sky_type = "MULTIPLE_SCATTERING"; sky.sun_elevation = math.radians(sun_elev)
-    sky.sun_rotation = math.radians(sun_rot); sky.sun_size = math.radians(sun_size); sky.sun_intensity = 1.0
+    sky.sun_rotation = math.radians(sun_rot); sky.sun_size = math.radians(sun_size); sky.sun_intensity = sun
     sky.air_density = 1.0; sky.ozone_density = 1.0; sky.aerosol_density = 1.0; sky.altitude = 10
     bg = n.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = strength; hs = n.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.5; l.new(sky.outputs["Color"], hs.inputs["Color"]); l.new(hs.outputs["Color"], bg.inputs["Color"])      # softer blue: a camera set for daylight
     tc = n.new("ShaderNodeTexCoord"); sp = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Generated"], sp.inputs["Vector"])

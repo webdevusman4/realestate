@@ -134,8 +134,8 @@ def padel():
     # net: 10 m long, 0.88 m high in the middle, 0.92 m at the posts
     for x in (x0 + .12, x1 - .12): rbox(x - .10, x + .10, c - .10, c + .10, .05, 1.0 * M, POST(), .02, "netpost")
     n = 24
-    for i in range(n): a, b = i / n, (i + 1) / n; ha, hb = ((.88 + .04 * abs(2 * t - 1) ** 1.6) * M for t in (a, b)); xa, xb = x0 + .2 + (x1 - x0 - .4) * a, x0 + .2 + (x1 - x0 - .4) * b; sheet(xa, c, xb, c, .10, min(ha, hb) - .10, wire("netmesh", .045, .0034), "net"); rbox(xa - .01, xb + .01, c - .03, c + .03, (ha + hb) / 2 - .19, (ha + hb) / 2, S.principled("netband", (.86, .86, .84), .8), 0, "netband")
-    rbox(xm - .08, xm + .08, c - .035, c + .035, .08, .87 * M, S.principled("netband", (.86, .86, .84), .8), 0, "netband")
+    for i in range(n): a, b = i / n, (i + 1) / n; ha, hb = ((.88 + .04 * abs(2 * t - 1) ** 1.6) * M + .07 for t in (a, b)); xa, xb = x0 + .2 + (x1 - x0 - .4) * a, x0 + .2 + (x1 - x0 - .4) * b; sheet(xa, c, xb, c, .10, min(ha, hb) - .10, wire("netmesh", .045, .0034), "net"); rbox(xa - .01, xb + .01, c - .03, c + .03, (ha + hb) / 2 - .19, (ha + hb) / 2, S.principled("netband", (.86, .86, .84), .8), 0, "netband")
+    rbox(xm - .08, xm + .08, c - .035, c + .035, .08, .87 * M + .07, S.principled("netband", (.86, .86, .84), .8), 0, "netband")
     post = lambda x, y, h: rbox(x - .13, x + .13, y - .13, y + .13, 0, h, POST(), .012, "courtpost"); bar = lambda xa, ya, xb, yb, z: rbox(min(xa, xb) - .08, max(xa, xb) + .08, min(ya, yb) - .08, max(ya, yb) + .08, z - .08, z + .08, POST(), .01, "courtbar"); pane = lambda xa, ya, xb, yb, h: sheet(xa, ya, xb, yb, .12, h, S.GLASS(), "courtglass"); net = lambda xa, ya, xb, yb, za, zb: sheet(xa, ya, xb, yb, za, zb, wire(), "courtmesh")
     for y, s in ((y0, -1), (y1, 1)):                                # end walls: five glass panes of 2 x 3 m, mesh up to 4 m
         for i in range(6): post(x0 + i * 2 * M, y + s * .15, h4)

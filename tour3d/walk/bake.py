@@ -227,6 +227,8 @@ def film(src, lm, dst):
             lp = n.new("ShaderNodeLightPath"); mu = n.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; l.new(fac, mu.inputs[0]); l.new(lp.outputs["Is Camera Ray"], mu.inputs[1]); fac = mu.outputs[0]       # seen in a mirror there is no second reflection: that would only be grain
             l.new(fac, q.inputs[0]); l.new(last, q.inputs[1]); l.new(g.outputs[0], q.inputs[2]); last = q.outputs[0]
         l.new(last, next(x for x in n if x.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    for m in bpy.data.materials:                                     # a mirror only mirrors: no matt share, no blur, so no grain
+        if name0(m) == "mirror" and m.node_tree and "Principled BSDF" in m.node_tree.nodes: q = m.node_tree.nodes["Principled BSDF"]; q.inputs["Metallic"].default_value = 1.0; q.inputs["Roughness"].default_value = 0.0
     for m in bpy.data.materials:                                     # lamps: full brightness for the camera, softer in reflections
         if name0(m) in ("dlglow", "lampglow", "cove", "undercab") and m.node_tree and "Principled BSDF" in m.node_tree.nodes:
             nt = m.node_tree; n, l = nt.nodes, nt.links; i = n["Principled BSDF"].inputs["Emission Strength"]

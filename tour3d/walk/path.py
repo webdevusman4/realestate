@@ -18,6 +18,8 @@ FT, FPS = 0.3048, 30
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # at = standing point, h = direction of the first picture, p = tilt, loop = (degrees, seconds), t = seconds from the hub to the room
+# bright = (from x, to x, stops): the picture gets darker on the way to the sunny terrace
+# wait = part of the time in which the camera only turns, for a room that lies behind it
 TOURS = {
     "a": dict(
         hub=dict(id="lounge", at=(13.0, 17.3), h=190, p=-2.5, loop=(75, 12.0)),
@@ -32,26 +34,26 @@ TOURS = {
         points=dict(entrance=(1.9, 20.5)),
         film=[("look", 1.2, [(0, 36), (1.0, 38)]), ("walk", "entrance", "lounge", 6.2), ("look", 3.2, [(2.9, 190)]), ("clip", "drawing-in"), ("loop", "drawing", 42, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-3-in"), ("loop", "bedroom-3", -36, 5.6), ("clip", "bedroom-3-out"),
               ("clip", "bedroom-2-in"), ("loop", "bedroom-2", -36, 5.6), ("clip", "bedroom-2-out"), ("clip", "bedroom-1-in"), ("look", 2.6, [(2.4, 74)]), ("walk", "bedroom-1", "terrace", 5.6), ("look", 6.0, [(1.0, 62), (5.6, -6)])]),
-    "b": dict(
-        hub=dict(id="lounge", at=(15.1, 11.2), h=214, p=-2.5, loop=(88, 12.0)),
+    "b": dict(bright=(30.5, 34.5, -0.35),
+        hub=dict(id="lounge", at=(5.2, 10.75), h=95, p=-2.5, loop=(-80, 12.0)),
         rooms={
-            "drawing": dict(t=5.2, at=(3.7, 14.1), h=224, p=-3.0, loop=(-44, 11.0)),
+            "drawing": dict(t=5.0, at=(3.7, 14.1), h=224, p=-3.0, loop=(38, 11.0), wait=0.16),
             "bedroom-1": dict(t=5.0, at=(20.0, 9.3), h=74, p=-1.5, loop=(-38, 10.0)),
-            "bedroom-2": dict(t=4.4, at=(20.7, 15.45), h=128, p=-1.5, loop=(-48, 10.0)),
-            "terrace": dict(t=7.4, at=(35.6, 14.2), h=72, p=-5.0, loop=(-46, 11.0)),
+            "bedroom-2": dict(t=5.2, at=(20.7, 15.45), h=128, p=-1.5, loop=(-48, 10.0)),
+            "terrace": dict(t=8.8, at=(34.9, 14.1), h=90, p=-6.0, loop=(-24, 11.0)),
         },
-        points=dict(entrance=(1.7, 9.9)),
-        film=[("look", 1.4, [(0, 78), (1.2, 80)]), ("walk", "entrance", "lounge", 6.4), ("look", 3.4, [(3.1, 214)]), ("clip", "drawing-in"), ("loop", "drawing", -44, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-1-in"), ("loop", "bedroom-1", -36, 6.0), ("clip", "bedroom-1-out"),
-              ("clip", "bedroom-2-in"), ("look", 3.0, [(2.8, 96)]), ("walk", "bedroom-2", "terrace", 5.6), ("look", 6.0, [(1.0, 80), (5.6, 26)])]),
-    "c": dict(
-        hub=dict(id="lounge", at=(15.4, 15.6), h=38, p=-2.5, loop=(84, 12.0)),
+        points=dict(entrance=(1.9, 9.9)),
+        film=[("look", 1.2, [(0, 86), (1.0, 88)]), ("walk", "entrance", "lounge", 2.8), ("look", 1.2, [(0.9, 95)]), ("loop", "lounge", -78, 8.4), ("clip", "drawing-in"), ("loop", "drawing", 38, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-1-in"), ("loop", "bedroom-1", -36, 6.0), ("clip", "bedroom-1-out"),
+              ("clip", "bedroom-2-in"), ("look", 3.0, [(2.8, 96)]), ("walk", "bedroom-2", "terrace", 5.4), ("look", 5.6, [(1.0, 90), (5.2, 68)])]),
+    "c": dict(bright=(38.5, 42.5, -0.45),
+        hub=dict(id="lounge", at=(15.2, 17.0), h=38, p=-2.5, loop=(84, 12.0)),
         rooms={
             "drawing": dict(t=4.2, at=(11.75, 10.3), h=312, p=-3.0, loop=(-46, 11.0)),
-            "bedroom": dict(t=5.0, at=(28.4, 9.4), h=52, p=-1.5, loop=(48, 10.0)),
-            "terrace": dict(t=9.2, at=(43.2, 10.5), h=72, p=-5.0, loop=(46, 11.0)),
+            "bedroom": dict(t=5.0, at=(28.4, 9.4), h=52, p=-1.5, loop=(40, 10.0)),
+            "terrace": dict(t=9.4, at=(42.8, 10.7), h=82, p=-6.0, loop=(32, 11.0)),
         },
         points=dict(entrance=(11.2, 14.7)),
-        film=[("look", 1.6, [(0, 70), (1.4, 74)]), ("walk", "entrance", "lounge", 3.0), ("look", 5.0, [(2.0, 112), (4.7, 38)]), ("clip", "drawing-in"), ("loop", "drawing", -44, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-in"), ("look", 3.0, [(2.8, 92)]), ("walk", "bedroom", "terrace", 5.4), ("look", 6.0, [(1.0, 80), (5.6, 124)])]),
+        film=[("look", 1.6, [(0, 70), (1.4, 74)]), ("walk", "entrance", "lounge", 3.0), ("look", 5.0, [(2.0, 112), (4.7, 38)]), ("clip", "drawing-in"), ("loop", "drawing", -44, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-in"), ("look", 3.0, [(2.8, 92)]), ("walk", "bedroom", "terrace", 5.4), ("look", 6.0, [(1.0, 82), (5.6, 114)])]),
     # The rooftop is large: from the garden in the middle it is about 12 m to each place, so the walks are longer than indoors (same calm walking speed)
     "roof": dict(gap=4.0,
         hub=dict(id="garden", at=(77.0, 42.0), h=322, p=-2.5, loop=(76, 12.0)),
@@ -64,6 +66,11 @@ TOURS = {
         film=[("look", 1.4, [(0, 0), (1.2, 0)]), ("walk", "entrance", "garden", 9.6), ("look", 2.4, [(2.1, 322)]), ("clip", "padel-in"), ("loop", "padel", -46, 6.4), ("clip", "padel-out"), ("clip", "play-in"), ("loop", "play", 40, 6.4), ("clip", "play-out"),
               ("clip", "track-in"), ("look", 6.0, [(2.4, 20), (5.8, -72)]), ("walk", "track", "west", 6.2), ("look", 2.0, [(1.6, -88)])]),
 }
+
+def exposure(key, x):
+    """how much the camera closes its iris on the way out to the bright terrace (stops). Depends on the place alone, so clips and wide pictures fit together"""
+    if "bright" not in TOURS[key]: return 0.0
+    a, b, e = TOURS[key]["bright"]; u = min(1.0, max(0.0, (x - a) / (b - a))); return e * u * u * (3 - 2 * u)
 
 def point(key, name):
     T = TOURS[key]; H = T["hub"]; return H["at"] if name == H["id"] else T["rooms"][name]["at"] if name in T["rooms"] else T["points"][name]
@@ -108,7 +115,7 @@ def near(h, ref): return h + 360 * np.round((ref - h) / 360)
 def poses(xs, ys, hs, ps): return [dict(x=float(a), y=float(b), h=float(c), p=float(d)) for a, b, c, d in zip(xs, ys, hs, ps)]
 
 def clip_in(key, room):
-    T = TOURS[key]; H = T["hub"]; R = T["rooms"][room]; n = round(R["t"] * FPS) + 1; u = np.arange(n) / (n - 1); P, L = way(key, H["id"], room); a, b = R.get("ease", (0.30, 0.26)); s = ease(u, a, b) * L[-1]; x, y = along(P, L, s); h1 = near(R["h"], R.get("over", H["h"]))
+    T = TOURS[key]; H = T["hub"]; R = T["rooms"][room]; n = round(R["t"] * FPS) + 1; u = np.arange(n) / (n - 1); P, L = way(key, H["id"], room); a, b = R.get("ease", (0.30, 0.26)); w0 = R.get("wait", 0.0); s = ease((u - w0) / (1 - w0), a, b) * L[-1]; x, y = along(P, L, s); h1 = near(R["h"], R.get("over", H["h"]))
     d = heading_to(P, L, s, 4.5); m = near(d, H["h"] + (h1 - H["h"]) * u); w = R.get("follow", 0.6) * np.clip((u - 0.18) / 0.2, 0, 1) * np.clip((0.80 - u) / 0.2, 0, 1)
     h = turn(n, [(i, m[i], w[i]) for i in range(n)], [(i, H["h"]) for i in range(2)] + [(n - 1 - i, h1) for i in range(2)], R.get("top", 36.0), R.get("jolt", 60.0)); return poses(x, y, h, H["p"] + (R["p"] - H["p"]) * ease(u))
 
