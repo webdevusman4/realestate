@@ -9,7 +9,7 @@ Everything not printed on the plans is an ASSUMPTION and is marked below.
 
 rect = (room_id, x, y, w, h). Later rects overwrite earlier ones.
 door = (x, y, width_ft)  point on the wall that gets the opening
-window = (x, y, width_ft)
+window = (x, y, width_ft [, cill_ft, head_ft])   default cill 3'-0", head 7'-0"
 """
 
 CEILING = 10.0  # ASSUMPTION: slab to slab 10'-0"
@@ -25,8 +25,7 @@ LAYOUTS = {
         rects=[
             ("bath1", 11.4, 0, 5, 8),            # 8' x 5'
             ("living", 0, 8, 16.4, 12),          # kitchen + dining, 16'-5" wide
-            ("living", 5, 20, 11.4, 7),          # lounge part
-            ("living", 10.5, 27, 5.9, 4),
+            ("living", 5, 20, 11.4, 7),          # lounge part; ends at the glazed opening drawn between bath 4 and bath 3
             ("drawing", -9, 20, 14, 14),         # 14' x 14'
             ("bath4", 5, 27, 5.5, 7),            # 5'-6" x 7'
             ("bed1", 16.4, 0, 13.33, 11.5),      # 11'-6" x 13'-4"
@@ -38,11 +37,23 @@ LAYOUTS = {
             ("balcony", 29.73, 19.5, 8, 3),      # 8' x 3'
             ("terrace", 29.73, 0, 9, 11.5),
         ],
-        doors=[(0, 17, 3.5), (8, 20, 3), (16.4, 6, 3), (16.4, 17, 3), (18.9, 26.5, 2.5),
-               (13, 8, 2.5), (7.5, 27, 2.5), (29.73, 16, 2.5), (29.73, 5, 3), (29.73, 21, 2.9),
-               (16.4, 9.9, 3), (16.4, 24.7, 3), (2.5, 20, 3.5)],
-        windows=[(-9, 27, 4), (-4, 34, 4), (3, 34, 4), (0, 11.5, 3.5), (24, 34.5, 4), (30, 34.5, 4), (27, 0, 3.5),
-                 (-5, 20, 4), (13.9, 31, 4)],
+        # Openings read from the printed plan (public/plans/type-a.jpg), room by room.
+        doors=[(0, 18.3, 2.9),        # entrance, next to the drawing room wall
+               (3.35, 20, 2.8),       # living -> drawing room (open)
+               (16.4, 9.9, 3),        # living -> bedroom 1 (door leaf drawn)
+               (16.4, 13.05, 2.9),    # living -> bedroom 2 (open)
+               (16.4, 24.7, 3),       # living -> bedroom 3 (open)
+               (19.9, 26.5, 2.3),     # bedroom 3 -> bath 3
+               (5, 32.7, 2.4),        # drawing room -> bath 4
+               (29.73, 10.2, 2.3),    # bedroom 1 -> terrace (open)
+               (29.73, 21, 2.9),      # bedroom 2 -> balcony
+               (16.4, 1.8, 2.4),      # ASSUMPTION: bath 1 has no door on the plan
+               (29.73, 18.3, 2.4)],   # ASSUMPTION: bath 2 has no door on the plan
+        closed=[(0, 18.3), (19.9, 26.5), (5, 32.7), (16.4, 1.8), (29.73, 18.3)],   # openings with a shut door leaf (roof-on renders)
+        # x, y, width [, cill, head]. Only the lounge glazing is on the plan, every other window is an ASSUMPTION
+        windows=[(14.75, 27, 2.7, 1.2, 7.6), (0, 11.6, 2.9, 4.1, 7.3), (8.4, 8, 4, 3.0, 7.3),
+                 (-9, 27, 4), (-4, 34, 4), (-5, 20, 4),
+                 (34.73, 32.4, 3.2, 1.6, 7.6), (27.2, 0, 3.2, 1.6, 7.6)],
     ),
     # ------------------------------------------------------------------ Type B
     "b": dict(

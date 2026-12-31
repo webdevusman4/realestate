@@ -25,6 +25,8 @@ Single views: `python build_apt.py a persp out.jpg bed1` (test view), `... a pan
 - `fix_black.py`: removes thin black shadow-acne arcs from the ceiling zone of panoramas (inpainting, ceiling only).
 - `step3/`: a few sample stills; `step2/`: grey layout checks against the plans; `test-page/media/`: the finished clips and panoramas (about 9 MB for all three types).
 
+- `walk/`: the filmed walk at eye level (see `walk/README.md`). For it, Type A was corrected against the printed plan; the published dollhouse and 360 media are from before that.
+
 ## Facts used vs assumptions
 Used as printed on the website / plans: room names, room sizes, number of bedrooms and baths, terrace and balcony, American kitchen, wooden flooring, false ceiling, wardrobes.
 
@@ -44,7 +46,7 @@ Playwright (Chromium) on desktop 1280×800 and iPhone 13 emulation: all three ty
 
 ## Not done / not tested
 - 1080p clips: renders are 1280×720 (plus a 480p copy for phones).
-- Walkthrough video (entrance, lounge, drawing, bedrooms, terrace): not made, as agreed it is only on request.
+- Walkthrough video: in progress in `walk/`.
 - Bathrooms, terrace and balcony have no 360 views.
 - Not integrated into the Next.js site and not measured with Lighthouse. Not tried on a real iPhone/Android, Safari or Firefox (autoplay and WebGL behaviour there is untested).
 - Furniture is stylised (clean modern shapes), not photoreal; a few small leftovers remain (e.g. a thin dark line on a window jamb in one drawing-room view).
