@@ -60,7 +60,7 @@ def render(key, blend, out):
 def holes(key, blend):
     """surfaces that bake.py did not see all share one texel in the last corner of the light picture: make it pink and look for pink in small pictures of every place"""
     import render as R, cv2
-    scn, co = R.setup(blend, True); im = next(i for i in R.bpy.data.images if i.name.startswith("light")); w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4); a[-6:, -6:, :3] = (60, 0, 60)
+    scn, co = R.setup(blend, True); im = next(i for i in R.bpy.data.images if i.name.startswith("light")); w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4); a[-6:, -6:, :3] = (6, 0, 6)      # strong enough to be pink when seen directly, too weak to show in the soft shine of wood
     n = R.bpy.data.images.new("holes", w, h, float_buffer=True); n.colorspace_settings.name = "Non-Color"; n.pixels.foreach_set(a.ravel())
     for m in R.bpy.data.materials:
         for x in (m.node_tree.nodes if m.node_tree else ()):

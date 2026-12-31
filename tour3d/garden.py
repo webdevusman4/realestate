@@ -14,7 +14,7 @@ def leafy(name, dark, light, shine=0.02, through=0.42, warm=(1.05, 1.0, 0.75)):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; n, l = nt.nodes, nt.links; n.clear(); out = n.new("ShaderNodeOutputMaterial")
     def attr(a): x = n.new("ShaderNodeAttribute"); x.attribute_name = a; return x.outputs["Fac"]
     r = n.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position, e[0].color = 0.0, (*dark, 1); e[1].position, e[1].color = 1.0, (*light, 1); l.new(attr("tone"), r.inputs["Fac"]); col = r.outputs["Color"]
-    mu = n.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1.0; l.new(col, mu.inputs[6]); mu.inputs[7].default_value = (*AMB, 1); em = n.new("ShaderNodeEmission"); l.new(mu.outputs[2], em.inputs["Color"]); l.new(attr("sky"), em.inputs["Strength"])
+    mu = n.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1.0; l.new(col, mu.inputs[6]); mu.inputs[7].default_value = (*AMB, 1); mu.name = "skylight"; em = n.new("ShaderNodeEmission"); l.new(mu.outputs[2], em.inputs["Color"]); l.new(attr("sky"), em.inputs["Strength"])
     d = n.new("ShaderNodeBsdfDiffuse"); l.new(col, d.inputs["Color"]); t = n.new("ShaderNodeBsdfTranslucent"); w = n.new("ShaderNodeMix"); w.data_type = "RGBA"; w.blend_type = "MULTIPLY"; w.inputs[0].default_value = 1.0; l.new(col, w.inputs[6]); w.inputs[7].default_value = (*warm, 1); l.new(w.outputs[2], t.inputs["Color"])
     q = n.new("ShaderNodeMixShader"); q.inputs[0].default_value = through; l.new(d.outputs[0], q.inputs[1]); l.new(t.outputs[0], q.inputs[2]); a = n.new("ShaderNodeAddShader"); l.new(em.outputs[0], a.inputs[0]); l.new(q.outputs[0], a.inputs[1]); last = a.outputs[0]
     if shine: g = n.new("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = 0.34; f = n.new("ShaderNodeFresnel"); f.inputs["IOR"].default_value = (1 + shine ** .5) / (1 - shine ** .5); x = n.new("ShaderNodeMixShader"); l.new(f.outputs[0], x.inputs[0]); l.new(last, x.inputs[1]); l.new(g.outputs[0], x.inputs[2]); last = x.outputs[0]
@@ -90,11 +90,11 @@ def shrub(seed=1, r0=0.42, h=0.75, n=1500, leaf=0.06, kind="shrub", flower=None,
 
 def hedge(l=1.0, w=0.45, h=0.6, seed=1, per=5200, leaf=0.036):
     """one piece of a clipped hedge, l metres long: dark core, small leaves on all sides (the ends too)"""
-    r = np.random.default_rng(seed + 300); b = Bag(); e = .075; X = np.array([(x, y, z) for x in (-l / 2 + e, l / 2 - e) for y in (-w / 2 + e, w / 2 - e) for z in (0, h - e)]); b.add(X, np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [1, 5, 7, 3]]), 0, 0.0, .10); S = [((0, 0, h), (l, w), (0, 0, 1)), ((0, -w / 2, h / 2), (l, h), (0, -1, 0)), ((0, w / 2, h / 2), (l, h), (0, 1, 0)), ((-l / 2, 0, h / 2), (w, h), (-1, 0, 0)), ((l / 2, 0, h / 2), (w, h), (1, 0, 0))]
+    r = np.random.default_rng(seed + 300); b = Bag(); e = .075; X = np.array([(x, y, z) for x in (-l / 2 + e, l / 2 - e) for y in (-w / 2 + e, w / 2 - e) for z in (0, h - e)]); b.add(X, np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [1, 5, 7, 3]]), 1, 0.0, .10); S = [((0, 0, h), (l, w), (0, 0, 1)), ((0, -w / 2, h / 2), (l, h), (0, -1, 0)), ((0, w / 2, h / 2), (l, h), (0, 1, 0)), ((-l / 2, 0, h / 2), (w, h), (-1, 0, 0)), ((l / 2, 0, h / 2), (w, h), (1, 0, 0))]
     for c, (a, q), nn in S:
         n = int(per * a * q); u, v = r.uniform(-.5, .5, n) * a, r.uniform(-.5, .5, n) * q; nn = np.array(nn, float); z = abs(nn[2]) > .5; p = np.array(c) + (np.stack([u, v, 0 * u], 1) if z else np.stack([u if nn[1] else 0 * u, 0 * u if nn[1] else u, v], 1)) + nn * (.012 + .012 * np.sin(9 * u + seed) * np.sin(7 * v) - .085 * r.random(n) ** 1.6)[:, None]; d = unit(nn * .75 + r.normal(0, .7, (n, 3)) + (0, 0, .15)); up = unit(nn + (0, 0, .7) + r.normal(0, .3, (n, 3))); V, F, k = leaves(p, d, up, leaf * r.uniform(.8, 1.25, n), leaf * .55 * r.uniform(.85, 1.15, n), steps=1, bend=.15)
         dep = np.clip(1 + ((p - np.array(c)) @ nn) / .09, .12, 1); sky = dep * (1.0 if z else .34 + .34 * np.clip(p[:, 2] / h, 0, 1)); b.add(V, F, 0, np.repeat(np.clip(.2 + .6 * r.random(n) + (.15 if z else 0), 0, 1), k), np.repeat(sky, k))
-    return b.done(f"hedge{seed}", [green("box")], flat=5)
+    return b.done(f"hedge{seed}", [green("box"), leafy("leaf_core", (0.010, 0.026, 0.008), (0.010, 0.026, 0.008), shine=0, through=0)], flat=5)
 
 def turf(seed=1, size=0.5, n=2600, h=0.045):
     """a square piece of short lawn, single blades"""

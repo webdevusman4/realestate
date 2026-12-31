@@ -52,6 +52,17 @@ TOURS = {
         },
         points=dict(entrance=(11.2, 14.7)),
         film=[("look", 1.6, [(0, 70), (1.4, 74)]), ("walk", "entrance", "lounge", 3.0), ("look", 5.0, [(2.0, 112), (4.7, 38)]), ("clip", "drawing-in"), ("loop", "drawing", -44, 6.4), ("clip", "drawing-out"), ("clip", "bedroom-in"), ("look", 3.0, [(2.8, 92)]), ("walk", "bedroom", "terrace", 5.4), ("look", 6.0, [(1.0, 80), (5.6, 124)])]),
+    # The rooftop is large: from the garden in the middle it is about 12 m to each place, so the walks are longer than indoors (same calm walking speed)
+    "roof": dict(gap=4.0,
+        hub=dict(id="garden", at=(77.0, 42.0), h=322, p=-2.5, loop=(76, 12.0)),
+        rooms={
+            "padel": dict(t=9.4, at=(40.0, 51.5), h=318, p=-2.5, loop=(-52, 11.0), over=300, follow=0.75, ease=(0.20, 0.18)),
+            "track": dict(t=8.8, at=(77.0, 5.4), h=82, p=-4.0, loop=(-58, 12.0), follow=0.75, ease=(0.20, 0.18)),
+            "play": dict(t=7.6, at=(107.5, 44.5), h=50, p=-2.5, loop=(44, 11.0), follow=0.7, ease=(0.20, 0.18)),
+        },
+        points=dict(entrance=(78.0, 81.5), west=(54.0, 5.0)),
+        film=[("look", 1.4, [(0, 0), (1.2, 0)]), ("walk", "entrance", "garden", 9.6), ("look", 2.4, [(2.1, 322)]), ("clip", "padel-in"), ("loop", "padel", -46, 6.4), ("clip", "padel-out"), ("clip", "play-in"), ("loop", "play", 40, 6.4), ("clip", "play-out"),
+              ("clip", "track-in"), ("look", 6.0, [(2.4, 20), (5.8, -72)]), ("walk", "track", "west", 6.2), ("look", 2.0, [(1.6, -88)])]),
 }
 
 def point(key, name):

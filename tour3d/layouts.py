@@ -16,7 +16,7 @@ window = (x, y, width_ft [, cill_ft, head_ft])   default cill 3'-0", head 7'-0"
 
 CEILING = 10.0  # ASSUMPTION: slab to slab 10'-0"
 
-OPEN_PAIRS = {frozenset(p) for p in [("living", "lounge"), ("living", "corridor"), ("lounge", "corridor")]}
+OPEN_PAIRS = {frozenset(p) for p in [("living", "lounge"), ("living", "corridor"), ("lounge", "corridor"), ("tower 1", "middle"), ("middle", "tower 2")]}
 
 LOW_WALL_ROOMS = {"terrace", "balcony"}  # outer walls of these are parapets (3'-6")
 
@@ -118,4 +118,8 @@ LAYOUTS = {
         # windows drawn on the plan: drawing room, glazing beside the lounge sofa, long window at the dining table (two parts), kitchen side, beside the entrance, bedroom
         windows=[(0, 6.1, 4), (23.4, 8.5, 2.9, 1.2, 7.6), (25.25, 15.9, 4.4, 2.4, 7.7), (25.25, 20.9, 4.4, 2.4, 7.7), (19.9, 24.75, 3.7), (9.75, 17.1, 1.9, 3.6, 7.0), (35.0, 12, 4)],
     ),
+    # The rooftop: no drawing yet. Sizes are estimates, see build_roof.py. Later entries lie on top of earlier ones. Only used to check the way of the camera.
+    "roof": dict(
+        rects=[("tower 1", 0, -8, 46, 104), ("middle", 46, 0, 64, 88), ("tower 2", 110, -8, 46, 104), ("court", 10.5, 12.25, 33, 65.5)],
+        doors=[(43.5, 47.35, 4.0)], closed=[], windows=[]),          # the gate of the padel court
 }

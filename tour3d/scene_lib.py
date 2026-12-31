@@ -360,21 +360,21 @@ def daylight(sun_elev=38, sun_rot=215, strength=1.0, sun_size=0.8, view=1.0):
     lp = n.new("ShaderNodeLightPath"); mx = n.new("ShaderNodeMixShader"); out = n.new("ShaderNodeOutputWorld")
     l.new(lp.outputs["Is Camera Ray"], mx.inputs["Fac"]); l.new(bg.outputs["Background"], mx.inputs[1]); l.new(bv.outputs["Background"], mx.inputs[2]); l.new(mx.outputs["Shader"], out.inputs["Surface"])
 
-def skyline(centre, ground=-70.0, view=1.0, seed=11):
+def skyline(centre, ground=-70.0, view=1.0, seed=11, horizon=(0.80, 0.85, 0.89), blocks=620, soil=(0.44, 0.41, 0.34)):
     """generic hazy city blocks seen from the windows. NOT the real view: an artist's impression, seen by the camera only (no effect on the light)"""
     rnd = random.Random(seed); cx, cy = centre; me = bpy.data.meshes.new("city"); bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); col = bm.loops.layers.color.new("tone")
     def quad(p, c, uvs):
         f = bm.faces.new([bm.verts.new(Vector(q) * FT) for q in p])
         for lp, t in zip(f.loops, uvs): lp[uv].uv = t; lp[col] = (*c, 1)
-    haze = (0.80, 0.85, 0.89)
+    haze = tuple(c * 3.2 / 2.6 for c in horizon)                           # 3.2 / 2.6 = brightness of the sky / of the city: both have the same colour at the horizon, no line
     def tone(base, shade, dist):
         k = 1 - math.exp(-dist / 2600.0); return tuple((b * shade) * (1 - k) + h * k for b, h in zip(base, haze))
     for ring in range(-6, 26):                                           # ground: fades into the haze
-        r0, r1 = 45 * 1.27 ** ring, 45 * 1.27 ** (ring + 1); c = tone((0.44, 0.41, 0.34), 1.0, (r0 + r1) / 2)
+        r0, r1 = 45 * 1.27 ** ring, 45 * 1.27 ** (ring + 1); c = tone(soil, 1.0, (r0 + r1) / 2)
         for k in range(48):
             a0, a1 = 2 * math.pi * k / 48, 2 * math.pi * (k + 1) / 48
             quad([(cx + r * math.cos(a), -cy + r * math.sin(a), ground) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))], c, [(0, 0)] * 4)
-    for i in range(620):
+    for i in range(blocks):
         d = 150 * (4200 / 150) ** rnd.random(); a = rnd.uniform(0, 2 * math.pi); w, dp = rnd.uniform(35, 85), rnd.uniform(35, 85)
         h = rnd.choice((24, 34, 34, 44, 44, 56)) + (rnd.uniform(20, 70) if rnd.random() < 0.10 and d > 420 else 0); x, y, t = cx + d * math.cos(a), -cy + d * math.sin(a), rnd.choice((0, 0, 0.12, -0.2))
         base = rnd.choice(((0.80, 0.74, 0.64), (0.74, 0.70, 0.64), (0.84, 0.80, 0.73), (0.66, 0.62, 0.57), (0.78, 0.68, 0.58)))
@@ -387,13 +387,12 @@ def skyline(centre, ground=-70.0, view=1.0, seed=11):
             k = rnd.uniform(0.07, 0.14); ox, oy = x + rnd.uniform(-0.2, 0.2) * w, y + rnd.uniform(-0.2, 0.2) * dp; B = [(ox + u * w * k, oy + v * dp * k) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; hh = h + rnd.uniform(6, 11)
             for q, sh in zip(range(4), (0.86, 0.46, 0.52, 1.0)): quad([(*B[q], ground + h), (*B[(q + 1) % 4], ground + h), (*B[(q + 1) % 4], ground + hh), (*B[q], ground + hh)], tone(base, sh, d), [(0, 0)] * 4)
             quad([(*p, ground + hh) for p in B], tone(base, 1.0, d), [(0, 0)] * 4)
-    t = bmesh.new(); bmesh.ops.create_icosphere(t, subdivisions=3, radius=1.0); tv = [v.co.copy() for v in t.verts]; tf = [[v.index for v in f.verts] for f in t.faces]; t.free()      # trees along the streets
-    for i in range(420):
-        d = 95 * (1500 / 95) ** rnd.random(); a = rnd.uniform(0, 2 * math.pi); r_ = rnd.uniform(7, 14); x, y = cx + d * math.cos(a), -cy + d * math.sin(a); g = rnd.uniform(0.8, 1.25); vs = [bm.verts.new(((x + v.x * r_ * (1 + 0.16 * math.sin(7 * v.y + i))) * FT, (y + v.y * r_ * (1 + 0.16 * math.sin(6 * v.z + i))) * FT, (ground + r_ * 1.25 + v.z * r_ * 0.9) * FT)) for v in tv]
-        cs = [(*tone((0.19 * g, 0.28 * g, 0.10), 0.42 + 0.75 * max(0.0, v.dot(Vector((-0.45, -0.45, 0.77)))) + 0.10 * math.sin(9 * v.x + 11 * v.z + i), d), 1) for v in tv]
-        for f_ in tf:
-            f = bm.faces.new([vs[k_] for k_ in f_])
-            for lp, k_ in zip(f.loops, f_): lp[uv].uv = (0, 0); lp[col] = cs[k_]
+    for i in range(420):                                                 # trees along the streets: crowns of many small leaves, darker inside and below
+        d = 95 * (1500 / 95) ** rnd.random(); a = rnd.uniform(0, 2 * math.pi); r_ = rnd.uniform(6, 12); x, y = cx + d * math.cos(a), -cy + d * math.sin(a); g = rnd.uniform(0.8, 1.2); zc = ground + r_ * 1.35; B = [(rnd.uniform(-.55, .55), rnd.uniform(-.55, .55), rnd.uniform(-.30, .50), rnd.uniform(.38, .60)) for _ in range(7)]
+        quad([(x - .5, y, ground), (x + .5, y, ground), (x + .4, y, zc), (x - .4, y, zc)], tone((0.24, 0.19, 0.14), 0.8, d), [(0, 0)] * 4)
+        for _ in range(420 if d < 380 else 170 if d < 800 else 70):
+            b = rnd.choice(B); v = Vector([rnd.gauss(0, 1) for _ in range(3)]).normalized(); q = Vector(b[:3]) + v * b[3] * rnd.uniform(.72, 1.05); n_ = (v + Vector([rnd.gauss(0, .55) for _ in range(3)])).normalized(); u_ = n_.orthogonal().normalized(); w_ = n_.cross(u_); k = r_ * (.055 if d < 380 else .085 if d < 800 else .13) * rnd.uniform(.7, 1.4); c = Vector((x, y, zc)) + q * r_
+            sh = (0.42 + 0.62 * max(0.0, q.normalized().dot(Vector((-.45, -.45, .77)))) + .16 * v.z) * rnd.uniform(.72, 1.22); quad([tuple(c + u_ * k * m0 + w_ * k * m1) for m0, m1 in ((-1, -.55), (1, -.55), (1, .55), (-1, .55))], tone((0.20 * g, 0.27 * g, 0.105), max(.16, sh), d), [(0, 0)] * 4)
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new("city", me); bpy.context.scene.collection.objects.link(o)
     m = bpy.data.materials.new("city"); m.use_nodes = True; nt = m.node_tree; n, l = nt.nodes, nt.links
     for x in list(n): n.remove(x)

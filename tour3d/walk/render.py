@@ -37,6 +37,8 @@ def setup(blend, final=False):
     bpy.ops.wm.open_mainfile(filepath=blend); scn = bpy.context.scene; c = scn.cycles; b = E("BOUNCES", 4)
     scn.render.engine = "CYCLES"; c.device = "CPU"; c.samples = E("SAMPLES", 8 if final else 16); c.use_denoising = not final; c.caustics_reflective = c.caustics_refractive = False; c.glossy_bounces = 2
     scn.render.resolution_x, scn.render.resolution_y, scn.render.resolution_percentage = E("RES_X", 1920 if final else 640), E("RES_Y", 1080 if final else 360), 100
+    if final and E("CLEAN", 1): clean_shine(scn)
+    if final and scn.get("sun"): c.diffuse_bounces = 0; c.transparent_max_bounces = 24
     if final: c.use_adaptive_sampling = False; c.max_bounces = 2; c.sample_clamp_indirect = 2.5; scn.view_settings.look = os.environ.get("LOOK", "AgX - Medium High Contrast")
     else: c.max_bounces = b + 2; c.diffuse_bounces = b; c.sample_clamp_indirect = 6.0
     scn.view_settings.exposure = E("EXPOSURE", -0.6 if final else -0.9); scn.render.use_persistent_data = True
@@ -45,6 +47,14 @@ def setup(blend, final=False):
     cam = bpy.data.cameras.new("walk"); cam.lens, cam.sensor_width, cam.shift_y, cam.clip_start, cam.clip_end = LENS, 36.0, SHIFT, 0.02, 20000
     co = bpy.data.objects.new("walk", cam); scn.collection.objects.link(co); scn.camera = co
     return scn, co
+
+def clean_shine(scn):
+    """only the reflections carry grain (everything else is stored light): take them out of the picture, denoise them alone and add them again"""
+    vl = scn.view_layers[0]; vl.use_pass_glossy_direct = vl.use_pass_glossy_indirect = vl.use_pass_glossy_color = vl.use_pass_normal = True; t = bpy.data.node_groups.new("shine", "CompositorNodeTree"); t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor"); n, l = t.nodes, t.links; r = n.new("CompositorNodeRLayers"); r.scene = scn; o = n.new("NodeGroupOutput")
+    P = {s.name: s for s in r.outputs}; find = lambda *w: next(P[k] for k in P if all(q in k.lower() for q in w))
+    def mix(kind, a, b): m = n.new("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = kind; m.clamp_result = m.clamp_factor = False; m.inputs[0].default_value = 1.0; l.new(a, m.inputs[6]); l.new(b, m.inputs[7]); return m.outputs[2]
+    col = next(P[k] for k in P if "gloss" in k.lower() and "col" in k.lower()); g = mix("MULTIPLY", mix("ADD", next(P[k] for k in P if "gloss" in k.lower() and "dir" in k.lower() and "ind" not in k.lower()), next(P[k] for k in P if "gloss" in k.lower() and "ind" in k.lower())), col); d = n.new("CompositorNodeDenoise"); d.inputs["Prefilter"].default_value = "None"; d.inputs["Quality"].default_value = "Fast"; l.new(g, d.inputs["Image"]); l.new(P["Normal"], d.inputs["Normal"]); l.new(col, d.inputs["Albedo"])
+    l.new(mix("ADD", mix("SUBTRACT", P["Image"], g), d.outputs[0]), o.inputs[0]); scn.compositing_node_group = t; scn.render.use_compositing = True; scn.render.compositor_device = "CPU"; return d
 
 def place(co, p):
     """x, y in plan feet; h = compass heading on the plan (0 up the page, 90 right, 180 down); p = pitch in degrees"""

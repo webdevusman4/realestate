@@ -104,6 +104,12 @@ def railing(axis, lf, a0, a1, corners):
     for i in range(n): put(-0.018, 0.018, a0 + i * w + 0.11, a0 + (i + 1) * w - 0.11, 0.5, 3.28, S.GLASS(), 0, "pane")
     put(-0.10, 0.10, a0 - 0.1, a1 + 0.1, 3.44, 3.56, st, 0.03, "handrail")
 
+def reach(axis, line, p, beyond):
+    """how far a wall goes past the crossing line at its end. In a corner one wall runs through to the outer face, the other one stops at it: no step, no two surfaces in one plane"""
+    t = WT / 2; other, own = (hr, vr) if axis == "v" else (vr, hr); full = [any(q == c and k == "full" for q, k in other.get(p, [])) for c in (line - 1, line)]
+    if sum(full) != 1 or any(q == beyond for q, _ in own.get(line, [])): return t - 0.03
+    return t if axis == "v" else -t
+
 _n = 0
 def build_walls(runs, axis):
     global _n
@@ -111,7 +117,7 @@ def build_walls(runs, axis):
     for line, lst in runs.items():
         lf = line * RES
         for s_, e_, k in merge(lst):
-            a0, a1 = s_ * RES - t + 0.03, e_ * RES + t - 0.03
+            a0, a1 = s_ * RES - reach(axis, line, s_, s_ - 1), e_ * RES + reach(axis, line, e_, e_)
             top = PARAPET if k == "low" else CEILING + 0.25
             if CUT is not None: top = min(top, CUT)
             _n += 1; top -= (_n % 50) * 0.004

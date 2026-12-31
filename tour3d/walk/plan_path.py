@@ -9,12 +9,14 @@ import sys, os, json, heapq; sys.path[:0] = [os.path.dirname(os.path.abspath(__f
 import numpy as np
 from scipy.ndimage import map_coordinates
 FT, STEP, NEED, LIKE = 0.3048, 0.125, 0.29, 0.55       # grid step in feet; needed and preferred clearance in metres
-WALK = ("floor", "ceil", "rug", "cove", "city", "dlglow", "undercab")
+WALK = ("floor", "ceil", "rug", "cove", "city", "dlglow", "undercab", "grass", "sail")
 
 def solid(blend):
-    import bpy; from mathutils.bvhtree import BVHTree; bpy.ops.wm.open_mainfile(filepath=blend); dg = bpy.context.evaluated_depsgraph_get(); V, F, N = [], [], []
+    import bpy; from mathutils import Vector; from mathutils.bvhtree import BVHTree; bpy.ops.wm.open_mainfile(filepath=blend); dg = bpy.context.evaluated_depsgraph_get(); V, F, N = [], [], []
     for o in bpy.context.scene.objects:
         if o.type != "MESH" or o.name.split(".")[0] in WALK: continue
+        if o.get("keep"):                                            # plants: many linked copies with thousands of leaves, every sixth leaf is enough
+            import numpy as np; me = o.data; v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); w = np.array(o.matrix_world); v = v.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3]; f = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", f); f = f.reshape(len(me.polygons), -1)[::6]; k = len(V); u, i = np.unique(f, return_inverse=True); V += [Vector(q) for q in v[u].tolist()]; F += (i.reshape(f.shape) + k).tolist(); N += [o.name.split(".")[0]] * len(f); continue
         e = o.evaluated_get(dg); m = e.to_mesh(); k = len(V); V += [o.matrix_world @ v.co for v in m.vertices]; F += [[k + i for i in p.vertices] for p in m.polygons]; N += [o.name.split(".")[0]] * len(m.polygons); e.to_mesh_clear()
     return BVHTree.FromPolygons(V, F), N
 
@@ -60,7 +62,7 @@ class Floor:
 
 if __name__ == "__main__":
     from layouts import LAYOUTS; import path as W
-    blend, key = sys.argv[1:3]; T = W.TOURS[key]; tree, _ = solid(blend); f = Floor(*clearance(tree, LAYOUTS[key]["rects"])); out = {}
+    blend, key = sys.argv[1:3]; T = W.TOURS[key]; STEP = 0.25 if key == "roof" else STEP; tree, _ = solid(blend); f = Floor(*clearance(tree, LAYOUTS[key]["rects"])); out = {}
     for name, a, b in W.legs(key):
         a, b = np.array(a, float), np.array(b, float); X = f.smooth(f.way(a, b), a, b); out[name] = [[round(float(x), 3), round(float(y), 3)] for x, y in X]; L = np.linalg.norm(np.diff(X, axis=0), axis=1).sum() * FT
         print(f"{name:28s} {L:5.2f} m, nearest thing {f.at(X).min() * 100:.0f} cm (standing points {f.at([a])[0] * 100:.0f} / {f.at([b])[0] * 100:.0f} cm)", flush=True)

@@ -15,7 +15,7 @@ T1, MID, T2 = (0.0, 46.0), (46.0, 110.0), (110.0, 156.0)           # the two tow
 Y0, Y1, J0, J1 = -8.0, 96.0, 0.0, 88.0                             # towers and joining part, back to front
 CROWN = (57.0, 99.0, 86.5, 96.0)                                   # lift lobby with the white crown and the spire of the building
 COURT = (43.41 - 10 * M, 45.0 - 10 * M, 43.41, 45.0 + 10 * M)      # inner edges of the padel court, x0 y0 x1 y1
-SUN = dict(height=33.0, turn=48.0, power=4.4, colour=(1.0, 0.86, 0.69))    # afternoon sun
+SUN = dict(height=33.0, turn=48.0, power=6.4, colour=(1.0, 0.85, 0.67))    # afternoon sun
 
 # ------------------------------------------------------------------ materials (plain names: bake.py finds its rules by them)
 def speckle(name, col, k=0.16, scale=90.0, rough=0.9, second=None, soft=0.0):
@@ -58,13 +58,17 @@ def flat(pts, z, mat, name="floor", thick=0.0):
     o = S._new(name, bm, (0, 0, 0)); o.data.materials.append(mat); return o
 rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 def blob(cx, cy, rx, ry, turn=0.0, n=56, wave=0.0, k=3, ph=0.0): t = math.radians(turn); return [(cx + a * math.cos(t) - b * math.sin(t), cy + a * math.sin(t) + b * math.cos(t)) for q in range(n) for w in [2 * math.pi * q / n] for e in [1 + wave * math.sin(k * w + ph)] for a, b in [(rx * e * math.cos(w), ry * e * math.sin(w))]]
-def ribbon(P, lo, hi, z, mat, name="floor", closed=True, dash=None):
+def ribbon(P, lo, hi, z, mat, name="floor", closed=True, dash=None, thick=0.0):
     """band along a line, between the side distances lo and hi (feet)"""
     P = np.array(P); T = (np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else np.gradient(P, axis=0); T = T / np.linalg.norm(T, axis=1)[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); A, B = P + N * lo, P + N * hi; bm = bmesh.new(); mk = lambda q: bm.verts.new((q[0] * FT, -q[1] * FT, z * FT)); a, b = [mk(q) for q in A], [mk(q) for q in B]; n = len(P)
     for i in range(n if closed else n - 1):
         if dash and (i // dash[0]) % 2: continue
         j = (i + 1) % n; f = bm.faces.new([a[i], a[j], b[j], b[i]]); f.normal_update()
         if f.normal.z < 0: f.normal_flip()
+    if thick:
+        lower = lambda v: bm.verts.new((v.co.x, v.co.y, (z - thick) * FT)); a2, b2 = [lower(v) for v in a], [lower(v) for v in b]
+        for i in range(n if closed else n - 1): j = (i + 1) % n; bm.faces.new([a[j], a[i], a2[i], a2[j]]); bm.faces.new([b[i], b[j], b2[j], b2[i]])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     o = S._new(name, bm, (0, 0, 0)); o.data.materials.append(mat); return o
 
 # ------------------------------------------------------------------ the jogging track: one loop over both towers
@@ -161,14 +165,12 @@ def bench_back(l=5.6):
 def planter(l, w, h=1.5, mat=None):
     m = mat or WHITEW(); t = .22; rbox(0, l, 0, t, 0, h, m, .02, "planter"); rbox(0, l, w - t, w, 0, h, m, .02, "planter"); rbox(0, t, t, w - t, 0, h, m, .02, "planter"); rbox(l - t, l, t, w - t, 0, h, m, .02, "planter"); rbox(t, l - t, t, w - t, h - .32, h - .22, SOIL(), 0, "soilbed")
 def bollard(h=2.0): cyl(0, 0, .16, 0, h, POST(), .01, 20, "bollard"); cyl(0, 0, .17, h - .42, h - .12, S.principled("lampglass", (.86, .86, .80), .2), 0, 20, "bollardlight"); cyl(0, 0, .19, h - .02, h + .06, POST(), .01, 20, "bollardcap")
-def lounge_set():
-    """two seats and a low table under the pergola"""
-    c = S.CLOTH((.66, .59, .48)); 
-    for x, l in ((-8.6, 7.6), (1.0, 7.6)):
-        with Frame(*to_world(x, 0), S._frame["rot"]):
-            rbox(0, l, 0, 2.7, .35, .62, SLAT(), .03, "seatbase"); [rbox(a, a + .25, b, b + .25, 0, .36, POST(), .01, "seatleg") for a in (.2, l - .45) for b in (.2, 2.2)]; Fu.soft(.05, l - .05, .35, 2.65, .62, 1.28, c, .12, .04, name="seatcushion"); Fu.soft(.05, l - .05, -.02, .55, 1.1, 2.45, c, .16, .05, name="backcushion")
-            for a, k in ((1.0, (0.72, 0.42, 0.16)), (l - 1.1, (0.10, 0.27, 0.27))): S.cushion(a, .85, 1.85, 1.4, 1.25, .42, S.CLOTH(k, .12), 24, 10 if a < 3 else -10)
-    rbox(-2.2, 2.2, 4.1, 6.0, 1.18, 1.32, SLAT(), .03, "lowtable"); [rbox(a, a + .2, b, b + .2, 0, 1.18, POST(), .01, "tableleg") for a in (-2.0, 1.8) for b in (4.3, 5.6)]; cyl(-.6, 5.0, .34, 1.32, 1.62, S.principled("pot", (.55, .50, .44), .5), .02, 24, "bowl")
+def long_seat(l=9.0, mirror=1):
+    """long outdoor sofa along x, open to +y, with a low table in front"""
+    c = S.CLOTH((.66, .59, .48)); rbox(0, l, 0, 2.7, .35, .62, SLAT(), .03, "seatbase"); [rbox(a, a + .25, b, b + .25, 0, .36, POST(), .01, "seatleg") for a in (.2, l / 2 - .12, l - .45) for b in (.2, 2.2)]; k = l / 3
+    for i in range(3): Fu.soft(i * k + .05, (i + 1) * k - .05, .35, 2.65, .62, 1.28, c, .12, .04, name="seatcushion"); Fu.soft(i * k + .05, (i + 1) * k - .05, -.02, .55, 1.1, 2.45, c, .16, .05, name="backcushion")
+    for a, q, t in ((.95, (0.72, 0.42, 0.16), 10), (l - 1.0, (0.10, 0.27, 0.27), -10), (l / 2 + .4, (0.62, 0.20, 0.12), 8)): S.cushion(a, .85, 1.85, 1.4, 1.25, .42, S.CLOTH(q, .12), 24, t * mirror)
+    a, b = l / 2 - 2.0, l / 2 + 2.0; rbox(a, b, 3.9, 5.5, 1.18, 1.32, SLAT(), .03, "lowtable"); [rbox(u, u + .2, v, v + .2, 0, 1.18, POST(), .01, "tableleg") for u in (a + .2, b - .4) for v in (4.1, 5.1)]; cyl(l / 2 - .5, 4.7, .34, 1.32, 1.62, S.principled("pot", (.55, .50, .44), .5), .02, 24, "bowl")
 
 # ------------------------------------------------------------------ play equipment
 def tilted(p, q, w, t, mat, name):
@@ -247,13 +249,13 @@ def inside(p, poly):
     return c
 def lawn(poly, rnd, blades=True):
     """raised a hand, with a stone edge; single blades of grass on top"""
-    flat(poly, .16, LAWN(), "lawn"); ribbon(poly + [], -.22, .22, .17, S.principled("kerb", (0.62, 0.56, 0.47), 0.7), "lawnkerb"); xs, ys = [p[0] for p in poly], [p[1] for p in poly]; s = .5 * M
+    flat(poly, .16, LAWN(), "lawn"); ribbon(poly, -.16, .16, .21, S.principled("kerb", (0.62, 0.56, 0.47), 0.7), "lawnkerb", thick=.21); xs, ys = [p[0] for p in poly], [p[1] for p in poly]; s = .5 * M
     if blades:
         for i in range(int((max(xs) - min(xs)) / s) + 1):
             for j in range(int((max(ys) - min(ys)) / s) + 1):
                 x, y = min(xs) + (i + .5) * s, min(ys) + (j + .5) * s; k = sum(inside((x + a, y + b), poly) for a in (-.75, .75) for b in (-.75, .75))
                 if k == 4: G.put(P(G.turf, seed=1 + rnd.randrange(3)), x, y, .16, rnd.choice((0, 90, 180, 270)), 1.0, "grass")
-                elif k: q = [(x + a, y + b) for a in (-.55, 0, .55) for b in (-.55, 0, .55) if inside((x + a * 1.35, y + b * 1.35), poly)]; [G.put(P(G.turf, seed=9, size=.17, n=300), u, v, .16, rnd.uniform(0, 360), 1.0, "grass") for u, v in q]
+                elif k: q = [(u, v) for a in range(5) for b in range(5) for u, v in [(x + (a - 2) * s / 5, y + (b - 2) * s / 5)] if all(inside((u + c, v + d), poly) for c, d in ((-.2, 0), (.2, 0), (0, -.2), (0, .2)))]; [G.put(P(G.turf, seed=9 + rnd.randrange(2), size=.11, n=125), u, v, .16, rnd.uniform(0, 360), 1.0, "grass") for u, v in q]      # along the edge: small tufts, no steps
 def bushes(pts, rnd, kinds, size=(.8, 1.15), z=0.0):
     for x, y in pts: k = rnd.choice(kinds); G.put(P(G.shrub, **dict(k)), x, y, z, rnd.uniform(0, 360), rnd.uniform(*size), "bush")
 GREENB, BOUG, WHITEB, GOLDB, CORALB = dict(seed=1), dict(seed=2, flower="boug", share=.5, r0=.5, h=.85), dict(seed=4, flower="white", share=.14, r0=.32, h=.42), dict(seed=3, flower="gold", share=.16, r0=.28, h=.34, leaf=.045), dict(seed=5, flower="coral", share=.16, r0=.30, h=.38, leaf=.045)
@@ -269,7 +271,8 @@ def build(blades=True):
     L = dict(nw=blob(58.6, 24.5, 9.6, 13.2, 8, wave=.05, k=3, ph=1), ne=blob(96.4, 24.5, 9.6, 13.2, -8, wave=.05, k=3, ph=.4), sw=blob(60.0, 58.0, 9.2, 6.6, -26, wave=.05, k=3, ph=2), se=blob(94.0, 58.0, 9.2, 6.6, 26, wave=.05, k=3, ph=.2))
     for q in L.values(): lawn(q, rnd, blades)
     flat(rect(64.5, 9.0, 89.5, 24.5), .22, DECK(), "floor", .22); frame_red(66.6, 87.4, 11.0, 22.4, 9.6, .95)
-    with Frame(77.0, 12.0, 0): lounge_set()
+    with Frame(67.5, 21.6, 270): long_seat(9.4)
+    with Frame(86.5, 12.2, 90): long_seat(9.4, -1)
     for x, y in ((65.2, 10.4), (88.8, 10.4)): G.put(P(G.shrub, seed=2, flower="boug", share=.5, r0=.5, h=.85), x, y, .1, rnd.uniform(0, 360), (1.0, 1.0, 2.2), "bush"); G.put(P(G.shrub, seed=2, flower="boug", share=.5, r0=.5, h=.85), x + (1.4 if x < 77 else -1.4), y + .4, 9.4, rnd.uniform(0, 360), (1.5, 1.2, .75), "bush")
     G.put(P(G.tree, 1, n=17000), 57.0, 21.5, .1, 20, 1.0, "tree"); G.put(P(G.tree, 2, h=3.5, crown=1.35, flower="white", n=12000), 98.5, 20.5, .1, 0, 1.0, "tree"); G.put(P(G.tree, 2, h=3.5, crown=1.35, flower="white", n=12000), 59.0, 59.5, .1, 130, .98, "tree"); G.put(P(G.tree, 1, n=17000), 96.0, 58.8, .1, 200, .88, "tree")
     for x, y, k, t, s in ((51.5, 12.5, 1, 30, 1.05), (103.0, 12.0, 2, 80, 1.0), (50.6, 37.0, 3, 0, 1.0), (103.5, 35.0, 1, 200, .92), (54.5, 71.0, 2, 120, .95), (99.8, 71.5, 3, 60, 1.0)): G.put(P(G.palm, **{1: dict(seed=1, h=3.6), 2: dict(seed=2, h=2.7, fronds=20, length=1.9), 3: dict(seed=3, h=1.5, fronds=18, length=1.7, trunk=.10)}[k]), x, y, .05, t, s, "palm")
@@ -296,15 +299,16 @@ def build(blades=True):
         with Frame(x, y, r): bench_back(5.2)
     # ---- children's play area
     flat(blob(130.0, 32.0, 18.6, 25.0, wave=.035, k=4, ph=.6), .03, RUBBER("sand"), "floor")
-    for cx, cy, rx, ry, t, c, w in ((121.5, 24.0, 8.4, 11.0, 20, "teal", .06), (139.0, 40.5, 8.2, 10.0, -15, "coral", .05), (120.0, 44.6, 6.2, 5.8, 0, "gold", .04), (134.5, 21.0, 6.4, 7.6, 10, "coral", .05), (132.0, 50.6, 5.6, 3.9, 15, "teal", .05), (141.6, 16.5, 3.2, 3.2, 0, "gold", 0)): flat(blob(cx, cy, rx, ry, t, wave=w, k=3, ph=cx), .045 + .0021 * (int(cx * 7) % 7), RUBBER(c), "floor")
+    for k, (cx, cy, rx, ry, t, c, w) in enumerate(((139.0, 40.5, 8.2, 10.0, -15, "coral", .05), (134.5, 21.0, 6.4, 7.6, 10, "coral", .05), (121.5, 24.0, 8.4, 11.0, 20, "teal", .06), (120.0, 44.6, 6.2, 5.8, 0, "gold", .04), (132.0, 50.6, 5.6, 3.9, 15, "teal", .05), (141.6, 16.5, 3.2, 3.2, 0, "gold", 0))): flat(blob(cx, cy, rx, ry, t, wave=w, k=3, ph=cx), .040 + .012 * k, RUBBER(c), "floor")
     with Frame(122.6, 17.0, 0): play_tower()
     with Frame(143.4, 32.0, 90): swings()
     with Frame(120.0, 44.8, 0): dome(4.3)
     with Frame(132.2, 50.6, 22): seesaw()
     with Frame(114.4, 32.6, 28): rider("red")
     with Frame(141.6, 16.5, 215): rider("teal")
-    for x, y, h in ((111.5, 51.5, 12.6), (128.4, 54.8, 10.4), (128.0, 37.2, 13.0), (112.2, 38.2, 10.6)): bar3((x, y, 0), (x, y, h + .3), .15, STEELM(), "mast", 16)
-    sail([(111.5, 51.5, 12.4), (128.4, 54.8, 10.2), (128.0, 37.2, 12.8), (112.2, 38.2, 10.4)], S.principled("sailcloth", (.80, .70, .54), .9))
+    for pts, col in (([(113.2, 54.4, 12.6), (130.4, 55.2, 10.4), (129.6, 36.4, 13.0)], (.80, .70, .54)), ([(133.0, 9.8, 12.8), (146.2, 23.0, 10.2), (133.6, 30.6, 12.4)], (.56, .17, .09))):      # two shade sails
+        for x, y, h in pts: bar3((x, y, 0), (x, y, h + .3), .13, STEELM(), "mast", 16)
+        sail(pts, S.principled("sailcloth" + str(int(col[0] * 100)), col, .9))
     frame_red(116.8, 145.2, 63.2, 76.6, 9.8, 1.0); flat(rect(114.8, 61.2, 147.2, 78.4), .12, DECK(), "floor", .12)
     for x, y, r in ((119.0, 66.0, 0), (128.2, 66.0, 0), (137.4, 66.0, 0), (124.4, 75.4, 180), (133.6, 75.4, 180), (142.8, 75.4, 180)):
         with Frame(x, y, r): bench_back(5.4)
@@ -319,9 +323,12 @@ def smooth_flat():
         if o.type == "MESH" and (o.name.split(".")[0] in ("floor", "lawn", "lawnkerb", "soilbed", "playroof", "parapet", "parapetcap", "wallslab") or o.name.startswith(("court", "net"))):
             for p in o.data.polygons: p.use_smooth = False
 
+HORIZON = (0.86, 0.86, 0.84)
 def light_and_view():
-    scn = bpy.context.scene; S.daylight(SUN["height"], 180 + SUN["turn"], 0.125, view=0.36); [setattr(x, "sun_disc", False) for x in scn.world.node_tree.nodes if x.type == "TEX_SKY"]; l = bpy.data.lights.new("sun", "SUN"); l.energy, l.color, l.angle = SUN["power"], SUN["colour"], math.radians(0.6); o = bpy.data.objects.new("sun", l); scn.collection.objects.link(o); o.rotation_euler = (math.radians(90 - SUN["height"]), 0, -math.radians(SUN["turn"])); scn["sun"] = 1
-    S.skyline((78, 44), ground=-150.0, view=0.36, seed=11); scn.view_settings.view_transform = "AgX"
+    scn = bpy.context.scene; S.daylight(SUN["height"], 180 + SUN["turn"], 0.125, view=0.36); nt = scn.world.node_tree; [setattr(x, "sun_disc", False) for x in nt.nodes if x.type == "TEX_SKY"]
+    r = next(x for x in nt.nodes if x.type == "VALTORGB" and len(x.color_ramp.elements) == 3).color_ramp.elements; r[0].color = (*HORIZON, 1); r[1].position, r[1].color = 0.13, (0.50, 0.68, 0.88, 1); r[2].position, r[2].color = 0.62, (0.085, 0.235, 0.58, 1)      # warm haze low, deeper blue high up
+    l = bpy.data.lights.new("sun", "SUN"); l.energy, l.color, l.angle = SUN["power"], SUN["colour"], math.radians(0.5); o = bpy.data.objects.new("sun", l); scn.collection.objects.link(o); o.rotation_euler = (math.radians(90 - SUN["height"]), 0, -math.radians(SUN["turn"])); scn["sun"] = 1      # bake.py: the sun is not stored, it shines in every frame
+    S.skyline((78, 44), ground=-150.0, view=0.36, seed=11, horizon=HORIZON, blocks=1500, soil=(0.46, 0.43, 0.38)); scn.view_settings.view_transform = "AgX"
 
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True); L = build("noblades" not in sys.argv); smooth_flat(); light_and_view(); n = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"); print(f"rooftop: jogging track {L * FT:.0f} m a lap, objects {len(bpy.data.objects)}, faces {n / 1e6:.1f} M")
