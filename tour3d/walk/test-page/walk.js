@@ -2,7 +2,7 @@
 import { createTour, clipSize, wantsStill } from './tour-player.js';
 
 // Names and sizes are the ones on the website, taken from the printed floor plans.
-const READY = ['type-a', 'type-b'];                                                 // a set is shown once its clips are finished and checked
+const READY = ['type-a', 'type-b', 'type-c'];                                         // a set is shown once its clips are finished and checked
 const APARTMENT = "Artist's impression. Room sizes follow the printed floor plan; furniture, colours and finishes show how the apartment can look and may differ.";
 const ROOF = "Artist's impression. There is no drawing of the roof yet: the layout, sizes and equipment are a first suggestion and may change.";
 const SETS = Object.fromEntries(Object.entries({
