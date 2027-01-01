@@ -62,6 +62,7 @@ The film is put together from the same walks, so only a few of its frames are it
 | Rooftop | 10 | 83 s | 29.7 / 10.2 MB | 0.98 MB | 37.1 / 36.8 dB |
 
 Joints: the last picture of a clip against the first picture of the next, read back from the finished files (from about 36 dB on nobody can see a difference). `check_page.mjs` passes for every set at desktop and phone size in Chromium; a real iPhone or Safari was not tested.
+The private preview page may hold 256 MB at most, all sets together are 302 MB. So its four desktop films are lighter copies (1600×900, crf 26, 46 MB instead of 83 MB); all other files there are the ones in this folder.
 
 ## Sizes
 Rooms are built to the sizes printed on the plans (`check_sizes.py`: every room within 1.5 inches). Where the plan contradicts itself:
