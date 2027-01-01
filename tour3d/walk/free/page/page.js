@@ -9,7 +9,7 @@
     'type-a': { name: 'Type A', about: 'Three bedrooms, a drawing room, lounge, kitchen, four baths and a terrace.', note: APARTMENT, rooms: { living: ['Kitchen and dining', "16'-5\" wide"], lounge: ['Lounge', "10' wide"], drawing: ['Drawing room', "14' × 14'"], bed1: ['Bedroom 1', "11'-6\" × 13'-4\""], bed2: ['Bedroom 2', "11'-6\" × 13'-4\""], bed3: ['Bedroom 3', "11'-6\" × 13'-4\""], bath1: ['Bath 1', "8' × 5'"], bath2: ['Bath 2', "8' × 5'"], bath3: ['Bath 3', "8' × 5'"], bath4: ['Bath 4', "5'-6\" × 7'"], balcony: ['Balcony', "8' × 3'"], terrace: ['Terrace', "9' × 11'-11\""] } },
     'type-b': { name: 'Type B', about: 'Two bedrooms, a drawing room, lounge, kitchen, three baths and a terrace.', note: APARTMENT, rooms: { living: ['Kitchen and dining', "16'-5\" × 11'-6\""], lounge: ['Lounge', ''], drawing: ['Drawing room', "12'-6\" × 14'"], bed1: ['Bedroom 1', "11'-6\" × 16'"], bed2: ['Bedroom 2', "11'-6\" × 16'"], bath1: ['Bath 1', ''], bath2: ['Bath 2', ''], bath3: ['Bath 3', ''], terrace: ['Terrace', "8'-7\" × 4'-1\""] } },
     'type-c': { name: 'Type C', about: 'One bedroom, a drawing room, lounge, kitchen, two baths and a terrace.', note: APARTMENT, rooms: { living: ['Kitchen, dining and TV lounge', "15' × 11'-6\""], lounge: ['Lounge', ''], drawing: ['Drawing room', "12'-4\" × 13'-6\""], bed: ['Bedroom', "11'-6\" × 16'"], bath1: ['Bath 1', ''], bath2: ['Bath 2', "7' × 7'"], terrace: ['Terrace', "5' × 5'-6\""] } },
-    rooftop: { name: 'Rooftop', about: "Garden, padel court, jogging track and children's play area on top of the two connected towers.", note: ROOF, speed: 1.35, rooms: { garden: ['Rooftop garden', ''], padel: ['Padel court', '10 × 20 m'], track: ['Jogging track', ''], play: ["Children's play area", ''] } },
+    rooftop: { name: 'Rooftop', about: "Garden, padel court, jogging track and children's play area on top of the two connected towers.", note: ROOF, speed: 1.35, rest: 'Rooftop', rooms: { garden: ['Rooftop garden', ''], padel: ['Padel court', '10 × 20 m'], track: ['Jogging track', ''], play: ["Children's play area", ''] } },
   };
   let files = {}, key = '', walk = null, busy = false, turn = 0;
   const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700, SKIP = small ? /\/(light|sky)\.webp$/ : /\/(light|sky)-s\.webp$/;
@@ -29,14 +29,16 @@
       walk?.destroy(); walk = new Walk3D(stage, { base: `media/${key}/`, common: 'media/common/', sizes: files, small, speed: s.speed, ...self.WALK_OPTIONS });
       await walk.load((p) => { $('bar').style.transform = `scaleX(${p})`; if (p >= 0.97) $('loadtext').textContent = 'Getting the rooms ready'; });
     } catch (e) { console.error(e); if (me === turn) trouble(/webgl/i.test(e.message) ? 'This browser cannot show the free walk. Please try it in a current Chrome, Edge, Safari or Firefox.' : 'The rooms could not be loaded. Please check the connection and press the button again.'); return; }
-    if (me !== turn) return; busy = false; drawMap(); show('walk'); walk.on_('room', where).on_('move', person).on_('lost', () => trouble('The picture was stopped by the browser. Please start again.'));
+    if (me !== turn) return; busy = false; drawMap(); show('walk'); walk.on_('room', where).on_('move', person).on_('lost', lost);
     walk.room = -2; walk.where(); walk.start(); hint(true); if (!small) walk.canvas.focus?.(); holdCanvas(walk.canvas);
   }
+  /** phones take the picture away while another app is open and give it back afterwards: then the walk goes on where it was. Only if nothing comes back (about 6 seconds in view) one has to start again */
+  function lost() { const w = walk; let n = 0; const wait = () => { if (walk !== w || !w.dead) return; if (++n > 360) trouble('The picture was stopped by the browser. Please start again.'); else requestAnimationFrame(wait); }; wait(); }
   function leave() { turn++; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); openMap(false); walk?.destroy(); walk = null; show('start'); $('go').focus(); }
 
   // ------------------------------------------------ where am I
   const nameOf = (r) => (r && SETS[key].rooms[r.id]) || null;
-  function where(r) { const n = nameOf(r); if (!n) return; const [b, s] = $('where').children; b.textContent = n[0]; s.textContent = n[1]; }
+  function where(r) { const n = nameOf(r) || (SETS[key].rest && [SETS[key].rest, '']); if (!n) return; const [b, s] = $('where').children; b.textContent = n[0]; s.textContent = n[1]; }
   let lx = 0, ly = 0, gait = 0;
   /** the little person on the map: stands where the visitor is, the light cone shows where he looks. No line behind him */
   function person(c) {

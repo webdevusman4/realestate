@@ -148,16 +148,18 @@ def clean(a, rect, pad=16, inside=None):
         w, h = rect[i, 2:] + 2 * pad
         if x + w > S: x = 0; y += row; row = 0
         at[i] = x, y; x += w; row = max(row, h)
-    big = np.zeros((y + row, S, 3), np.float32); dead = 0
+    big = np.zeros((y + row, S, 3), np.float32); dead, thin = 0, []
     for (x0, y0, w, h), (x, y) in zip(rect, at):
         u, v = cut(w), cut(h); c = a[y0 + v:y0 + h - v, x0 + u:x0 + w - u]; ok = c.max(2) > 2e-4
         if inside is not None: ok2 = ok & (inside[y0 + v:y0 + h - v, x0 + u:x0 + w - u] < E("INSIDE", 0.2)); ok = ok2 if ok2.any() else ok
         ok2 = nd.binary_erosion(ok, border_value=1) if min(w, h) > 5 else ok; ok = ok2 if ok2.any() else ok
+        if min(w, h) > 12 and 0 < ok.mean() < 0.7 and nd.distance_transform_edt(np.pad(ok, 1)).max() < 6: thin.append((x0, y0, w, h))
         if not ok.all() and ok.any(): c = fill(c, ok); dead += (~ok).sum()
         big[y:y + h + 2 * pad, x:x + w + 2 * pad] = np.pad(c, ((pad + v,) * 2, (pad + u,) * 2, (0, 0)), mode="symmetric")
     big = oidn(big); out = np.zeros_like(a)
     for (x0, y0, w, h), (x, y) in zip(rect, at): u, v = cut(w), cut(h); out[y0:y0 + h, x0:x0 + w] = np.pad(big[y + pad + v:y + pad + h - v, x + pad + u:x + pad + w - u], ((v, v), (u, u), (0, 0)), mode="edge")
-    out[-6:, -6:] = np.median(out[::37, ::37][out[::37, ::37].max(2) > 0], axis=0); print(f"cleaned: {dead / 1e6:.2f} M hidden texels filled"); return out
+    for x0, y0, w, h in thin: out[y0:y0 + h, x0:x0 + w] = nd.gaussian_filter(out[y0:y0 + h, x0:x0 + w], (2, 2, 0), mode="nearest")      # rings a few texels wide, like the rim of a bathtub: too narrow for the denoiser
+    out[-6:, -6:] = np.median(out[::37, ::37][out[::37, ::37].max(2) > 0], axis=0); print(f"cleaned: {dead / 1e6:.2f} M hidden texels filled, {len(thin)} thin rings smoothed"); return out
 
 def save(a, path):
     h, w = a.shape[:2]; i = bpy.data.images.new("out", w, h, float_buffer=True); i.colorspace_settings.name = "Non-Color"; i.pixels.foreach_set(np.dstack([a, np.ones((h, w), np.float32)]).astype(np.float32).ravel())

@@ -244,7 +244,9 @@ def cushion(cx, cy, cz, w, h, d, mat, tilt=18, turn=0, name="cushion2"):
     for sd in (-1, 1):
         for i in range(n):
             for j in range(n): bm.faces.new([grid[(sd, i, j)], grid[(sd, i + 1, j)], grid[(sd, i + 1, j + 1)], grid[(sd, i, j + 1)]])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = _new(name, bm, (0, 0, 0)); o.data.materials.append(mat); return o
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)          # Blender sometimes guesses the wrong side for such a thin shape: the pillow would be lit from inside and come out black
+    o = _new(name, bm, (0, 0, 0)); o.data.materials.append(mat); return o
 
 def smooth_all():
     for o in bpy.data.objects:
