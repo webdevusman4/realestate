@@ -1,0 +1,122 @@
+"""
+Takes the finished, lit scene out of Blender as plain arrays:  python export.py LIT.blend WORK_pieces.npz LIGHT.exr KEY OUT.npz
+  corners   one row per triangle corner: place, normal, place in the light picture, own picture coordinates, brightness step of its flat piece
+  materials what the browser needs to paint them: kind of pattern, two colours, scale, shine (from the node trees, so nothing is typed twice)
+  light     the light picture, every flat piece divided by its own brightest texel (8 bits are enough then), 2 = square root coded
+pack.py turns this into the small files for the web.
+"""
+import sys, os, json; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))]
+import numpy as np, bpy, math
+import bake as B
+from layouts import LAYOUTS
+FT = 0.3048
+KINDS = dict(plain=0, wood=1, plank=2, tile=3, check=4, brick=5, cloth=6, spots=7, picture=8, glow=9, shade=10, mirror=11, glass=12, walltile=13)
+get = B.get; name0 = B.name0
+
+def ramp(m):
+    r = next(n for n in m.node_tree.nodes if n.type == "VALTORGB"); return [(e.position, tuple(e.color[:3])) for e in r.color_ramp.elements]
+def node(m, t, k=0): return [n for n in m.node_tree.nodes if n.type == t][k]
+def noise(m):
+    """scale and detail of the noise that feeds the colour ramp"""
+    n = next(n for n in m.node_tree.nodes if n.type == "TEX_NOISE"); return n.inputs["Scale"].default_value, n.inputs["Detail"].default_value
+
+def material(m, pics):
+    """-> dict(kind, c1, c2, p = four numbers for the pattern, f0, rough, metal, glow)"""
+    nm = name0(m); b = m.node_tree.nodes.get("Principled BSDF"); d = dict(name=m.name, kind="plain", c1=(0.8,) * 3, c2=(0.8,) * 3, p=(0, 0, 0, 0), f0=0.0, rough=0.5, metal=0, glow=0.0)
+    s = next((v for q, v in B.SHINE.items() if nm.startswith(q)), None)
+    if s: d.update(f0=s[0], rough=s[1], metal=int(nm in B.METAL))
+    if nm == "railglass": return dict(d, kind="glass")
+    if nm == "mirror": return dict(d, kind="mirror", c1=tuple(b.inputs["Base Color"].default_value[:3]))
+    if nm in ("dlglow", "cove", "undercab"): return dict(d, kind="glow", c1=tuple(b.inputs["Emission Color"].default_value[:3]), glow=6.0 if nm == "dlglow" else 12.0 if nm == "cove" else float(b.inputs["Emission Strength"].default_value))
+    if nm == "lampglow": r = ramp(m); return dict(d, kind="shade", c1=r[0][1], c2=r[1][1], glow=5.0)
+    c = b.inputs["Base Color"]
+    if not c.is_linked: v = tuple(c.default_value[:3]); return dict(d, c1=v, c2=v)
+    types = [n.type for n in m.node_tree.nodes]
+    img = [n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and not n.image.name.startswith("light") and n.image.size[0] < 4000 and n.image.name != "lm"]
+    if img:
+        i = img[0].image; a = np.empty(i.size[0] * i.size[1] * 4, np.float32); i.pixels.foreach_get(a); pics[nm] = (np.clip(a.reshape(i.size[1], i.size[0], 4)[::-1, :, :3], 0, 1) * 255 + 0.5).astype(np.uint8); return dict(d, kind="picture", pic=nm)
+    if "TEX_CHECKER" in types:
+        k = node(m, "TEX_CHECKER"); r = node(m, "TEX_BRICK"); return dict(d, kind="check", c1=tuple(k.inputs["Color1"].default_value[:3]), c2=tuple(k.inputs["Color2"].default_value[:3]), p=(1 / node(m, "MAPPING").inputs["Scale"].default_value[0], r.inputs["Mortar Size"].default_value, 0, 0))
+    if "TEX_BRICK" in types:
+        r = node(m, "TEX_BRICK"); c1, c2, mo = (tuple(r.inputs[q].default_value[:3]) for q in ("Color1", "Color2", "Mortar")); dark = float(np.mean(np.array(mo) / np.mean([c1, c2], 0)))
+        if nm == "facade": return dict(d, kind="brick", c1=c1, c2=c2, p=(r.inputs["Brick Width"].default_value, r.inputs["Row Height"].default_value, dark, 0))
+        mp = [n for n in m.node_tree.nodes if n.type == "MAPPING"]
+        if "MIX" in types and abs(r.inputs["Brick Width"].default_value - 1.0) > 0.01:
+            turn = next((n.inputs["Rotation"].default_value[2] for n in mp if abs(n.inputs["Rotation"].default_value[2]) > 0.01), 0.0); k = 1 / next(n.inputs["Scale"].default_value[0] for n in mp if n.inputs["Scale"].default_value[0] == n.inputs["Scale"].default_value[1] and n.inputs["Scale"].default_value[0] > 1.5)
+            return dict(d, kind="plank", c1=c1, c2=c2, p=(k * r.inputs["Brick Width"].default_value, k, float(abs(turn) > 0.1), dark))
+        return dict(d, kind="tile", c1=c1, c2=c2, p=(1 / mp[0].inputs["Scale"].default_value[0], dark, 0, 0))
+    if "TEX_NOISE" in types:
+        e = ramp(m); sc, de = noise(m); mp = [n for n in m.node_tree.nodes if n.type == "MAPPING"]
+        if mp: k = list(mp[0].inputs["Scale"].default_value); ax = int(np.argmin(k)); return dict(d, kind="wood", c1=e[1][1], c2=e[0][1], p=(ax, max(k) / 26.0, 0, 0))
+        return dict(d, kind="cloth" if nm.startswith("cloth") or nm.startswith("weave") else "spots", c1=e[1][1], c2=e[0][1], p=(sc, e[0][0], e[-1][0], de))
+    raise SystemExit(f"no recipe for material {m.name}: {types}")
+
+def corners(o):
+    me = o.data; me.calc_loop_triangles(); nT = len(me.loop_triangles); tl = np.empty(nT * 3, np.int32); me.loop_triangles.foreach_get("loops", tl); tm = np.empty(nT, np.int32); me.loop_triangles.foreach_get("material_index", tm); w = np.array(o.matrix_world)
+    vi = get(me.loops, "vertex_index", np.int32)[tl]; co = get(me.vertices, "co", np.float32, 3) @ w[:3, :3].T.astype(np.float32) + w[:3, 3].astype(np.float32); cn = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get("vector", cn); cn = cn.reshape(-1, 3)[tl] @ np.linalg.inv(w[:3, :3]).astype(np.float32); cn /= np.maximum(1e-9, np.linalg.norm(cn, axis=1, keepdims=True))
+    uv = lambda n: get(me.uv_layers[n].data, "uv", np.float32, 2)[tl] if n in me.uv_layers else np.zeros((len(tl), 2), np.float32)
+    tp = np.empty(nT, np.int32); me.loop_triangles.foreach_get("polygon_index", tp); l = uv("lm"); q = l.reshape(-1, 3, 2); body = B.shut(me)[tp].astype(np.int32); hid = (np.ptp(q, axis=1).max(1) < 1e-7) if o.name.startswith("home") else np.zeros(nT, bool); return co[vi], cn, l, uv("UVMap"), tm, np.where(hid, 2, 1 - body)
+
+def tidy(P, limit=0.002, size=0.0028):
+    """rounded edges of a millimetre or two cannot be seen by somebody who walks by, but they are thousands of hair-thin triangles: their corners become one point. Nothing else moves"""
+    u, k = np.unique(np.round(P, 5), axis=0, return_inverse=True); k = k.ravel(); t = k.reshape(-1, 3); e = np.unique(np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1), axis=0); d = np.linalg.norm(u[e[:, 0]] - u[e[:, 1]], axis=1); m = (d < limit) & (d > 0); e = e[m][np.argsort(d[m])]
+    up = list(range(len(u))); lo, hi, n = {}, {}, {}
+    def top(i):
+        while up[i] != i: up[i] = up[up[i]]; i = up[i]
+        return i
+    for a, b in e.tolist():
+        a, b = top(a), top(b)
+        if a == b: continue
+        la, ha, lb, hb = lo.get(a, u[a]), hi.get(a, u[a]), lo.get(b, u[b]), hi.get(b, u[b]); l, h = np.minimum(la, lb), np.maximum(ha, hb)
+        if ((h - l) ** 2).sum() < size ** 2: up[b] = a; lo[a], hi[a], n[a] = l, h, n.get(a, 1) + n.get(b, 1)
+    r = np.array([top(i) for i in range(len(u))]); w = np.zeros((len(u), 3)); np.add.at(w, r, u); c = np.bincount(r, minlength=len(u)); q = (w[r] / c[r][:, None])[k].astype(np.float32); t = r[k].reshape(-1, 3); flat = (t[:, 0] == t[:, 1]) | (t[:, 1] == t[:, 2]) | (t[:, 2] == t[:, 0]); return q, ~flat
+
+FLAT = ("paint", "ceiling", "porcelain", "oak", "oakpale", "stone", "bathtile", "facade", "cove", "skirting", "kerb")
+def stitch(P, N, L, U, M, S, H, mats):
+    """a corner of one triangle in the middle of the side of another: there a picture point can fall between the two and the room behind shines through. Such a side gets a corner at the same place"""
+    from scipy.spatial import cKDTree
+    names = [m["name"].split(".")[0] for m in mats]; T = P.reshape(-1, 3, 3); mt = M[::3]; new, gone = [], []
+    for nm in FLAT:
+        t = np.nonzero(np.isin(mt, [i for i, q in enumerate(names) if q == nm]))[0]
+        if not len(t): continue
+        pts = np.unique(np.round(T[t].reshape(-1, 3), 5), axis=0); tree = cKDTree(pts); more = {}
+        for e, (i, j) in enumerate(((0, 1), (1, 2), (2, 0))):
+            a, b = T[t, i].astype(np.float64), T[t, j].astype(np.float64); d = b - a; l = np.linalg.norm(d, axis=1)
+            for k in np.nonzero(l > 0.02)[0]:
+                c = np.array(tree.query_ball_point((a[k] + b[k]) / 2, l[k] / 2 + 1e-4)); q = pts[c]; u = ((q - a[k]) @ d[k]) / l[k] ** 2; off = np.linalg.norm(q - a[k] - u[:, None] * d[k], axis=1); m = (off < 4e-4) & (u * l[k] > 2e-3) & ((1 - u) * l[k] > 2e-3)
+                if m.any(): more.setdefault(t[k], {})[e] = sorted(zip(u[m].tolist(), q[m].tolist()))
+        for k, e in more.items():
+            at = lambda A, i: A[3 * k + i].astype(np.float64); gone.append(k); ring = []
+            for i in range(3):
+                j = (i + 1) % 3; ring.append((i, at(P, i), at(N, i), at(L, i), at(U, i))); ring += [(3 + i, np.array(q), *(at(A, i) * (1 - u) + at(A, j) * u for A in (N, L, U))) for u, q in e.get(i, [])]
+            todo = [ring]                                            # cut from a corner of the side to the corner opposite, until only triangles are left
+            while todo:
+                r = todo.pop(); n = len(r)
+                if n == 3: new.append((k, r)); continue
+                best = max(((i, j) for i in range(n) for j in range(i + 2, n) if (i, j) != (0, n - 1)), key=lambda q: min(slim([r[v][1] for v in range(q[0], q[1] + 1)]), slim([r[v % n][1] for v in range(q[1], q[0] + n + 1)])))
+                todo += [r[best[0]:best[1] + 1], r[best[1]:] + r[:best[0] + 1]]
+    keep = np.ones(len(mt), bool); keep[gone] = False; kk = np.repeat(keep, 3); add = [np.array([c[i] for _, r in new for c in r], np.float32).reshape(-1, w) for i, w in ((1, 3), (2, 3), (3, 2), (4, 2))]; src = np.repeat([k for k, _ in new], 3).astype(int) * 3
+    print(f"cracks closed: {len(gone)} flat triangles became {len(new)}"); return (*(np.concatenate([A[kk], B]) for A, B in zip((P, N, L, U), add)), *(np.concatenate([A[kk], A[src]]) for A in (M, S, H)))
+def slim(p):
+    """smallest height of a flat shape given by its corners: 0 when they all lie on one line"""
+    p = np.array(p); c = p - p.mean(0); return float(np.linalg.svd(c, compute_uv=False)[1])
+
+def main(lit, pieces, exr, key, out):
+    bpy.ops.wm.open_mainfile(filepath=lit); scn = bpy.context.scene; mats, pics, P, N, L, U, M, S, H = [], {}, [], [], [], [], [], [], []
+    z = np.load(pieces); rect, rows = z["rect"], int(z["rows"]); W = B.SIZE
+    im = bpy.data.images.load(os.path.abspath(exr)); im.colorspace_settings.name = "Non-Color"; a = np.empty(W * rows * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(rows, W, 4)[..., :3].copy(); bpy.data.images.remove(im)
+    tall = (rows + 15) // 16 * 16; a = np.pad(a, ((0, tall - rows), (0, 0), (0, 0)), mode="edge"); who = np.zeros((tall, W), np.int32); step = np.full((len(rect) + 1, 2), 128.0); code = np.zeros((tall, W), np.float32); mean = a.mean(2)
+    for i, (x, y, w, h) in enumerate(rect):
+        t = mean[y:y + h, x:x + w]; who[y:y + h, x:x + w] = i + 1; top = min(float(t.max()), 24.0); k = math.ceil(12 * math.log2(max(top, 1e-3))); low = max(float(t.min()), top / 1024, 1e-4); n = min(255, max(6, math.ceil(k - 12 * math.log2(low)))); step[i + 1] = k + 128, n; code[y:y + h, x:x + w] = np.clip((12 * np.log2(np.maximum(t, 1e-6)) - (k - n)) / n, 0, 1)
+    c = a.reshape(tall // 2, 2, W // 2, 2, 3).sum((1, 3)); c = np.where(c.sum(2, keepdims=True) > 1e-6, c, 1.0); c /= c.sum(2, keepdims=True); hue = np.clip((np.concatenate([c[..., 0], c[..., 2]]) - 0.1) * 2, 0, 1)      # share of red, below it share of blue, half the size
+    step[0] = 128, 12; med = float(np.median(mean[mean > 0])); print(f"light picture {W} x {tall}, {len(rect)} pieces, middle {med:.3f}, brightest {a.max():.1f}, range of the pieces {np.median(step[1:, 1]) / 12:.1f} stops, largest {step[:, 1].max() / 12:.1f}")
+    for o in scn.objects:
+        if o.type != "MESH" or name0(o) == "city" or not len(o.data.polygons): continue
+        base = len(mats); mats += [material(m, pics) for m in o.data.materials]; p, n, l, u, tm, hd = corners(o); H.append(np.repeat(hd, 3)); P.append(p); N.append(n); L.append(l); U.append(u); M.append(np.repeat(tm + base, 3)); l[:, 1] *= rows / tall; q = (np.clip(l[:, 1] * tall, 0, tall - 1).astype(int), np.clip(l[:, 0] * W, 0, W - 1).astype(int))
+        k = who[q]; tri = k.reshape(-1, 3); S.append(step[np.repeat(np.median(tri, axis=1).astype(int), 3)] if o.name.startswith("home") else np.tile([[128.0, 12.0]], (len(l), 1)))
+    P, N, L, U, M, S, H = stitch(*(np.concatenate(v) for v in (P, N, L, U, M, S, H)), mats); n0 = len(P) // 3; P, good = tidy(P); good = np.repeat(good, 3); P, N, L, U, M, S, H = (v[good] for v in (P, N, L, U, M, S, H)); print(f"hair-thin triangles taken out: {n0 - len(P) // 3} of {n0}"); R = LAYOUTS[key]["rects"]; c = (P.reshape(-1, 3, 3).mean(1) + N.reshape(-1, 3, 3).mean(1) * 0.06) / FT; room = np.full(len(c), len(R))
+    for i, r in enumerate(R): room[(c[:, 0] >= r[1]) & (c[:, 0] <= r[1] + r[3]) & (-c[:, 1] >= r[2]) & (-c[:, 1] <= r[2] + r[4])] = i
+    print("closed bodies, sheets, never seen:", np.bincount(H[::3].astype(int), minlength=3)); print("triangles", len(c), "materials", len(mats), {k: sum(m["kind"] == k for m in mats) for k in {m["kind"] for m in mats}}); print("triangles per room", {(R + [("outside",)])[i][0]: int((room == i).sum()) for i in range(len(R) + 1)})
+    np.savez(out, P=P, N=N, L=L, U=U, M=M.astype(np.int32), S=S.astype(np.int32), H=H[::3].astype(np.int32), room=room, light=(code * 255 + 0.5).astype(np.uint8), hue=(hue * 255 + 0.5).astype(np.uint8), mats=json.dumps(mats), **{"pic_" + k: v for k, v in pics.items()})
+
+if __name__ == "__main__": main(*sys.argv[1:6])

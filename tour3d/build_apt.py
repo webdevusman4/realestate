@@ -6,7 +6,7 @@ Usage:  python build_apt.py KEY MODE OUTFILE [arg]
          pano       ROOM         360 equirectangular from the room's eye point
          persp      ROOM         ordinary perspective test view (for checking quality)
          save                    furnished apartment with the roof on, written to OUTFILE as .blend (input of walk/)
-Env: SAMPLES, RES_X, RES_Y
+Env: SAMPLES, RES_X, RES_Y; OPEN=1 with save: bathroom doors open (for the free walk, walk/free/)
 """
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -62,6 +62,9 @@ def merge(lst):
 doors = [d for d in L["doors"] if d[2] > 0.5]
 wins = [w for w in L["windows"] if w[2] > 0.5]
 closed = L.get("closed", [])
+if os.environ.get("OPEN"):                                          # free walk: bathroom doors are open doorways like the others, only doors to the outside stay shut
+    bath = lambda x, y: any(cells.get((round((x + a) / RES), round((y + b) / RES)), "").startswith("bath") for a in (-0.6, 0.6) for b in (-0.6, 0.6))
+    closed = [c for c in closed if not bath(*c)]
 def cuts_for(axis, line_ft, a0, a1):
     """openings on one straight wall run: (from, to, type, bottom, top)"""
     res = []
@@ -261,6 +264,7 @@ def at(lx, ly, extra=0):
     wx, wy = S.to_world(lx, ly); return Frame(wx, wy, S._frame["rot"] + extra)
 
 def bathroom(x, y, w, h, door):
+    if os.environ.get("OPEN"): return                              # free walk: bath.py
     Wd, Dd = (w, h) if door in "NS" else (h, w)
     cfg = {"S": (x, y, 0), "N": (x + w, y + h, 180), "W": (x + w, y, 90), "E": (x, y + h, 270)}[door]
     with Frame(*cfg):
@@ -361,7 +365,7 @@ def furnish_a():
     with Frame(6.25, 26.0, 90): S.tv_unit(7.0)
     with Frame(-0.8, 26.3, 0): S.rug(8.0, 6.6, "persian")
     with Frame(-2.6, 28.75, 0): S.coffee_rect(3.6, 1.7)
-    with Frame(3.6, 35.4, 0): S.plant(4.6, 0.7, 7)
+    with Frame(*((3.6, 35.4) if not os.environ.get("OPEN") else (3.0, 35.95)), 0): S.plant(4.6, 0.7 if not os.environ.get("OPEN") else 0.55, 7)           # the free walk needs the way to bath 4
     with Frame(-6.4, 35.2, 0): S.plant(4.6, 0.7, 9)
     drapes(-1.2, 36.75, 180, 4.0, panel=1.4); drapes(-7.75, 29.6, 270, 4.0, panel=1.4)
     if not DOLL:
@@ -463,7 +467,9 @@ def furnish_c():
     with Frame(49.75, 8.6, 0): S.plant(4.4, 0.6, 11)
 
 def furnish():
-    dict(a=furnish_a, b=furnish_b, c=furnish_c)[KEY](); S.smooth_all()
+    dict(a=furnish_a, b=furnish_b, c=furnish_c)[KEY]()
+    if os.environ.get("OPEN"): import bath; bath.build(KEY, L, downlight, CEILING)
+    S.smooth_all()
 
 furnish(); outside()
 
