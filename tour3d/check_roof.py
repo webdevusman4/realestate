@@ -28,6 +28,15 @@ mid = allnet[abs(allnet[:, 0] - cx) < 0.3][:, 2].max(); end = allnet[(allnet[:, 
 G = np.concatenate(pts("courtglass")); H = np.concatenate(pts("courtmesh")); say("height of the glass", G[:, 2].max(), "3 m", 2.98, 3.02); say("height of the end walls with the mesh", H[:, 2].max(), "4 m", 3.98, 4.02)
 gate = tree("courtpost", "courtglass", "courtmesh", "courtbar"); say("free width of the gate", free(gate, (x1 + .15) * FT, -(B.GATE[0] + B.GATE[1]) / 2 * FT, 1.0, (0, 1, 0)), "at least 1.05 m", 1.05, 1.4)
 print("jogging track"); P, L = B.track_line(0.5); lap = float(np.asarray(L).ravel()[-1]) * FT; say("width", 2 * B.HALF * FT, "two narrow lanes", 1.5, 2.5); say("one lap in the middle of the track", lap, "", 120, 160)
+from scipy.spatial import cKDTree
+line, side, leaf = cKDTree(B.track_line(0.05)[0]), (99.0, ""), 99.0                      # is the track free? Nothing beside it closer than a hand, no leaf lower than a head
+for o in bpy.data.objects:
+    if o.type != "MESH" or names(o) in ("floor", "grass") or not len(o.data.vertices): continue
+    v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", v); m = np.array(o.matrix_world); v = (v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]) / FT
+    if len(v) < 400: e = np.array([x.vertices for x in o.data.edges]); a, b = v[e[:, 0]], v[e[:, 1]]; n = max(2, int(np.linalg.norm(a - b, axis=1).max() / .4)); v = np.concatenate([a + (b - a) * t for t in np.linspace(0, 1, n)])      # long boxes: look along their edges too
+    v = v[(v[:, 2] > .3) & (v[:, 2] < 14)]
+    if len(v): d = line.query(v[:, :2] * (1, -1))[0] - B.HALF; low = v[:, 2] < 2.0 / FT; side = min(side, (d[low].min(), names(o))) if low.any() else side; leaf = min(leaf, v[d < 0][:, 2].min()) if (d < 0).any() else leaf
+say(f"free space beside the track (nearest: {side[1]})", side[0] * FT, "at least 0.10 m", 0.10, 9); say("lowest leaf over the track", leaf * FT, "at least 2.0 m", 2.0, 99)
 print("areas (proposal, there is no roof drawing)")
 def box(mat, near):
     """outer size (feet) of the flat area with this material that lies around the point `near` (plan feet)"""
