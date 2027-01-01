@@ -4,6 +4,7 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { APARTMENTS, TOWER_NAV, TOWER_OFFICE, TOWER_STATS, TT, TWIN_TOWER, rs } from "@/lib/site";
+import { TOUR_PATH } from "@/lib/tour3d";
 import Header from "./Header";
 import Stats from "./Stats";
 import { MobileBar } from "./Sections";
@@ -70,6 +71,9 @@ export function TowerFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href={TOUR_PATH}>3D tour</Link>
+            </li>
           </ul>
         </div>
         <div>

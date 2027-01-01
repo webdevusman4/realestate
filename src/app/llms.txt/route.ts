@@ -1,5 +1,6 @@
 import { APARTMENTS, SITE, SITE_ORIGIN, TOWER_OFFICE, TT, TWIN_TOWER, rs } from "@/lib/site";
 import { PROJECTS, projectHref } from "@/lib/company";
+import { TOUR_PATH } from "@/lib/tour3d";
 
 export const dynamic = "force-static";
 
@@ -41,6 +42,7 @@ export function GET() {
     ...APARTMENTS.map(
       (a) => `- [${a.type}](${o}${TT}/apartments/${a.slug}): ${a.rooms} rooms, ${a.beds} bedroom${a.beds > 1 ? "s" : ""}, ${a.baths} baths. Total cost ${rs(a.total)}.`
     ),
+    `- [3D tour](${o}${TOUR_PATH}): film, free walk and 3D view of the furnished apartments, and a first concept of the rooftop (artist's impression)`,
     `- [Project Home](${o}${TT})`,
     `- [Project Payment plans](${o}${TT}/payment-plans)`,
     `- [Lifestyle and features](${o}${TT}/lifestyle)`,

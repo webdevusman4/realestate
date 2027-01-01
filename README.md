@@ -38,11 +38,12 @@ npm run build      # production build (fully static)
 | `/careers` | Enquiry note + contact card |
 | `/privacy`, `/terms` | Draft legal pages (`noindex`, excluded from `sitemap.xml`) |
 
-| Project site (`/alistwintower`, unchanged) | Content |
+| Project site (`/alistwintower`) | Content |
 | --- | --- |
 | `/alistwintower` | Hero with logo, story, highlights, apartment cards, payment snapshot, lifestyle, amenities, location |
 | `/alistwintower/apartments` | Type A/B/C cards and comparison table |
 | `/alistwintower/apartments/type-a` (`-b`, `-c`) | Floor plan, room-by-room close-ups, full payment schedule |
+| `/alistwintower/apartments/3d-tour` (Type A), `/type-b`, `/type-c`, `/rooftop` | 3D tour: film with a button for every room, full tour, free walk (joysticks, W A S D, arrow keys, map), 3D view from above with 360° rooms |
 | `/alistwintower/payment-plans` | All three payment schedules, extra charges and notes |
 | `/alistwintower/lifestyle` | Room cards and salient features |
 | `/alistwintower/location` | Site office, Google Maps link |
@@ -65,6 +66,13 @@ npm run build      # production build (fully static)
 - Ali's Bridge View image (stock photo), director roles, `Booking & Sales Support` wording
 - Document checklist on `/buying-guide`, two example progress posts on `/updates`
 - `/privacy` and `/terms` drafts (awaiting lawyer review), the exact office map pin, the PEC category, and whether the WhatsApp number matches the phone number
+
+## 3D tour
+
+- Page: `src/app/alistwintower/apartments/3d-tour/`. Parts: `src/components/tour3d/` (`Tour3D.tsx` the page with the film, `FreeWalk.tsx` the free walk, `walk3d.js` its WebGL engine, `tour-player.js` the film player, which is the owner's file and stays unchanged). Names, sizes and texts: `src/lib/tour3d.ts`.
+- Files: `public/tour3d/film/` (302 MB) and `public/tour3d/walk/` (25 MB). A visitor only loads the apartment that is open: the still picture, the first loop (about 1 MB on a phone), a room's clips when its button is pointed at or pressed, and the free walk (4 to 6 MB) when it is started.
+- After changing any of these files run `node tour3d/walk/manifest.mjs`: it writes `src/lib/tour3d-media.json` (order, times, sizes and the version in every address).
+- How they are made and checked: `tour3d/walk/README.md` and `tour3d/walk/free/README.md`. Everything shown is an artist's impression; the rooftop is a first concept.
 
 ## Forms and email
 

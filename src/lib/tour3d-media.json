@@ -1,0 +1,231 @@
+{
+ "common": {
+  "v": "dd45a943",
+  "files": {
+   "brick.webp": 2726,
+   "granite.webp": 85552,
+   "joint.webp": 6926,
+   "look.bin": 26221,
+   "noise.webp": 237414,
+   "plank.webp": 38480,
+   "tile.webp": 15364,
+   "vein.webp": 11556,
+   "wood.webp": 36760
+  }
+ },
+ "rooftop": {
+  "film": {
+   "v": "87ce99de",
+   "seconds": 83.37,
+   "ids": [
+    "garden",
+    "padel",
+    "track",
+    "play"
+   ],
+   "stops": [
+    {
+     "stage": 0,
+     "from": 0,
+     "to": 13.4
+    },
+    {
+     "stage": 1,
+     "from": 22.83,
+     "to": 29.23
+    },
+    {
+     "stage": 3,
+     "from": 46.3,
+     "to": 52.7
+    },
+    {
+     "stage": 2,
+     "from": 69.17,
+     "to": 75.17
+    }
+   ]
+  },
+  "walk": {
+   "v": "565b694f",
+   "files": {
+    "hue.webp": 292984,
+    "light-s.webp": 709826,
+    "light.webp": 1180032,
+    "map.webp": 168208,
+    "model.bin": 389259,
+    "pictures.webp": 294,
+    "plants.bin": 2182112,
+    "rooms.webp": 59986,
+    "scene.json": 115619,
+    "sky-s.webp": 106064,
+    "sky.webp": 270834
+   }
+  }
+ },
+ "type-a": {
+  "film": {
+   "v": "0681701a",
+   "seconds": 77.23,
+   "ids": [
+    "lounge",
+    "drawing",
+    "bedroom-1",
+    "bedroom-2",
+    "bedroom-3",
+    "terrace"
+   ],
+   "stops": [
+    {
+     "stage": 0,
+     "from": 0,
+     "to": 10.6
+    },
+    {
+     "stage": 1,
+     "from": 15.63,
+     "to": 22.03
+    },
+    {
+     "stage": 4,
+     "from": 32.1,
+     "to": 37.7
+    },
+    {
+     "stage": 3,
+     "from": 47.57,
+     "to": 53.17
+    },
+    {
+     "stage": 2,
+     "from": 63.03,
+     "to": 65.63
+    },
+    {
+     "stage": 5,
+     "from": 71.23,
+     "to": 77.23
+    }
+   ]
+  },
+  "walk": {
+   "v": "ab80e15d",
+   "files": {
+    "hue.webp": 767534,
+    "light-s.webp": 1581770,
+    "light.webp": 2569988,
+    "map.webp": 75852,
+    "model.bin": 1308212,
+    "pictures.webp": 442124,
+    "rooms.webp": 193152,
+    "scene.json": 57006,
+    "sky-s.webp": 109258,
+    "sky.webp": 249108
+   }
+  }
+ },
+ "type-b": {
+  "film": {
+   "v": "fcd30e5e",
+   "seconds": 65.37,
+   "ids": [
+    "lounge",
+    "drawing",
+    "bedroom-1",
+    "bedroom-2",
+    "terrace"
+   ],
+   "stops": [
+    {
+     "stage": 0,
+     "from": 0,
+     "to": 5.2
+    },
+    {
+     "stage": 1,
+     "from": 18.63,
+     "to": 25.03
+    },
+    {
+     "stage": 2,
+     "from": 35.1,
+     "to": 41.1
+    },
+    {
+     "stage": 3,
+     "from": 51.37,
+     "to": 54.37
+    },
+    {
+     "stage": 4,
+     "from": 59.77,
+     "to": 65.37
+    }
+   ]
+  },
+  "walk": {
+   "v": "bba1dd0a",
+   "files": {
+    "hue.webp": 600616,
+    "light-s.webp": 1267112,
+    "light.webp": 2083686,
+    "map.webp": 61228,
+    "model.bin": 1059947,
+    "pictures.webp": 371038,
+    "rooms.webp": 143856,
+    "scene.json": 43084,
+    "sky-s.webp": 109258,
+    "sky.webp": 249108
+   }
+  }
+ },
+ "type-c": {
+  "film": {
+   "v": "a93b55fd",
+   "seconds": 43.9,
+   "ids": [
+    "lounge",
+    "drawing",
+    "bedroom",
+    "terrace"
+   ],
+   "stops": [
+    {
+     "stage": 0,
+     "from": 0,
+     "to": 9.6
+    },
+    {
+     "stage": 1,
+     "from": 13.83,
+     "to": 20.23
+    },
+    {
+     "stage": 2,
+     "from": 29.5,
+     "to": 32.5
+    },
+    {
+     "stage": 3,
+     "from": 37.9,
+     "to": 43.9
+    }
+   ]
+  },
+  "walk": {
+   "v": "e2e97f99",
+   "files": {
+    "hue.webp": 596206,
+    "light-s.webp": 1114616,
+    "light.webp": 1834228,
+    "map.webp": 50144,
+    "model.bin": 812709,
+    "pictures.webp": 320968,
+    "rooms.webp": 121898,
+    "scene.json": 35446,
+    "sky-s.webp": 109258,
+    "sky.webp": 249108
+   }
+  }
+ }
+}

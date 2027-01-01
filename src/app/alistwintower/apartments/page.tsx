@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { towerMeta } from "@/lib/seo";
 import Link from "next/link";
+import { Footprints } from "lucide-react";
 import { ApartmentCards, BookBand, PageHero } from "@/components/PageParts";
 import { APARTMENTS, TT, rs } from "@/lib/site";
+import { TOUR_PATH } from "@/lib/tour3d";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = towerMeta({
@@ -22,7 +24,12 @@ export default function ApartmentsPage() {
         title="Pick the layout that fits your family."
         text="Three layouts with 3, 2 or 1 bedrooms. Open any type for its floor plan and full payment schedule."
         crumbs={[{ label: "Home", href: TT }, { label: "Apartments" }]}
-      />
+      >
+        <Link className={`${s.btn} ${s.btnGold}`} href={TOUR_PATH}>
+          <Footprints size={18} aria-hidden="true" />
+          Open the 3D tour
+        </Link>
+      </PageHero>
       <section className={s.sec}>
         <div className={s.wrap}>
           <h2 className={s.srOnly}>Apartment types</h2>

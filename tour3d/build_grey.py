@@ -72,7 +72,7 @@ def cuts_for(axis, line_ft, a0, a1):
     """openings on this wall run: list of (lo,hi,type)"""
     res = []
     for items, t in ((doors, "door"), (wins, "win")):
-        for (x, y, w) in items:
+        for (x, y, w, *_) in items:
             if axis == "v":
                 on, along = x, y
             else:

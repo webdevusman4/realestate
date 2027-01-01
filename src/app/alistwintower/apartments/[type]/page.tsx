@@ -4,10 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import Image from "next/image";
-import { BookBand, PageHero, PaymentSchedule, RoomGallery } from "@/components/PageParts";
+import { BookBand, PageHero, PaymentSchedule, RoomGallery, TourActions } from "@/components/PageParts";
 import { PLANS } from "@/lib/plans";
 import { APARTMENTS, TT, TWIN_TOWER, rs } from "@/lib/site";
-import TourButton from "@/components/TourButton";
 import s from "@/components/site.module.css";
 
 type Params = { type: string };
@@ -88,10 +87,8 @@ export default async function ApartmentPage({ params }: { params: Promise<Params
                 <small>Total cost</small>
                 <b>{rs(apt.total)}</b>
               </div>
-              <div className={s.tourAct}>
-                <TourButton type={apt.slug.slice(-1) as "a" | "b" | "c"} label={apt.type} />
-              </div>
-              <p className={s.planNote}>Furnished 3D view and 360° room views. Artist&apos;s impression.</p>
+              <TourActions apt={apt} />
+              <p className={s.planNote}>See it furnished: 3D view with 360° rooms, film and free walk. Artist&apos;s impression.</p>
             </div>
             <ul className={s.glance}>
               <li>

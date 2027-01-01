@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Box, X } from "lucide-react";
 import s from "./site.module.css";
 
@@ -8,7 +9,22 @@ import s from "./site.module.css";
  * "3D view" button. Opens the furnished dollhouse + 360° tour for one apartment type in a dialog.
  * The tour page (public/tour3d) is only loaded once the dialog is opened.
  */
-export default function TourButton({ type, label, variant = "gold" }: { type: "a" | "b" | "c"; label: string; variant?: "gold" | "ghost" }) {
+export default function TourButton({
+  type,
+  label,
+  variant = "gold",
+  className,
+  children,
+  onOpenChange,
+}: {
+  type: "a" | "b" | "c";
+  label: string;
+  variant?: "gold" | "ghost";
+  /** Own look instead of the gold or ghost button (used with children). */
+  className?: string;
+  children?: React.ReactNode;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const opener = useRef<HTMLAnchorElement>(null);
@@ -17,8 +33,9 @@ export default function TourButton({ type, label, variant = "gold" }: { type: "a
   const close = useCallback(() => {
     setOpen(false);
     setReady(false);
+    onOpenChange?.(false);
     opener.current?.focus();
-  }, []);
+  }, [onOpenChange]);
 
   useEffect(() => {
     if (!open) return;
@@ -48,17 +65,23 @@ export default function TourButton({ type, label, variant = "gold" }: { type: "a
         href={`/tour3d/index.html?type=${type}`}
         target="_blank"
         rel="noopener"
-        className={`${s.btn} ${variant === "gold" ? s.btnGold : s.btnGhost}`}
+        className={className ?? `${s.btn} ${variant === "gold" ? s.btnGold : s.btnGhost}`}
         onClick={(e) => {
           e.preventDefault();
           setOpen(true);
+          onOpenChange?.(true);
         }}
         aria-haspopup="dialog"
       >
-        <Box size={18} aria-hidden="true" />
-        3D view
+        {children ?? (
+          <>
+            <Box size={18} aria-hidden="true" />
+            3D view
+          </>
+        )}
       </a>
-      {open && (
+      {/* At the end of the page, so that nothing around the button (a banner, a card) can keep the header or the chat buttons above it. */}
+      {open && createPortal(
         <div className={s.tourOverlay} role="dialog" aria-modal="true" aria-label={`${label} 3D view`}>
           <div className={s.tourBar}>
             <strong>{label}: 3D view</strong>
@@ -81,7 +104,8 @@ export default function TourButton({ type, label, variant = "gold" }: { type: "a
             </div>
             <iframe className={s.tourFrame} title={`${label} 3D apartment tour`} src={`/tour3d/index.html?type=${type}&embed=1`} allow="fullscreen" onLoad={() => setReady(true)} />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

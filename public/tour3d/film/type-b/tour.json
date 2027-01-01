@@ -1,0 +1,113 @@
+{
+ "ids": [
+  "lounge",
+  "drawing",
+  "bedroom-1",
+  "bedroom-2",
+  "terrace"
+ ],
+ "stops": [
+  {
+   "stage": 0,
+   "from": 0,
+   "to": 5.2
+  },
+  {
+   "stage": 1,
+   "from": 18.63,
+   "to": 25.03
+  },
+  {
+   "stage": 2,
+   "from": 35.1,
+   "to": 41.1
+  },
+  {
+   "stage": 3,
+   "from": 51.37,
+   "to": 54.37
+  },
+  {
+   "stage": 4,
+   "from": 59.77,
+   "to": 65.37
+  }
+ ],
+ "clips": {
+  "lounge-loop": {
+   "seconds": 12.0,
+   "kb1080": 2806,
+   "kb720": 931,
+   "still": 57
+  },
+  "drawing-loop": {
+   "seconds": 11.0,
+   "kb1080": 2640,
+   "kb720": 945,
+   "still": 47
+  },
+  "bedroom-1-loop": {
+   "seconds": 10.0,
+   "kb1080": 2655,
+   "kb720": 941,
+   "still": 46
+  },
+  "bedroom-2-loop": {
+   "seconds": 10.0,
+   "kb1080": 2769,
+   "kb720": 933,
+   "still": 45
+  },
+  "terrace-loop": {
+   "seconds": 11.0,
+   "kb1080": 2211,
+   "kb720": 936,
+   "still": 39
+  },
+  "drawing-in": {
+   "seconds": 5.03,
+   "kb1080": 2156,
+   "kb720": 785
+  },
+  "drawing-out": {
+   "seconds": 5.03,
+   "kb1080": 2156,
+   "kb720": 796
+  },
+  "bedroom-1-in": {
+   "seconds": 5.03,
+   "kb1080": 2641,
+   "kb720": 921
+  },
+  "bedroom-1-out": {
+   "seconds": 5.03,
+   "kb1080": 2603,
+   "kb720": 925
+  },
+  "bedroom-2-in": {
+   "seconds": 5.23,
+   "kb1080": 2765,
+   "kb720": 942
+  },
+  "bedroom-2-out": {
+   "seconds": 5.23,
+   "kb1080": 2757,
+   "kb720": 939
+  },
+  "terrace-in": {
+   "seconds": 8.83,
+   "kb1080": 2511,
+   "kb720": 969
+  },
+  "terrace-out": {
+   "seconds": 8.83,
+   "kb1080": 2537,
+   "kb720": 969
+  },
+  "tour": {
+   "seconds": 65.37,
+   "kb1080": 18430,
+   "kb720": 6664
+  }
+ }
+}

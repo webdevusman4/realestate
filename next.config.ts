@@ -13,7 +13,12 @@ const cache = (maxAge: number) => [{ key: "Cache-Control", value: `public, max-a
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { qualities: [55, 60, 75], minimumCacheTTL: 2592000 },
+  images: {
+    qualities: [55, 60, 75],
+    minimumCacheTTL: 2592000,
+    // Every picture in public/, as by default; those of the 3D tour have a version behind the question mark.
+    localPatterns: [{ pathname: "**", search: "" }, { pathname: "/tour3d/film/**" }],
+  },
   async redirects() {
     // Earlier paths of the project site (kept so old links keep working).
     return [
@@ -21,6 +26,8 @@ const nextConfig: NextConfig = {
       { source: "/projects/alis-twin-tower/:type", destination: "/alistwintower/apartments/:type", permanent: true },
       { source: "/alis-twin-tower", destination: "/alistwintower", permanent: true },
       { source: "/alis-twin-tower/:path*", destination: "/alistwintower/:path*", permanent: true },
+      // Type A is the 3D tour page itself.
+      { source: "/alistwintower/apartments/3d-tour/type-a", destination: "/alistwintower/apartments/3d-tour", permanent: true },
     ];
   },
   async headers() {
@@ -28,7 +35,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: securityHeaders },
       ...["hero", "photos", "plans", "renders", "rooms", "amenities", "brand", "og"].map((d) => ({ source: `/${d}/:path*`, headers: cache(week) })),
-      { source: "/tour3d/media/:path*", headers: cache(2592000) },
+      // The films and the files of the free walk carry a version in their address (src/lib/tour3d-media.json).
+      ...["media", "film", "walk"].map((d) => ({ source: `/tour3d/${d}/:path*`, headers: cache(2592000) })),
       { source: "/tour3d/:file(tour\\.js|pano\\.js|tour\\.css)", headers: cache(3600) },
     ];
   },

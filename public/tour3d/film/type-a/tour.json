@@ -1,0 +1,135 @@
+{
+ "ids": [
+  "lounge",
+  "drawing",
+  "bedroom-1",
+  "bedroom-2",
+  "bedroom-3",
+  "terrace"
+ ],
+ "stops": [
+  {
+   "stage": 0,
+   "from": 0,
+   "to": 10.6
+  },
+  {
+   "stage": 1,
+   "from": 15.63,
+   "to": 22.03
+  },
+  {
+   "stage": 4,
+   "from": 32.1,
+   "to": 37.7
+  },
+  {
+   "stage": 3,
+   "from": 47.57,
+   "to": 53.17
+  },
+  {
+   "stage": 2,
+   "from": 63.03,
+   "to": 65.63
+  },
+  {
+   "stage": 5,
+   "from": 71.23,
+   "to": 77.23
+  }
+ ],
+ "clips": {
+  "lounge-loop": {
+   "seconds": 12.0,
+   "kb1080": 2756,
+   "kb720": 950,
+   "still": 44
+  },
+  "drawing-loop": {
+   "seconds": 11.0,
+   "kb1080": 2787,
+   "kb720": 938,
+   "still": 55
+  },
+  "bedroom-1-loop": {
+   "seconds": 10.0,
+   "kb1080": 2538,
+   "kb720": 937,
+   "still": 39
+  },
+  "bedroom-2-loop": {
+   "seconds": 10.0,
+   "kb1080": 2337,
+   "kb720": 948,
+   "still": 38
+  },
+  "bedroom-3-loop": {
+   "seconds": 10.0,
+   "kb1080": 2525,
+   "kb720": 940,
+   "still": 45
+  },
+  "terrace-loop": {
+   "seconds": 12.0,
+   "kb1080": 2826,
+   "kb720": 927,
+   "still": 57
+  },
+  "drawing-in": {
+   "seconds": 5.03,
+   "kb1080": 2734,
+   "kb720": 944
+  },
+  "drawing-out": {
+   "seconds": 5.03,
+   "kb1080": 2756,
+   "kb720": 956
+  },
+  "bedroom-1-in": {
+   "seconds": 5.03,
+   "kb1080": 2305,
+   "kb720": 904
+  },
+  "bedroom-1-out": {
+   "seconds": 5.03,
+   "kb1080": 2309,
+   "kb720": 906
+  },
+  "bedroom-2-in": {
+   "seconds": 4.83,
+   "kb1080": 1959,
+   "kb720": 778
+  },
+  "bedroom-2-out": {
+   "seconds": 4.83,
+   "kb1080": 1993,
+   "kb720": 773
+  },
+  "bedroom-3-in": {
+   "seconds": 5.03,
+   "kb1080": 2242,
+   "kb720": 882
+  },
+  "bedroom-3-out": {
+   "seconds": 5.03,
+   "kb1080": 2271,
+   "kb720": 884
+  },
+  "terrace-in": {
+   "seconds": 8.83,
+   "kb1080": 2592,
+   "kb720": 969
+  },
+  "terrace-out": {
+   "seconds": 8.83,
+   "kb1080": 2622,
+   "kb720": 974
+  },
+  "tour": {
+   "seconds": 77.23,
+   "kb1080": 22417,
+   "kb720": 8329
+  }
+ }
+}

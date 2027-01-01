@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { APARTMENTS, SITE_ORIGIN, TT } from "@/lib/site";
 import { PROJECTS } from "@/lib/company";
+import { SET_KEYS, tourPath } from "@/lib/tour3d";
 
 export const dynamic = "force-static";
 
@@ -20,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     TT,
     `${TT}/apartments`,
     ...APARTMENTS.map((a) => `${TT}/apartments/${a.slug}`),
+    ...SET_KEYS.map(tourPath),
     `${TT}/payment-plans`,
     `${TT}/lifestyle`,
     `${TT}/location`,

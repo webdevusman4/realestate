@@ -1,7 +1,7 @@
 # Ali's Twin Tower: 3D apartment tour (Type A, B, C)
 
 Pre-rendered dollhouse videos + 360° panoramas built entirely from code (Blender as a Python package, Cycles on the CPU).
-Nothing here is wired into the live website. The player lives in `test-page/` and is opened on its own.
+This folder holds the tools and the masters; the website uses what is in `public/tour3d/`. The player in `test-page/` can be opened on its own.
 
 ## What it makes
 - **Dollhouse** (roof off, furnished): for each type, one overview loop, and per room a zoom-in clip, a zoom-out clip (the zoom-in played backwards) and a gentle loop. Each clip ends on the exact first frame of the next.
@@ -25,6 +25,10 @@ Single views: `python build_apt.py a persp out.jpg bed1` (test view), `... a pan
 - `fix_black.py`: removes thin black shadow-acne arcs from the ceiling zone of panoramas (inpainting, ceiling only).
 - `step3/`: a few sample stills; `step2/`: grey layout checks against the plans; `test-page/media/`: the finished clips and panoramas (about 9 MB for all three types).
 
+- `walk/`: the filmed walk at eye level through Type A, B, C and over the rooftop (see `walk/README.md`). For it all three types were corrected against the printed plans (`check_sizes.py` measures them); the published dollhouse and 360 media are from before that.
+- `build_roof.py`, `garden.py`: the rooftop with the four outdoor areas (garden, padel court, jogging track, children's play area) and the plants. `check_roof.py` measures it, `roof_sheet.py` draws the sheet with the sizes.
+- `size_sheet.py`: picture of an apartment from above with the printed and the measured size in every room.
+
 ## Facts used vs assumptions
 Used as printed on the website / plans: room names, room sizes, number of bedrooms and baths, terrace and balcony, American kitchen, wooden flooring, false ceiling, wardrobes.
 
@@ -44,9 +48,9 @@ Playwright (Chromium) on desktop 1280×800 and iPhone 13 emulation: all three ty
 
 ## Not done / not tested
 - 1080p clips: renders are 1280×720 (plus a 480p copy for phones).
-- Walkthrough video (entrance, lounge, drawing, bedrooms, terrace): not made, as agreed it is only on request.
+- Walkthrough video and free walk: see `walk/`; on the website at `/alistwintower/apartments/3d-tour`.
 - Bathrooms, terrace and balcony have no 360 views.
-- Not integrated into the Next.js site and not measured with Lighthouse. Not tried on a real iPhone/Android, Safari or Firefox (autoplay and WebGL behaviour there is untested).
+- Not tried on a real iPhone/Android, Safari or Firefox (autoplay and WebGL behaviour there is untested).
 - Furniture is stylised (clean modern shapes), not photoreal; a few small leftovers remain (e.g. a thin dark line on a window jamb in one drawing-room view).
 
 ## Speed (added later)
