@@ -107,10 +107,37 @@ def slim(p):
     """smallest height of a flat shape given by its corners: 0 when they all lie on one line"""
     p = np.array(p); c = p - p.mean(0); return float(np.linalg.svd(c, compute_uv=False)[1])
 
+def flecks(a, rect, most=45, ratio=3.0):
+    """a ray of sun through a gap leaves one small bright dot on a wall, which looks like a fault: dots smaller than a hand get the light around them"""
+    import cv2; c = np.clip(np.log2(np.maximum(a.mean(2), 1e-5)) * 16 + 160, 0, 255).astype(np.uint8); n = 0
+    for x, y, w, h in rect:
+        if min(w, h) < 24: continue
+        t = np.ascontiguousarray(c[y:y + h, x:x + w]); more = t.astype(int) - (cv2.medianBlur(t, 31) if min(w, h) >= 31 else int(np.median(t))); m = (more > 11).astype(np.uint8)
+        if not m.any(): continue
+        k, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+        for j in range(1, k):
+            bx, by, bw, bh, size = st[j]; e = np.s_[max(0, by - 6):by + bh + 6, max(0, bx - 6):bx + bw + 6]; spot = lab[e] == j
+            if size > most or bx == 0 or by == 0 or bx + bw == w or by + bh == h or more[e][spot].max() < 16 * math.log2(ratio): continue
+            old = a[y:y + h, x:x + w][e]; spot = cv2.dilate(spot.astype(np.uint8), np.ones((5, 5), np.uint8)); old[:] = np.dstack([cv2.inpaint(np.ascontiguousarray(old[..., q]), spot, 3, cv2.INPAINT_TELEA) for q in range(3)]); n += 1
+    print("small bright dots taken out of the light:", n)
+
+def through_walls(P, M, mats, rects):
+    """which triangles stay: leaves of a pot plant that come out on the other side of a wall go"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    stay = np.ones(len(M) // 3, bool); t = np.nonzero(np.isin(M[::3], [i for i, m in enumerate(mats) if m["name"].startswith("leaf")]))[0]
+    if not len(t): return stay
+    p = P.reshape(-1, 3, 3)[t].reshape(-1, 3); k = np.unique(np.round(p * 2000).astype(int), axis=0, return_inverse=True)[1].reshape(-1, 3); n = k.max() + 1; g = connected_components(coo_matrix((np.ones(2 * len(k)), (np.r_[k[:, 0], k[:, 0]], np.r_[k[:, 1], k[:, 2]])), shape=(n, n)), directed=False)[1][k[:, 0]]; g3 = np.repeat(g, 3); x, y = p[:, 0] / FT, -p[:, 1] / FT; names = [r[0] for r in rects] + ["outside"]
+    def at(x, y, e):
+        q = np.full(len(x), len(rects))
+        for i, r in enumerate(rects): q[(x > r[1] + e) & (x < r[1] + r[3] - e) & (y > r[2] + e) & (y < r[2] + r[4] - e)] = i
+        return q
+    home, there = at(np.bincount(g3, weights=x) / np.bincount(g3), np.bincount(g3, weights=y) / np.bincount(g3), 0.0), at(x, y, 0.25); names = np.array(names); bad = np.unique(g3[(there < len(rects)) & (names[there] != names[home[g3]])]); stay[t[np.isin(g, bad)]] = False; print("leaves that stuck out of a wall:", len(bad)); return stay
+
 def main(lit, pieces, exr, key, out):
     bpy.ops.wm.open_mainfile(filepath=lit); scn = bpy.context.scene; mats, pics, P, N, L, U, M, S, H = [], {}, [], [], [], [], [], [], []
     z = np.load(pieces); rect, rows = z["rect"], int(z["rows"]); W = B.SIZE
     im = bpy.data.images.load(os.path.abspath(exr)); im.colorspace_settings.name = "Non-Color"; a = np.empty(W * rows * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(rows, W, 4)[..., :3].copy(); bpy.data.images.remove(im)
+    if not scn.get("sun"): flecks(a, rect)
     tall = (rows + 15) // 16 * 16; a = np.pad(a, ((0, tall - rows), (0, 0), (0, 0)), mode="edge"); who = np.zeros((tall, W), np.int32); step = np.full((len(rect) + 1, 2), 128.0); code = np.zeros((tall, W), np.float32); mean = a.mean(2)
     for i, (x, y, w, h) in enumerate(rect):
         t = mean[y:y + h, x:x + w]; who[y:y + h, x:x + w] = i + 1; top = min(float(t.max()), 24.0); k = math.ceil(12 * math.log2(max(top, 1e-3))); low = max(float(t.min()), top / 1024, 1e-4); n = min(255, max(6, math.ceil(k - 12 * math.log2(low)))); step[i + 1] = k + 128, n; code[y:y + h, x:x + w] = np.clip((12 * np.log2(np.maximum(t, 1e-6)) - (k - n)) / n, 0, 1)
@@ -120,7 +147,9 @@ def main(lit, pieces, exr, key, out):
         if o.type != "MESH" or name0(o) == "city" or o.get("keep") or not len(o.data.polygons): continue          # plants: plants.py
         base = len(mats); mats += [material(m, pics) for m in o.data.materials]; p, n, l, u, tm, hd = corners(o); H.append(np.repeat(hd, 3)); P.append(p); N.append(n); L.append(l); U.append(u); M.append(np.repeat(tm + base, 3)); l[:, 1] *= rows / tall; q = (np.clip(l[:, 1] * tall, 0, tall - 1).astype(int), np.clip(l[:, 0] * W, 0, W - 1).astype(int))
         k = who[q]; tri = k.reshape(-1, 3); S.append(step[np.repeat(np.median(tri, axis=1).astype(int), 3)] if o.name.startswith("home") else np.tile([[128.0, 12.0]], (len(l), 1)))
-    P, N, L, U, M, S, H = stitch(*(np.concatenate(v) for v in (P, N, L, U, M, S, H)), mats); n0 = len(P) // 3; P, good = tidy(P); good = np.repeat(good, 3); P, N, L, U, M, S, H = (v[good] for v in (P, N, L, U, M, S, H)); print(f"hair-thin triangles taken out: {n0 - len(P) // 3} of {n0}"); R = LAYOUTS[key]["rects"]; c = (P.reshape(-1, 3, 3).mean(1) + N.reshape(-1, 3, 3).mean(1) * 0.06) / FT; room = np.full(len(c), len(R))
+    P, N, L, U, M, S, H = stitch(*(np.concatenate(v) for v in (P, N, L, U, M, S, H)), mats); n0 = len(P) // 3; P, good = tidy(P); good = np.repeat(good, 3); P, N, L, U, M, S, H = (v[good] for v in (P, N, L, U, M, S, H)); print(f"hair-thin triangles taken out: {n0 - len(P) // 3} of {n0}"); R = LAYOUTS[key]["rects"]
+    if key != "roof": good = np.repeat(through_walls(P, M, mats, R), 3); P, N, L, U, M, S, H = (v[good] for v in (P, N, L, U, M, S, H))
+    c = (P.reshape(-1, 3, 3).mean(1) + N.reshape(-1, 3, 3).mean(1) * 0.06) / FT; room = np.full(len(c), len(R))
     cells = len(R) + 1; of = list(range(len(R))) + [0]                 # which all-round picture belongs to a room
     if key == "roof": x0, y0, e = -4.0, -12.0, 16.0; nx, ny = 11, 8; u, v = np.clip(((c[:, 0] - x0) / e).astype(int), 0, nx - 1), np.clip(((-c[:, 1] - y0) / e).astype(int), 0, ny - 1); room = v * nx + u; cells = nx * ny; of = [max([0] + [i for i, r in enumerate(R) if r[1] <= x0 + (q % nx + .5) * e <= r[1] + r[3] and r[2] <= y0 + (q // nx + .5) * e <= r[2] + r[4]]) for q in range(cells)]      # no rooms on the roof: squares of 16 ft, so that only what is in the picture is drawn
     else:
