@@ -1,0 +1,558 @@
+/* 3D tour page: the choices stand on the left, the film with its room buttons on the right, together on one screen. */
+.hero {
+  padding: calc(var(--header-h) + 16px) 0 clamp(20px, 2.4vw, 36px);
+  --screen: rgb(8 18 41);
+}
+/* Starts where the site's columns start; the film runs to the right edge of the window. */
+.heroIn {
+  display: grid;
+  grid-template-columns: minmax(0, clamp(290px, 25vw, 340px)) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 44px);
+  padding-left: max(24px, calc((100% - 1240px) / 2 + 24px));
+}
+
+/* ---------- Choices ---------- */
+.desk {
+  display: flex;
+  flex-direction: column;
+}
+.crumbs {
+  margin-bottom: 16px;
+}
+.title {
+  font-size: clamp(30px, 2.75vw, 38px);
+  font-weight: 740;
+  font-variation-settings: "wdth" 114;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+.sets {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 3px;
+  margin-top: 22px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--screen);
+}
+.sets a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 10px;
+  font: 620 14.5px/1 var(--font-head);
+  color: rgba(246, 242, 234, 0.74);
+  white-space: nowrap;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.sets a[aria-current] {
+  background: var(--gold-400);
+  color: var(--ink-900);
+}
+.about {
+  margin-top: 16px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+/* Film, walk, view from above */
+.ways {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.way {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 62px;
+  padding: 9px 18px;
+  border: 1px solid rgba(235, 203, 126, 0.3);
+  border-radius: var(--r-md);
+  background: rgba(8, 18, 41, 0.5);
+  color: var(--ivory);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s var(--ease);
+}
+.way svg {
+  flex: none;
+  color: var(--gold-300);
+}
+.way b {
+  display: block;
+  font: 660 17px/1.2 var(--font-head);
+  font-variation-settings: "wdth" 108;
+  letter-spacing: -0.01em;
+}
+.way small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: rgba(246, 242, 234, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+.way:active {
+  transform: scale(0.985);
+}
+.wayGold {
+  border-color: transparent;
+  background: linear-gradient(115deg, #c2913a, #e6c26d 45%, #cfa04a);
+  color: var(--ink-900);
+}
+.wayGold svg {
+  color: inherit;
+}
+.wayGold small {
+  color: #4a380e;
+}
+
+/* ---------- Film ---------- */
+.show {
+  align-self: start;
+  border-radius: 20px 0 0 20px;
+  overflow: hidden;
+}
+/* The film keeps its shape; on a low window it gives up a little at the top and bottom so that the room buttons stay in view. */
+.screen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: max(340px, calc(100svh - var(--header-h) - 96px));
+  background: var(--screen);
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.frame > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Above the shade behind the room's name: it has to stay easy to read. */
+.tag {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  top: 16px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: rgba(8, 18, 41, 0.72);
+  font-size: 13px;
+  line-height: 1.3;
+  color: #fff;
+}
+.foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 72px 20px 18px;
+  background: linear-gradient(transparent, rgba(8, 18, 41, 0.8));
+  pointer-events: none;
+}
+.where {
+  flex: 1;
+  min-width: 0;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(8, 18, 41, 0.6);
+}
+.where b {
+  display: block;
+  font: 680 clamp(21px, 2.2vw, 31px) / 1.1 var(--font-head);
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.02em;
+}
+.where span {
+  display: block;
+  margin-top: 5px;
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: #ece8de;
+  font-variant-numeric: tabular-nums;
+}
+.round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(8, 18, 41, 0.68);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.15s,
+    transform 0.15s var(--ease);
+}
+.round:active {
+  transform: scale(0.95);
+}
+.busy {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s 0.25s;
+}
+.busyOn {
+  opacity: 1;
+}
+.busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: var(--gold-400);
+  animation: run 1.1s ease-in-out infinite;
+}
+@keyframes run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.screen:fullscreen {
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+/* One strip of buttons under the film. The empty end keeps the last one clear of the WhatsApp button. */
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr)) 84px;
+  gap: 1px;
+  background: var(--navy-700);
+}
+.rooms::after {
+  content: "";
+  background: var(--navy-800);
+}
+.rooms button {
+  position: relative;
+  min-height: 70px;
+  padding: 12px 6px 11px 15px;
+  border: 0;
+  background: var(--navy-800);
+  color: var(--ivory);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.rooms b {
+  display: block;
+  font: 630 15px/1.2 var(--font-head);
+  font-variation-settings: "wdth" 106;
+}
+.rooms small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: rgba(246, 242, 234, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+.rooms button::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--gold-400);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+.rooms [aria-pressed="true"] {
+  background: var(--navy-700);
+}
+.rooms [aria-pressed="true"]::before {
+  transform: none;
+}
+.rooms button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- Pictures of all rooms ---------- */
+.pictures {
+  padding-bottom: clamp(24px, 3vw, 40px);
+}
+.plan {
+  margin-top: 18px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.cardPic {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 14px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--ivory-2);
+}
+.cardPic img {
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+.cardPic i {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(8, 18, 41, 0.76);
+  color: #fff;
+  transition: background-color 0.2s;
+}
+.card b {
+  display: block;
+  font: 660 19px/1.2 var(--font-head);
+  font-variation-settings: "wdth" 110;
+  letter-spacing: -0.01em;
+  color: var(--ink-900);
+}
+.card small {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--gold-700);
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  max-width: 78ch;
+  margin-top: 28px;
+  font-size: 14px;
+  color: var(--stone-500);
+}
+
+@media (hover: hover) {
+  .sets a:not([aria-current]):hover {
+    color: #fff;
+  }
+  .way:hover {
+    border-color: var(--gold-300);
+    background: rgba(27, 48, 104, 0.6);
+  }
+  .wayGold:hover {
+    background: linear-gradient(115deg, #cf9f48, #f1d58e 45%, #dbae58);
+  }
+  .round:hover {
+    background: var(--navy-800);
+  }
+  .rooms button:hover {
+    background: var(--navy-700);
+  }
+  .card:hover .cardPic img {
+    transform: scale(1.04);
+  }
+  .card:hover .cardPic i {
+    background: var(--gold-400);
+    color: var(--ink-900);
+  }
+}
+
+/* ---------- Laptop: everything on one screen ---------- */
+@media (min-width: 1000px) {
+  @media (min-height: 760px) {
+    /* The last choice ends level with the room buttons. */
+    .ways {
+      margin-top: auto;
+    }
+    .about {
+      margin-bottom: 20px;
+    }
+  }
+  @media (max-height: 700px) {
+    .about {
+      display: none;
+    }
+  }
+}
+@media (min-width: 1000px) and (max-width: 1420px) {
+  .rooms button {
+    padding: 12px 4px 11px 10px;
+  }
+  .rooms b {
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .rooms small {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ---------- Tablet and phone: one under the other ---------- */
+@media (max-width: 999px) {
+  .hero {
+    padding-bottom: 0;
+  }
+  .heroIn {
+    display: block;
+    padding: 0;
+  }
+  .desk {
+    padding: 0 24px 18px;
+  }
+  .about {
+    display: none;
+  }
+  .ways {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-top: 12px;
+  }
+  .show {
+    border-radius: 0;
+  }
+  .screen {
+    max-height: max(300px, calc(100svh - var(--header-h)));
+  }
+  .rooms {
+    grid-template-columns: repeat(var(--m), minmax(0, 1fr));
+  }
+  .rooms::after {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .hero {
+    padding-top: calc(var(--header-h) + 8px);
+  }
+  .desk {
+    padding: 0 16px 14px;
+  }
+  .crumbs {
+    margin-bottom: 8px;
+  }
+  .title {
+    font-size: clamp(27px, 7.6vw, 34px);
+  }
+  .sets {
+    margin-top: 12px;
+  }
+  .ways {
+    margin-top: 8px;
+  }
+  /* Three in a row: sign, name, and the short part of the line below. */
+  .way {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 74px;
+    padding: 8px 4px 7px;
+    text-align: center;
+  }
+  .way b {
+    font-size: 14.5px;
+    letter-spacing: -0.015em;
+  }
+  .way small {
+    margin-top: 1px;
+    font-size: 12.5px;
+  }
+  .way small span {
+    display: none;
+  }
+  .screen {
+    aspect-ratio: 4 / 3;
+  }
+  /* The name of the room stands at the top: at the bottom the site's own floating buttons would cover it. */
+  .tag {
+    left: auto;
+    right: 12px;
+    top: 12px;
+    padding: 5px 9px;
+    font-size: 12.5px;
+  }
+  .foot {
+    inset: 0;
+    padding: 13px 12px 12px 16px;
+    background: linear-gradient(rgba(8, 18, 41, 0.78), rgba(8, 18, 41, 0.34) 24%, transparent 42%);
+  }
+  .where {
+    align-self: flex-start;
+  }
+  .where span {
+    margin-top: 3px;
+    font-size: 14.5px;
+  }
+  .rooms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rooms button {
+    min-height: 62px;
+    padding-inline: 16px 8px;
+  }
+  .rooms button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  /* The pictures go sideways, the next one peeks in. */
+  .grid {
+    display: flex;
+    gap: 14px;
+    margin: 0 -16px;
+    padding: 0 16px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 16px;
+  }
+  .grid li {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  .grid::after {
+    content: "";
+    flex: 0 0 2px;
+  }
+}
+
+/* Call and WhatsApp, directly after the pictures */
+.book {
+  padding-top: 0;
+}
+.book > div > * {
+  margin-top: 0;
+}

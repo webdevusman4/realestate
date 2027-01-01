@@ -1,7 +1,7 @@
 # Filmed walk (footage, not a live 3D scene)
 
-The camera moves through the furnished apartments and over the rooftop at eye level, and the visitor watches. Played by `tour-player.js`, which is the owner's file and is used unchanged.
-**Nothing in this folder is used by the live website.** The finished clips are only on the test page (`test-page/`).
+The camera moves through the furnished apartments and over the rooftop at eye level, and the visitor watches. Played by `src/components/tour3d/tour-player.js`, which is the owner's file and is used unchanged.
+The finished clips are in `public/tour3d/film/<set>/` and are shown on `/alistwintower/apartments/3d-tour` (page: `src/components/tour3d/Tour3D.tsx`, names and sizes: `src/lib/tour3d.ts`). This folder only holds the tools.
 The same model as a place where visitors choose the way themselves: `free/` (see `free/README.md`).
 
 ## Sets
@@ -31,11 +31,12 @@ $PY $T/walk/bake.py film   work.blend light.exr lit.blend
 $PY $T/walk/make_clips.py holes  a lit.blend                           # any surface in the picture without light?
 PY=$PY $T/walk/render_all.sh a lit.blend frames                        # one process per core, about an hour (rooftop: almost three); can be stopped and started again
 $PY $T/walk/shutter.py roof lit.blend frames                           # rooftop only: distances for the film shutter, about a second per picture (env SHARE: several processes)
-$PY $T/walk/make_clips.py build  a frames test-page/media/type-a       # cuts, encodes, and compares every joint
-node walk/check_page.mjs type-a                                        # uses the test page like a visitor would (needs Playwright)
+$PY $T/walk/make_clips.py build  a frames public/tour3d/film/type-a    # cuts, encodes, and compares every joint
+node $T/walk/manifest.mjs                                              # tells the website: order, times, and a new version in every address
+node $T/walk/check_page.mjs http://localhost:3000 type-a               # uses the page like a visitor would (the website has to run; needs Playwright)
 ```
 The rooftop is larger: `TEXELS=6` for `bake.py charts`. `PANO_SAMPLES=32` for `render_all.sh` is enough in every set.
-A set appears on the test page when its name is in `READY` (`test-page/walk.js`).
+A new set also needs its names in `src/lib/tour3d.ts`.
 
 ## Files
 - `path.py`: the camera. Standing points, directions, times, the order of the film. Eye height 1.6 m, 24 mm lens, 30 frames a second, soft start and stop, turning speed limited. `bright` changes the exposure by place (darker on the way out to a sunny terrace, like a camera does; the whole rooftop is half a stop brighter); `wait` lets the camera turn before it starts to walk; `over` says which way round it turns.
@@ -45,7 +46,7 @@ A set appears on the test page when its name is in `READY` (`test-page/walk.js`)
 - `../size_sheet.py`: one picture per apartment for the owner: the furnished model from above with the printed and the measured size in every room. `../roof_sheet.py`: the same for the rooftop, marked as a proposal because there is no drawing.
 - `render.py`: lens, frames, wide pictures, cleaning of the reflections. `make_clips.py`: plan of all pictures, encoding, comparison of the joints.
 - `shutter.py`: the rooftop only. Sharp pictures of thousands of leaves and a wire mesh flicker and need several times the bytes, so what moves gets soft along its way, as in a film camera whose shutter is open for half of the time between two pictures. Worked out from the known camera movement and the distance of every point; at a standstill nothing changes.
-- `test-page/`: the page with the buttons. `serve.mjs`, `check_page.mjs`: local server and page test.
+- `manifest.mjs`: writes `src/lib/tour3d-media.json`, the website's list of the finished files. `check_page.mjs`: test of the page.
 - History of step 1 (rough film of 31 December 2026): `clips.py`, `make_rough.py`, `pathmap.py`, `run_rough.sh`, `step1/`. They belong to the earlier version of `path.py`.
 
 ## Why the joints match
@@ -63,7 +64,7 @@ The film is put together from the same walks, so only a few of its frames are it
 | Rooftop | 10 | 83 s | 29.7 / 10.2 MB | 0.98 MB | 37.1 / 36.8 dB |
 
 Joints: the last picture of a clip against the first picture of the next, read back from the finished files (from about 36 dB on nobody can see a difference). `check_page.mjs` passes for every set at desktop and phone size in Chromium; a real iPhone or Safari was not tested.
-The private preview page may hold 256 MB at most, all sets together are 302 MB. So its four desktop films are lighter copies (1600×900, crf 26, 46 MB instead of 83 MB); all other files there are the ones in this folder.
+All sets together are 302 MB.
 
 ## Sizes
 Rooms are built to the sizes printed on the plans (`check_sizes.py`: every room within 1.5 inches). Where the plan contradicts itself:

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
-/** Fades elements marked data-r into place the first time they scroll into view. */
+/** Fades elements marked data-r into place the first time they scroll into view. Starts again on every page: a menu link changes the page without reloading it. */
 export default function Reveal() {
+  const pathname = usePathname();
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-r]"));
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-r]:not([data-in])"));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
       els.forEach((el) => el.setAttribute("data-in", ""));
       return;
@@ -27,6 +29,6 @@ export default function Reveal() {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
   return null;
 }

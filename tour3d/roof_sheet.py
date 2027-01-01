@@ -16,7 +16,7 @@ if sys.argv[1] == "top":
     scn.render.film_transparent = True; r = scn.render; r.resolution_x, r.resolution_y = round((X1 - X0) * k), round((Y1 - Y0) * k); scn.view_settings.exposure += 0.45; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"; r.filepath = os.path.abspath(sys.argv[3]); bpy.ops.render.render(write_still=True); print("top", r.resolution_x, r.resolution_y); sys.exit()
 
 from PIL import Image, ImageDraw, ImageFont
-top, sizes, out = sys.argv[2:5]; txt = open(sizes).read(); FONT = HERE + "/walk/test-page/fonts/inter-latin-wght-normal.woff2"; NAVY, GOLD, INK, MUTE = (12, 26, 58), (221, 178, 90), (246, 242, 234), (180, 188, 208)
+top, sizes, out = sys.argv[2:5]; txt = open(sizes).read(); FONT = HERE + "/../src/app/fonts/inter-latin-wght-normal.woff2"; NAVY, GOLD, INK, MUTE = (12, 26, 58), (221, 178, 90), (246, 242, 234), (180, 188, 208)
 def font(size, weight=500):
     f = ImageFont.truetype(FONT, size)
     try: f.set_variation_by_axes([weight])

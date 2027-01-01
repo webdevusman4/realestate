@@ -1,0 +1,14 @@
+// node check_walls.mjs [SET ...] [--out FOLDER]   A visitor who runs around at random: is the way ever closer to something than his shoulders, and does he get into every room on foot? --out keeps the way he took.
+import fs from 'node:fs'; import { join } from 'node:path'; import { createRequire } from 'node:module'; import { ARGS, enginePage } from './engine_page.mjs'; const { chromium } = createRequire('/opt/')('playwright');
+const all = process.argv.slice(2), k = all.indexOf('--out'), out = k < 0 ? null : all.splice(k, 2)[1], sets = all.length ? all : ['type-a', 'type-b', 'type-c', 'rooftop'], b = await chromium.launch({ args: ARGS }); let bad = 0;
+const ok = (set, what, good, more = '') => { if (!good) bad++; console.log(`${good ? 'ok   ' : 'WRONG'} ${set}: ${what}${more ? '  ' + more : ''}`); };
+await Promise.all(sets.map(async (set) => {
+  const { page, close } = await enginePage(b, { width: 320, height: 200 }); const r = await page.evaluate(async (set) => {
+    const w = await self.open3d(set), f = w.S.floor, n = f.nx * f.ny, seen = new Uint8Array(n), FT = 0.3048, way = []; let min = 9, x = 7; const rnd = () => (x = (x * 48271) % 2147483647) / 2147483647;
+    const s = w.free(w.S.hub.x * FT, -w.S.hub.y * FT, 3); let [i, j] = w.cell(s[0], s[1]).map(Math.round); const q = [j * f.nx + i]; seen[q[0]] = 1; while (q.length) { const k = q.pop(); for (const d of [1, -1, f.nx, -f.nx]) if (!seen[k + d] && f.free[k + d] >= 0.2 * 200) { seen[k + d] = 1; q.push(k + d); } }
+    const rooms = {}; w.S.rooms.forEach((r, i) => { let got = 0; for (let k = 0; k < n; k++) if (f.room[k] === i + 1 && f.free[k] >= 40) got += seen[k]; rooms[r.id] = Math.max(rooms[r.id] || 0, got); });
+    for (let run = 0; run < 60; run++) { const k = (() => { for (;;) { const k = Math.floor(rnd() * n); if (seen[k]) return k; } })(); w.place((f.x0 + (k % f.nx) * f.step) * FT, -(f.y0 + Math.floor(k / f.nx) * f.step) * FT, 0, 0); let a = rnd() * 6.28; way.push([w.cam.x, w.cam.y, 1]); for (let t = 0; t < 700; t++) { if (rnd() < 0.03) a = rnd() * 6.28; a += (rnd() - 0.5) * 0.3; w.go(Math.sin(a) * 0.05, Math.cos(a) * 0.05); min = Math.min(min, w.room_(w.cam.x, w.cam.y)); if (t % 3 === 2) way.push([+w.cam.x.toFixed(3), +w.cam.y.toFixed(3), 0]); } }
+    return { min, rooms, way }; }, set); close();
+  ok(set, 'never closer to a wall or a piece of furniture than 18 cm', r.min > 0.18, `${r.min.toFixed(3)} m`); ok(set, `all ${Object.keys(r.rooms).length} places can be reached on foot`, Object.values(r.rooms).every((v) => v > 3), Object.entries(r.rooms).filter(([, v]) => v <= 3).map(([k]) => k).join(' '));
+  if (out) { fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(join(out, `way_${set}.json`), JSON.stringify(r.way)); }
+})); await b.close(); console.log(bad ? `${bad} WRONG` : 'WALLS OK'); process.exit(bad ? 1 : 0);

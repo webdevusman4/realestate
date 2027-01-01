@@ -3,9 +3,7 @@
 The furnished apartments and the rooftop as a 3D model in the browser. Visitors walk where they want at eye level (1.6 m), like in a game.
 A little map at the top shows one person: the place and the direction of the view, without a line behind. Two joysticks are on the screen (left: walk, right: look up, down and around).
 On a laptop the arrow keys, W A S D, dragging the picture, Page Up / Page Down (look up and down) and Shift (faster) work as well. A tap on the map opens it large, a tap on a room jumps there; the round button under it is full screen.
-**Nothing in this folder is used by the live website.** The page is only on a private preview page so far.
-
-`page/` is the finished page with all its files. Try it out: `npx serve tour3d/walk/free/page`, or any other small web server.
+On the website: the button "Walk yourself" on `/alistwintower/apartments/3d-tour`. The finished files are in `public/tour3d/walk/`, the engine is `src/components/tour3d/walk3d.js`, and the window around it (map, joysticks, keys) is `src/components/tour3d/FreeWalk.tsx`. This folder only holds the tools.
 
 | | download on a phone | on a laptop | triangles | floor to walk on |
 |---|---|---|---|---|
@@ -19,7 +17,7 @@ About 0.5 MB of it (wood, tiles, cloth) is shared and loads only once. "Floor to
 ## How it works
 - The light is worked out once in Blender for everything that can be seen from any place a visitor can reach (`../bake.py`, the same step as for the film) and stored on the surfaces. The browser only has to draw the model with it, so it looks like the film and still runs on phones.
 - On the rooftop only the light of the sky is stored; the sun shines live, with real shadows. Leaves get their light as in the film (`../../garden.py`); a twig right before the eyes shrinks away, or it would only be a dark patch.
-- Nothing heavy is loaded before "Start walking" is pressed, then only the set that is open. The button says how many MB. Phones get a smaller light picture and sky.
+- Nothing of it is loaded before "Walk yourself" is pressed, then only the set that is open. The button says how many MB. Phones get a smaller light picture and sky.
 - `walk3d.js` draws everything itself with WebGL 2, without any library. If the pictures come too slowly, it lowers the resolution by itself.
 - Walls and furniture stop the visitor: `floor.py` measures the distance to everything between 0.1 and 1.8 m height on a grid.
 - A phone that takes the picture away while another app is open gets it back at the same place.
@@ -27,9 +25,9 @@ About 0.5 MB of it (wood, tiles, cloth) is shared and loads only once. "Floor to
 
 ## How a set is made
 ```bash
-PY=/path/to/python-with-bpy; W=tour3d/walk; F=$W/free                  # bpy 5.3.1, numpy, scipy, pillow, pyoidn
-$PY $F/patterns.py page/media/common                                   # once: wood, tiles, cloth and so on as small grey pictures
-$PY $F/shots.py look lit.blend page/media/common/look.bin              # once: how the film turns light into screen colours
+PY=/path/to/python-with-bpy; W=tour3d/walk; F=$W/free; OUT=public/tour3d/walk    # bpy 5.3.1, numpy, scipy, pillow, pyoidn
+$PY $F/patterns.py $OUT/common                                         # once: wood, tiles, cloth and so on as small grey pictures
+$PY $F/shots.py look lit.blend $OUT/common/look.bin                    # once: how the film turns light into screen colours
 
 OPEN=1 $PY tour3d/build_apt.py a save a.blend                          # OPEN=1: bathroom doors stand open. Rooftop: OPEN=1 build_roof.py save roof.blend
 $PY $F/floor.py a.blend a a                                            # a_floor.npz, a_points.json. Rooftop: GAP=7.5
@@ -42,11 +40,11 @@ $PY $F/shots.py rooms lit.blend a a_floor.npz shots/rooms
 $PY $F/shots.py map   lit.blend a shots/map.png 20                     # rooftop: 9
 $PY $F/export.py lit.blend work_pieces.npz light.exr a geo.npz
 $PY $F/plants.py lit.blend plants.npz                                  # rooftop only
-$PY $F/pack.py geo.npz a_floor.npz shots a page/media/type-a           # rooftop: plants.npz at the end
-$PY $F/sizes.py page                                                   # sizes for the button and the progress bar
-node $F/check_walk.mjs page type-a                                     # like a visitor on a laptop and on a phone: keys, joysticks, map, jumps, walls, what is loaded when
-node $F/check_sees.mjs page type-a                                     # apartments only: rooms that are left out because nobody can see them really cannot be seen
-$PY $F/page_folder.py OUT page/media type-a type-b type-c rooftop      # a folder that can be put online as it is (some hosts refuse .bin files, so they become text)
+$PY $F/pack.py geo.npz a_floor.npz shots a $OUT/type-a                 # rooftop: plants.npz at the end
+node $W/manifest.mjs                                                   # tells the website: sizes for the button and the progress bar, and a new version in every address
+node $F/check_walls.mjs type-a                                         # nobody can walk through a wall, every room can be reached
+node $F/check_sees.mjs type-a                                          # apartments only: rooms that are left out because nobody can see them really cannot be seen
+node $F/check_walk.mjs http://localhost:3000 type-a                    # like a visitor on a laptop and on a phone: keys, joysticks, map, jumps, ways out, what is loaded when (the website has to run)
 ```
 Every script says at its top what its files mean.
 

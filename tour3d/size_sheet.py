@@ -7,7 +7,7 @@ One picture per apartment that shows the measured sizes: the furnished 3D model 
 import sys, os, re; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 from PIL import Image, ImageDraw, ImageFont
 from layouts import LAYOUTS
-key, top, sizes, out = sys.argv[1:5]; K = float(os.environ.get("PX", 32)); HERE = os.path.dirname(os.path.abspath(__file__)); FONT = HERE + "/walk/test-page/fonts/inter-latin-wght-normal.woff2"
+key, top, sizes, out = sys.argv[1:5]; K = float(os.environ.get("PX", 32)); HERE = os.path.dirname(os.path.abspath(__file__)); FONT = HERE + "/../src/app/fonts/inter-latin-wght-normal.woff2"
 NAMES = dict(living="Kitchen and dining", lounge="Lounge", drawing="Drawing room", bed="Bedroom", bed1="Bedroom 1", bed2="Bedroom 2", bed3="Bedroom 3", terrace="Terrace", balcony="Balcony", bath1="Bath 1", bath2="Bath 2", bath3="Bath 3", bath4="Bath 4")
 def font(size, weight=500):
     f = ImageFont.truetype(FONT, size)

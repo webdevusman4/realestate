@@ -13,6 +13,7 @@ import {
   Cctv,
   ChevronRight,
   CookingPot,
+  Footprints,
   Landmark,
   MapPin,
   Phone,
@@ -24,8 +25,22 @@ import {
 } from "lucide-react";
 import { AMENITIES, APARTMENTS, EXTRA_CHARGES, LIFESTYLE, PAYMENT_NOTES, TOWER_FAQ, TOWER_OFFICE, TT, TWIN_TOWER, rs, waLink, type Apartment } from "@/lib/site";
 import { PLANS, ROOM_PHOTOS, roomKind, type RoomKind } from "@/lib/plans";
+import { tourPath } from "@/lib/tour3d";
 import { WhatsAppLogo } from "./icons";
 import s from "./site.module.css";
+
+/** Ways to see one apartment type furnished: the 3D view from above and its part of the 3D tour page (film and free walk). */
+export function TourActions({ apt }: { apt: Apartment }) {
+  return (
+    <div className={s.tourAct}>
+      <TourButton type={apt.slug.slice(-1) as "a" | "b" | "c"} label={apt.type} />
+      <Link className={`${s.btn} ${s.btnGhostDark}`} href={tourPath(apt.slug)}>
+        <Footprints size={18} aria-hidden="true" />
+        Walk through
+      </Link>
+    </div>
+  );
+}
 
 /** Dark banner at the top of every inner page, with breadcrumbs. */
 export function PageHero({
@@ -37,6 +52,7 @@ export function PageHero({
   image,
   imagePos = "50% 50%",
   className,
+  children,
 }: {
   eyebrow: string;
   title: React.ReactNode;
@@ -48,6 +64,8 @@ export function PageHero({
   imagePos?: string;
   /** Extra class for the banner (the company site makes photo banners full screen on phones). */
   className?: string;
+  /** Buttons under the text. */
+  children?: React.ReactNode;
 }) {
   return (
     <section className={`${s.pageHero} ${variant === "tower" ? s.pageHeroTower : ""} ${image ? s.pageHeroImg : ""}${className ? ` ${className}` : ""}`}>
@@ -70,6 +88,7 @@ export function PageHero({
         <p className={`${s.eyebrow} ${s.eyebrowDark}`}>{eyebrow}</p>
         <h1 className={s.pageTitle}>{title}</h1>
         {text && <p className={s.lead}>{text}</p>}
+        {children && <div className={s.ctaRow}>{children}</div>}
       </div>
     </section>
   );
@@ -136,9 +155,7 @@ export function ApartmentCards() {
               Floor plan &amp; payment plan
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <div className={s.tourAct}>
-              <TourButton type={a.slug.slice(-1) as "a" | "b" | "c"} label={a.type} />
-            </div>
+            <TourActions apt={a} />
           </div>
         </article>
       ))}
