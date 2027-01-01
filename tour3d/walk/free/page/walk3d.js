@@ -248,11 +248,12 @@
 
     async load(progress = () => {}) {
       const { base, common, sizes = {} } = this.opt, s = this.small ? '-s' : '', got = {}; let done = 0;
-      const files = { scene: base + 'scene.json', model: base + 'model.bin', light: base + `light${s}.webp`, hue: base + 'hue.webp', sky: base + `sky${s}.webp`, rooms: base + 'rooms.webp', sheet: base + 'pictures.webp', look: common + 'look.bin' }; for (const p of PATTERNS) files['p_' + p] = common + p + '.webp'; if (sizes[base + 'plants.bin']) files.plants = base + 'plants.bin';
-      const total = Object.entries(files).reduce((t, [, u]) => t + (sizes[u] || 0), 0);
+      const files = { scene: base + 'scene.json', model: base + 'model.bin', light: base + `light${s}.webp`, hue: base + 'hue.webp', sky: base + `sky${s}.webp`, rooms: base + 'rooms.webp', sheet: base + 'pictures.webp', look: common + 'look.bin' }; for (const p of PATTERNS) files['p_' + p] = common + p + '.webp'; if (sizes[base + 'plants.bin'] || sizes[base + 'plants.bin.txt']) files.plants = base + 'plants.bin';
+      const total = Object.values(files).reduce((t, u) => t + (sizes[u + '.txt'] || sizes[u] || 0), 0);
       await Promise.all(Object.entries(files).map(async ([k, u]) => {
+        if (sizes[u + '.txt']) u += '.txt';                             // the same bytes as text, for hosts that only serve well-known kinds of files
         const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); const parts = []; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done: end, value } = await rd.read(); if (end) break; parts.push(value); done += value.length; if (total) progress(Math.min(0.97, done / total)); } } else parts.push(await r.arrayBuffer());
-        got[k] = new Blob(parts, { type: u.endsWith('.webp') ? 'image/webp' : '' });
+        got[k] = new Blob(parts, { type: u.endsWith('.webp') ? 'image/webp' : '' }); if (u.endsWith('.txt')) got[k] = new Blob([Uint8Array.from(atob(await got[k].text()), (c) => c.charCodeAt(0))]);
       }));
       this.S = JSON.parse(await got.scene.text()); this.got = got; await this.setup(); progress(1);
       const a = this.S.start; this.place(a.x * FT, -a.y * FT, a.h, -2.5); return this;
