@@ -1,8 +1,8 @@
-"""The page as a folder that can be put online as it is:  python page_folder.py OUT MEDIA SET...      (MEDIA holds common/ and the sets)
+"""The page as a folder that can be put online as it is:  python page_folder.py OUT MEDIA SET...      (MEDIA holds common/ and the sets, normally page/media)
 .bin files become text (base64), because some hosts only serve well-known kinds of files; walk3d.js reads both"""
 import sys, os, shutil, base64, subprocess; out, media, sets = sys.argv[1], sys.argv[2], sys.argv[3:]; here = os.path.dirname(os.path.abspath(__file__))
 if os.path.exists(out): raise SystemExit(out + " is there already")
-shutil.copytree(here + "/page", out)
+shutil.copytree(here + "/page", out, ignore=shutil.ignore_patterns("media"))
 for s in ["common", *sets]: shutil.copytree(f"{media}/{s}", f"{out}/media/{s}", copy_function=shutil.copyfile)
 for d, _, fs in os.walk(out + "/media"):
     for f in fs:

@@ -9,7 +9,7 @@
     'type-a': { name: 'Type A', about: 'Three bedrooms, a drawing room, lounge, kitchen, four baths and a terrace.', note: APARTMENT, rooms: { living: ['Kitchen and dining', "16'-5\" wide"], lounge: ['Lounge', "10' wide"], drawing: ['Drawing room', "14' × 14'"], bed1: ['Bedroom 1', "11'-6\" × 13'-4\""], bed2: ['Bedroom 2', "11'-6\" × 13'-4\""], bed3: ['Bedroom 3', "11'-6\" × 13'-4\""], bath1: ['Bath 1', "8' × 5'"], bath2: ['Bath 2', "8' × 5'"], bath3: ['Bath 3', "8' × 5'"], bath4: ['Bath 4', "5'-6\" × 7'"], balcony: ['Balcony', "8' × 3'"], terrace: ['Terrace', "9' × 11'-11\""] } },
     'type-b': { name: 'Type B', about: 'Two bedrooms, a drawing room, lounge, kitchen, three baths and a terrace.', note: APARTMENT, rooms: { living: ['Kitchen and dining', "16'-5\" × 11'-6\""], lounge: ['Lounge', ''], drawing: ['Drawing room', "12'-6\" × 14'"], bed1: ['Bedroom 1', "11'-6\" × 16'"], bed2: ['Bedroom 2', "11'-6\" × 16'"], bath1: ['Bath 1', ''], bath2: ['Bath 2', ''], bath3: ['Bath 3', ''], terrace: ['Terrace', "8'-7\" × 4'-1\""] } },
     'type-c': { name: 'Type C', about: 'One bedroom, a drawing room, lounge, kitchen, two baths and a terrace.', note: APARTMENT, rooms: { living: ['Kitchen, dining and TV lounge', "15' × 11'-6\""], lounge: ['Lounge', ''], drawing: ['Drawing room', "12'-4\" × 13'-6\""], bed: ['Bedroom', "11'-6\" × 16'"], bath1: ['Bath 1', ''], bath2: ['Bath 2', "7' × 7'"], terrace: ['Terrace', "5' × 5'-6\""] } },
-    rooftop: { name: 'Rooftop', about: "Garden, padel court, jogging track and children's play area on top of the two connected towers.", note: ROOF, rooms: { garden: ['Rooftop garden', ''], padel: ['Padel court', '10 × 20 m'], track: ['Jogging track', ''], play: ["Children's play area", ''] } },
+    rooftop: { name: 'Rooftop', about: "Garden, padel court, jogging track and children's play area on top of the two connected towers.", note: ROOF, speed: 1.35, rooms: { garden: ['Rooftop garden', ''], padel: ['Padel court', '10 × 20 m'], track: ['Jogging track', ''], play: ["Children's play area", ''] } },
   };
   let files = {}, key = '', walk = null, busy = false, turn = 0;
   const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700, SKIP = small ? /\/(light|sky)\.webp$/ : /\/(light|sky)-s\.webp$/;
@@ -26,7 +26,7 @@
   async function start() {
     if (busy) return; busy = true; const me = ++turn, s = SETS[key]; show('load'); $('bar').style.transform = 'scaleX(0)'; $('loadtext').textContent = 'Loading the rooms';
     try {
-      walk?.destroy(); walk = new Walk3D(stage, { base: `media/${key}/`, common: 'media/common/', sizes: files, small, ...self.WALK_OPTIONS });
+      walk?.destroy(); walk = new Walk3D(stage, { base: `media/${key}/`, common: 'media/common/', sizes: files, small, speed: s.speed, ...self.WALK_OPTIONS });
       await walk.load((p) => { $('bar').style.transform = `scaleX(${p})`; if (p >= 0.97) $('loadtext').textContent = 'Getting the rooms ready'; });
     } catch (e) { console.error(e); if (me === turn) trouble(/webgl/i.test(e.message) ? 'This browser cannot show the free walk. Please try it in a current Chrome, Edge, Safari or Firefox.' : 'The rooms could not be loaded. Please check the connection and press the button again.'); return; }
     if (me !== turn) return; busy = false; drawMap(); show('walk'); walk.on_('room', where).on_('move', person).on_('lost', () => trouble('The picture was stopped by the browser. Please start again.'));
