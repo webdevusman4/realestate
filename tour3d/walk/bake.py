@@ -142,21 +142,21 @@ def fill(c, ok):
 
 def clean(a, rect, pad=16, inside=None):
     """texels that lie inside a wall or under a rug: fill them from their neighbours, else dark lines show in the corners.
-    Then every piece is denoised on its own, with a mirrored border, so pieces do not bleed into each other"""
-    from scipy import ndimage as nd; S = 6144; o = np.argsort(-rect[:, 3], kind="stable"); at = np.zeros((len(rect), 2), int); x = y = row = 0
+    Then every piece is denoised on its own, with a mirrored border, so pieces do not bleed into each other. The drawn-out margin of a piece is left out and made again afterwards: its streaks look like real lines to the denoiser"""
+    from scipy import ndimage as nd; S = 6144; cut = lambda n: 3 if n > 12 else 2 if n > 7 else 0; o = np.argsort(-rect[:, 3], kind="stable"); at = np.zeros((len(rect), 2), int); x = y = row = 0
     for i in o:
         w, h = rect[i, 2:] + 2 * pad
         if x + w > S: x = 0; y += row; row = 0
         at[i] = x, y; x += w; row = max(row, h)
     big = np.zeros((y + row, S, 3), np.float32); dead = 0
     for (x0, y0, w, h), (x, y) in zip(rect, at):
-        c = a[y0:y0 + h, x0:x0 + w]; ok = c.max(2) > 2e-4
-        if inside is not None: ok2 = ok & (inside[y0:y0 + h, x0:x0 + w] < E("INSIDE", 0.2)); ok = ok2 if ok2.any() else ok
+        u, v = cut(w), cut(h); c = a[y0 + v:y0 + h - v, x0 + u:x0 + w - u]; ok = c.max(2) > 2e-4
+        if inside is not None: ok2 = ok & (inside[y0 + v:y0 + h - v, x0 + u:x0 + w - u] < E("INSIDE", 0.2)); ok = ok2 if ok2.any() else ok
         ok2 = nd.binary_erosion(ok, border_value=1) if min(w, h) > 5 else ok; ok = ok2 if ok2.any() else ok
         if not ok.all() and ok.any(): c = fill(c, ok); dead += (~ok).sum()
-        big[y:y + h + 2 * pad, x:x + w + 2 * pad] = np.pad(c, ((pad, pad), (pad, pad), (0, 0)), mode="symmetric")
+        big[y:y + h + 2 * pad, x:x + w + 2 * pad] = np.pad(c, ((pad + v,) * 2, (pad + u,) * 2, (0, 0)), mode="symmetric")
     big = oidn(big); out = np.zeros_like(a)
-    for (x0, y0, w, h), (x, y) in zip(rect, at): out[y0:y0 + h, x0:x0 + w] = big[y + pad:y + pad + h, x + pad:x + pad + w]
+    for (x0, y0, w, h), (x, y) in zip(rect, at): u, v = cut(w), cut(h); out[y0:y0 + h, x0:x0 + w] = np.pad(big[y + pad + v:y + pad + h - v, x + pad + u:x + pad + w - u], ((v, v), (u, u), (0, 0)), mode="edge")
     out[-6:, -6:] = np.median(out[::37, ::37][out[::37, ::37].max(2) > 0], axis=0); print(f"cleaned: {dead / 1e6:.2f} M hidden texels filled"); return out
 
 def save(a, path):

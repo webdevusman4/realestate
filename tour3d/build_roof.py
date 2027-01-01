@@ -144,6 +144,7 @@ def sheet(x0, y0, x1, y1, z0, z1, mat, name):
     for lp, t in zip(f.loops, ((0, z0 * FT), (L, z0 * FT), (L, z1 * FT), (0, z1 * FT))): lp[uv].uv = t
     o = S._new(name, bm, (0, 0, 0)); o.data.materials.append(mat); return o
 GATE = (45.35, 45.35 + 1.22 * M)                                   # way into the court beside the net post, y from / to: 1.22 m wide, 2.2 m high
+OPEN = bool(os.environ.get("OPEN"))                                # free walk: a second way in on the other side of the net, so that both halves of the court can be reached on foot
 def padel():
     x0, y0, x1, y1 = COURT; c = 45.0; h3, h4, h2 = 3 * M, 4 * M, 2 * M; flat(rect(x0 - .35, y0 - .35, x1 + .35, y1 + .35), .05, S.principled("kerb", (0.62, 0.56, 0.47), 0.7)); flat(rect(x0, y0, x1, y1), .07, TURF()); w = .05 * M / 2 + .02; z = .082
     for s in (-1, 1): y = c + s * 6.95 * M; flat(rect(x0, y - w, x1, y + w), z, LINE())
@@ -165,10 +166,10 @@ def padel():
         for e in (-1, 1):
             ye = c + e * 10 * M; a, b, d = ye, ye - e * 2 * M, ye - e * 4 * M; pane(x, min(a, b) + .14, x, max(a, b) - .14, h3); net(x, min(a, b), x, max(a, b), h3, h4); pane(x, min(b, d) + .14, x, max(b, d) - .14, h2); net(x, min(b, d), x, max(b, d), h2, h3); post(x + s * .15, b, h4); post(x + s * .15, d, h3); bar(x + s * .15, a, x + s * .15, b, h4); bar(x + s * .15, b, x + s * .15, d, h2 + .04)
             q = [d, d - e * 2 * M, d - e * 4 * M, c]; [post(x + s * .15, y, h3) for y in q[1:]]
-            open_ = s > 0 and e > 0
-            if open_: net(x, GATE[1], x, d, .12, h3); net(x, c, x, GATE[1], 7.3, h3); post(x + s * .15, GATE[1], h3); bar(x + s * .15, c, x + s * .15, GATE[1], 7.3)
+            open_ = s > 0 and (e > 0 or OPEN)
+            if open_: g = c + e * (GATE[1] - c); net(x, min(g, d), x, max(g, d), .12, h3); net(x, min(c, g), x, max(c, g), 7.3, h3); post(x + s * .15, g, h3); bar(x + s * .15, min(c, g), x + s * .15, max(c, g), 7.3)
             else: net(x, min(d, c), x, max(d, c), .12, h3)
-        bar(x + s * .15, c - 8 * M, x + s * .15, c + 8 * M, h3); bar(x + s * .15, c - 6 * M, x + s * .15, c, .2)
+        bar(x + s * .15, c - 8 * M, x + s * .15, c + 8 * M, h3); bar(x + s * .15, c - 6 * M, x + s * .15, 2 * c - GATE[1] if OPEN and s > 0 else c, .2)
     for x, s in ((x0, -1), (x1, 1)):                                # four lamp masts, 6 m
         for e in (-1, 1):
             y = c + e * 6 * M; rbox(x + s * .45 - .14, x + s * .45 + .14, y - .14, y + .14, 0, 6 * M, POST(), .02, "mast"); rbox(x + s * .45 - (1.1 if s > 0 else -.2), x + s * .45 + (.2 if s > 0 else 1.1) * 1, y - 1.3, y + 1.3, 6 * M, 6 * M + .16, POST(), .02, "lamp")

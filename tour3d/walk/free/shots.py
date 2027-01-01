@@ -45,6 +45,7 @@ def rooms(src, key, floor, out):
 def map_(src, key, out, k):
     k = float(k); scn, co = open_(src); L = LAYOUTS[key]["rects"]; x0, x1 = min(r[1] for r in L) - 1, max(r[1] + r[3] for r in L) + 1; y0, y1 = min(r[2] for r in L) - 1, max(r[2] + r[4] for r in L) + 1; c = co.data; c.type = "ORTHO"; c.ortho_scale = max(x1 - x0, y1 - y0) * FT; c.clip_start = 5 - 6.6 * FT; co.location = ((x0 + x1) / 2 * FT, -(y0 + y1) / 2 * FT, 5)
     scn.render.resolution_x, scn.render.resolution_y = round((x1 - x0) * k), round((y1 - y0) * k); scn.cycles.samples = 24; scn.view_settings.exposure = -0.3; scn.view_settings.view_transform = "AgX"; scn.view_settings.look = "AgX - Base Contrast"; scn.render.film_transparent = True; s = scn.render.image_settings; s.file_format = "PNG"; s.color_mode = "RGBA"; s.color_depth = "8"; scn.render.filepath = os.path.abspath(out)
+    if key == "roof": c.clip_start = 0.1; co.location = ((x0 + x1) / 2 * FT, -(y0 + y1) / 2 * FT, 80); scn.view_settings.exposure = 0.0; scn.cycles.samples = 32
     for o in scn.objects:
         if o.name.startswith(("city", "dlglow")): o.hide_render = o.name.startswith("city"); o.visible_camera = False
     bpy.ops.render.render(write_still=True); json.dump(dict(x0=x0, y0=y0, k=k, w=scn.render.resolution_x, h=scn.render.resolution_y), open(out + ".json", "w")); print("map", x0, y0, k)

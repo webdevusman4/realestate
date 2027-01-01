@@ -10,7 +10,8 @@ import numpy as np, bpy, math
 import bake as B
 from layouts import LAYOUTS
 FT = 0.3048
-KINDS = dict(plain=0, wood=1, plank=2, tile=3, check=4, brick=5, cloth=6, spots=7, picture=8, glow=9, shade=10, mirror=11, glass=12, walltile=13)
+KINDS = dict(plain=0, wood=1, plank=2, tile=3, check=4, brick=5, cloth=6, spots=7, picture=8, glow=9, shade=10, mirror=11, glass=12, speckle=13, pavers=14, sail=15, wire=16)
+GRAINY = ("track", "courtturf", "lawn", "soilbed", "renderwhite", "rendersand", "concrete")
 get = B.get; name0 = B.name0
 
 def ramp(m):
@@ -26,12 +27,17 @@ def material(m, pics):
     s = next((v for q, v in B.SHINE.items() if nm.startswith(q)), None)
     if s: d.update(f0=s[0], rough=s[1], metal=int(nm in B.METAL))
     if nm == "railglass": return dict(d, kind="glass")
+    if nm in ("mesh", "netmesh"): n = [x for x in m.node_tree.nodes if x.type == "MATH"]; pitch = 2 * next(x for x in n if x.operation == "PINGPONG").inputs[1].default_value; thick = next(x for x in n if x.operation == "MAXIMUM" and not x.inputs[1].is_linked and 0.001 < x.inputs[1].default_value < 0.02).inputs[1].default_value; c = tuple(next(x for x in m.node_tree.nodes if x.type == "EMISSION").inputs[0].default_value[:3]); return dict(d, kind="wire", c1=c, c2=c, p=(pitch, thick, 0, 0))
     if nm == "mirror": return dict(d, kind="mirror", c1=tuple(b.inputs["Base Color"].default_value[:3]))
     if nm in ("dlglow", "cove", "undercab"): return dict(d, kind="glow", c1=tuple(b.inputs["Emission Color"].default_value[:3]), glow=6.0 if nm == "dlglow" else 12.0 if nm == "cove" else float(b.inputs["Emission Strength"].default_value))
     if nm == "lampglow": r = ramp(m); return dict(d, kind="shade", c1=r[0][1], c2=r[1][1], glow=5.0)
     c = b.inputs["Base Color"]
+    if nm.startswith("sailcloth"): v = tuple(c.default_value[:3]); return dict(d, kind="sail", c1=v, c2=v, p=(0.55, 0, 0, 0))
     if not c.is_linked: v = tuple(c.default_value[:3]); return dict(d, c1=v, c2=v)
     types = [n.type for n in m.node_tree.nodes]
+    if nm == "paving": r = node(m, "TEX_BRICK"); return dict(d, kind="pavers", c1=tuple(r.inputs["Color1"].default_value[:3]), c2=tuple(r.inputs["Color2"].default_value[:3]), p=tuple(r.inputs[q].default_value for q in ("Brick Width", "Row Height", "Mortar Size")) + (r.offset,))
+    if nm in GRAINY or nm.startswith("rubber"):                     # rubber, turf, plaster: fine grain, and large soft patches on top
+        r = [n for n in m.node_tree.nodes if n.type == "VALTORGB"]; fine = next(x for x in r if abs(x.color_ramp.elements[0].position - 0.34) < 1e-3).color_ramp.elements; big = [x.color_ramp.elements for x in r if abs(x.color_ramp.elements[0].position - 0.30) < 1e-3]; sc = max(x.inputs["Scale"].default_value for x in m.node_tree.nodes if x.type == "TEX_NOISE"); return dict(d, kind="speckle", c1=tuple(fine[1].color[:3]), c2=tuple(fine[0].color[:3]), p=(sc, 1 - big[0][0].color[0] if big else 0.0, float(nm == "lawn"), 0))
     img = [n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and not n.image.name.startswith("light") and n.image.size[0] < 4000 and n.image.name != "lm"]
     if img:
         i = img[0].image; a = np.empty(i.size[0] * i.size[1] * 4, np.float32); i.pixels.foreach_get(a); pics[nm] = (np.clip(a.reshape(i.size[1], i.size[0], 4)[::-1, :, :3], 0, 1) * 255 + 0.5).astype(np.uint8); return dict(d, kind="picture", pic=nm)
@@ -71,7 +77,7 @@ def tidy(P, limit=0.002, size=0.0028):
         if ((h - l) ** 2).sum() < size ** 2: up[b] = a; lo[a], hi[a], n[a] = l, h, n.get(a, 1) + n.get(b, 1)
     r = np.array([top(i) for i in range(len(u))]); w = np.zeros((len(u), 3)); np.add.at(w, r, u); c = np.bincount(r, minlength=len(u)); q = (w[r] / c[r][:, None])[k].astype(np.float32); t = r[k].reshape(-1, 3); flat = (t[:, 0] == t[:, 1]) | (t[:, 1] == t[:, 2]) | (t[:, 2] == t[:, 0]); return q, ~flat
 
-FLAT = ("paint", "ceiling", "porcelain", "oak", "oakpale", "stone", "bathtile", "facade", "cove", "skirting", "kerb")
+FLAT = ("paint", "ceiling", "porcelain", "oak", "oakpale", "stone", "bathtile", "facade", "cove", "skirting", "kerb", "paving", "renderwhite", "rendersand")
 def stitch(P, N, L, U, M, S, H, mats):
     """a corner of one triangle in the middle of the side of another: there a picture point can fall between the two and the room behind shines through. Such a side gets a corner at the same place"""
     from scipy.spatial import cKDTree
@@ -111,12 +117,15 @@ def main(lit, pieces, exr, key, out):
     c = a.reshape(tall // 2, 2, W // 2, 2, 3).sum((1, 3)); c = np.where(c.sum(2, keepdims=True) > 1e-6, c, 1.0); c /= c.sum(2, keepdims=True); hue = np.clip((np.concatenate([c[..., 0], c[..., 2]]) - 0.1) * 2, 0, 1)      # share of red, below it share of blue, half the size
     step[0] = 128, 12; med = float(np.median(mean[mean > 0])); print(f"light picture {W} x {tall}, {len(rect)} pieces, middle {med:.3f}, brightest {a.max():.1f}, range of the pieces {np.median(step[1:, 1]) / 12:.1f} stops, largest {step[:, 1].max() / 12:.1f}")
     for o in scn.objects:
-        if o.type != "MESH" or name0(o) == "city" or not len(o.data.polygons): continue
+        if o.type != "MESH" or name0(o) == "city" or o.get("keep") or not len(o.data.polygons): continue          # plants: plants.py
         base = len(mats); mats += [material(m, pics) for m in o.data.materials]; p, n, l, u, tm, hd = corners(o); H.append(np.repeat(hd, 3)); P.append(p); N.append(n); L.append(l); U.append(u); M.append(np.repeat(tm + base, 3)); l[:, 1] *= rows / tall; q = (np.clip(l[:, 1] * tall, 0, tall - 1).astype(int), np.clip(l[:, 0] * W, 0, W - 1).astype(int))
         k = who[q]; tri = k.reshape(-1, 3); S.append(step[np.repeat(np.median(tri, axis=1).astype(int), 3)] if o.name.startswith("home") else np.tile([[128.0, 12.0]], (len(l), 1)))
     P, N, L, U, M, S, H = stitch(*(np.concatenate(v) for v in (P, N, L, U, M, S, H)), mats); n0 = len(P) // 3; P, good = tidy(P); good = np.repeat(good, 3); P, N, L, U, M, S, H = (v[good] for v in (P, N, L, U, M, S, H)); print(f"hair-thin triangles taken out: {n0 - len(P) // 3} of {n0}"); R = LAYOUTS[key]["rects"]; c = (P.reshape(-1, 3, 3).mean(1) + N.reshape(-1, 3, 3).mean(1) * 0.06) / FT; room = np.full(len(c), len(R))
-    for i, r in enumerate(R): room[(c[:, 0] >= r[1]) & (c[:, 0] <= r[1] + r[3]) & (-c[:, 1] >= r[2]) & (-c[:, 1] <= r[2] + r[4])] = i
-    print("closed bodies, sheets, never seen:", np.bincount(H[::3].astype(int), minlength=3)); print("triangles", len(c), "materials", len(mats), {k: sum(m["kind"] == k for m in mats) for k in {m["kind"] for m in mats}}); print("triangles per room", {(R + [("outside",)])[i][0]: int((room == i).sum()) for i in range(len(R) + 1)})
-    np.savez(out, P=P, N=N, L=L, U=U, M=M.astype(np.int32), S=S.astype(np.int32), H=H[::3].astype(np.int32), room=room, light=(code * 255 + 0.5).astype(np.uint8), hue=(hue * 255 + 0.5).astype(np.uint8), mats=json.dumps(mats), **{"pic_" + k: v for k, v in pics.items()})
+    cells = len(R) + 1; of = list(range(len(R))) + [0]                 # which all-round picture belongs to a room
+    if key == "roof": x0, y0, e = -4.0, -12.0, 16.0; nx, ny = 11, 8; u, v = np.clip(((c[:, 0] - x0) / e).astype(int), 0, nx - 1), np.clip(((-c[:, 1] - y0) / e).astype(int), 0, ny - 1); room = v * nx + u; cells = nx * ny; of = [max([0] + [i for i, r in enumerate(R) if r[1] <= x0 + (q % nx + .5) * e <= r[1] + r[3] and r[2] <= y0 + (q // nx + .5) * e <= r[2] + r[4]]) for q in range(cells)]      # no rooms on the roof: squares of 16 ft, so that only what is in the picture is drawn
+    else:
+        for i, r in enumerate(R): room[(c[:, 0] >= r[1]) & (c[:, 0] <= r[1] + r[3]) & (-c[:, 1] >= r[2]) & (-c[:, 1] <= r[2] + r[4])] = i
+    print("closed bodies, sheets, never seen:", np.bincount(H[::3].astype(int), minlength=3)); print("triangles", len(c), "materials", len(mats), {k: sum(m["kind"] == k for m in mats) for k in {m["kind"] for m in mats}}); key == "roof" or print("triangles per room", {(R + [("outside",)])[i][0]: int((room == i).sum()) for i in range(len(R) + 1)})
+    np.savez(out, P=P, N=N, L=L, U=U, M=M.astype(np.int32), S=S.astype(np.int32), H=H[::3].astype(np.int32), room=room, cells=cells, of=of, light=(code * 255 + 0.5).astype(np.uint8), hue=(hue * 255 + 0.5).astype(np.uint8), mats=json.dumps(mats), **{"pic_" + k: v for k, v in pics.items()})
 
 if __name__ == "__main__": main(*sys.argv[1:6])

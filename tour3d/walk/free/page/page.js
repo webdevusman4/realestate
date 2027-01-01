@@ -50,10 +50,8 @@
     $('labels').replaceChildren(...rooms.map((r) => { const b = button(r), [x, y] = r.at || [r.x + r.w / 2, r.y + r.h / 2]; b.style.left = `${(x - m.x0) * m.k / m.w * 100}%`; b.style.top = `${(y - m.y0) * m.k / m.h * 100}%`; return b; }));
     $('list').replaceChildren(...Object.keys(SETS[key].rooms).map((id) => rooms.find((r) => r.id === id)).filter(Boolean).map(button));
   }
-  /** jump to a room from the large map: as near to its middle as one can stand, looking at the middle */
-  function go(r) {
-    const [u, v] = r.at || [r.x + r.w / 2, r.y + r.h / 2], x = u * FT, y = -v * FT, p = walk.free(x, y, 4); if (p) { const c = walk.cam; let h = c.h; const back = [r.x + r.w / 2 - p[0] / FT, r.y + r.h / 2 + p[1] / FT]; if (Math.hypot(...back) > 1.5) h = Math.atan2(back[0], -back[1]) * 180 / Math.PI; walk.place(p[0], p[1], h, -2); } openMap(false);
-  }
+  /** jump to a room from the large map: to the place where one sees most of it */
+  function go(r) { const q = r.stand || [r.x + r.w / 2, r.y + r.h / 2, walk.cam.h, -4], p = walk.free(q[0] * FT, -q[1] * FT, 4); if (p) walk.place(p[0], p[1], q[2], q[3]); openMap(false); }
   function openMap(on) { $('map').classList.toggle('big', on); $('grow').setAttribute('aria-expanded', String(on)); $('grow').setAttribute('aria-label', on ? 'Close the map' : 'Open the map'); if (walk) person(walk.cam); }
 
   // ------------------------------------------------ joysticks: drag the knob, or press an arrow
