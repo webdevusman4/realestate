@@ -28,7 +28,7 @@ async function visit(who, o) {
   ok(who, `map: every room can be opened (${names.length})`, names.length > 2 && !wrong.length, wrong.join(', '));
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(who, 'nothing wider than the screen', wide <= 0); await p.click('#back'); await p.waitForTimeout(200); ok(who, 'back button leads to the start', await p.isVisible('#go')); ok(who, 'no errors', !errors.length, errors.slice(0, 3).join(' | ')); await c.close();
 }
-async function walls() {                                                 // a visitor who runs around at random: is the way he leaves ever closer to something than his shoulders, does he get everywhere on foot
+async function walls() {                                                 // a visitor who runs around at random: is the way ever closer to something than his shoulders, does he get everywhere on foot
   const p = await b.newPage({ viewport: { width: 320, height: 200 } }); await p.goto(`http://localhost:${srv.address().port}/`); const r = await p.evaluate(async (set) => {
     const w = new Walk3D(document.getElementById('stage'), { sizes: await (await fetch('media/files.json')).json(), base: `media/${set}/`, common: 'media/common/', small: true, fixed: true }); await w.load(); const f = w.S.floor, n = f.nx * f.ny, seen = new Uint8Array(n), FT = 0.3048, way = []; let min = 9, x = 7; const rnd = () => (x = (x * 48271) % 2147483647) / 2147483647;
     const s = w.free(w.S.hub.x * FT, -w.S.hub.y * FT, 3); let [i, j] = w.cell(s[0], s[1]).map(Math.round); const q = [j * f.nx + i]; seen[q[0]] = 1; while (q.length) { const k = q.pop(); for (const d of [1, -1, f.nx, -f.nx]) if (!seen[k + d] && f.free[k + d] >= 0.2 * 200) { seen[k + d] = 1; q.push(k + d); } }

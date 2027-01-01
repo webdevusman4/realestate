@@ -1,18 +1,29 @@
-# Free walk (the visitor walks by himself)
+# Free walk (visitors choose the way themselves)
 
-The furnished apartments and the rooftop as a 3D model in the browser. The visitor walks where he wants at eye level (1.6 m), like in a game.
-A little map at the top shows one person, where he stands and where he looks; no line behind him. Two joysticks are on the screen (left: walk, right: look up, down and around).
+The furnished apartments and the rooftop as a 3D model in the browser. Visitors walk where they want at eye level (1.6 m), like in a game.
+A little map at the top shows one person: the place and the direction of the view, without a line behind. Two joysticks are on the screen (left: walk, right: look up, down and around).
 On a laptop the arrow keys, W A S D, dragging the picture, Page Up / Page Down (look up and down) and Shift (faster) work as well. A tap on the map opens it large, a tap on a room jumps there; the round button under it is full screen.
 **Nothing in this folder is used by the live website.** The page is only on a private preview page so far.
 
 `page/` is the finished page with all its files. Try it out: `npx serve tour3d/walk/free/page`, or any other small web server.
 
+| | download on a phone | on a laptop | triangles | floor to walk on |
+|---|---|---|---|---|
+| Type A | 5.0 MB | 6.1 MB | 370,000 | 35.7 m² |
+| Type B | 4.1 MB | 5.1 MB | 299,000 | 24.2 m² |
+| Type C | 3.6 MB | 4.5 MB | 217,000 | 18.3 m² |
+| Rooftop | 4.5 MB | 5.1 MB | 87,000 and 2,276 plants | 988 m² |
+
+About 0.5 MB of it (wood, tiles, cloth) is shared and loads only once. "Floor to walk on" is what is left between the furniture.
+
 ## How it works
 - The light is worked out once in Blender for everything that can be seen from any place a visitor can reach (`../bake.py`, the same step as for the film) and stored on the surfaces. The browser only has to draw the model with it, so it looks like the film and still runs on phones.
-- On the rooftop only the light of the sky is stored; the sun shines live, with real shadows. Leaves get their light as in the film (`../../garden.py`).
+- On the rooftop only the light of the sky is stored; the sun shines live, with real shadows. Leaves get their light as in the film (`../../garden.py`); a twig right before the eyes shrinks away, or it would only be a dark patch.
 - Nothing heavy is loaded before "Start walking" is pressed, then only the set that is open. The button says how many MB. Phones get a smaller light picture and sky.
 - `walk3d.js` draws everything itself with WebGL 2, without any library. If the pictures come too slowly, it lowers the resolution by itself.
 - Walls and furniture stop the visitor: `floor.py` measures the distance to everything between 0.1 and 1.8 m height on a grid.
+- A phone that takes the picture away while another app is open gets it back at the same place.
+- `export.py` also tidies up what would catch the eye from close by: stray bright dots in the light, leaves that come through a wall, faces that end exactly in a visible surface.
 
 ## How a set is made
 ```bash
@@ -35,7 +46,7 @@ $PY $F/pack.py geo.npz a_floor.npz shots a page/media/type-a           # rooftop
 $PY $F/sizes.py page                                                   # sizes for the button and the progress bar
 node $F/check_walk.mjs page type-a                                     # like a visitor on a laptop and on a phone: keys, joysticks, map, jumps, walls, what is loaded when
 node $F/check_sees.mjs page type-a                                     # apartments only: rooms that are left out because nobody can see them really cannot be seen
-$PY $F/page_folder.py OUT page/media type-a type-b                     # a folder that can be put online as it is (some hosts refuse .bin files, so they become text)
+$PY $F/page_folder.py OUT page/media type-a type-b type-c rooftop      # a folder that can be put online as it is (some hosts refuse .bin files, so they become text)
 ```
 Every script says at its top what its files mean.
 

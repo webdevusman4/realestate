@@ -40,7 +40,7 @@
   const nameOf = (r) => (r && SETS[key].rooms[r.id]) || null;
   function where(r) { const n = nameOf(r) || (SETS[key].rest && [SETS[key].rest, '']); if (!n) return; const [b, s] = $('where').children; b.textContent = n[0]; s.textContent = n[1]; }
   let lx = 0, ly = 0, gait = 0;
-  /** the little person on the map: stands where the visitor is, the light cone shows where he looks. No line behind him */
+  /** the little person on the map: stands where the visitor is, the light cone shows the direction of the view. No line behind */
   function person(c) {
     const m = walk.S.map, x = (c.x / FT - m.x0) * m.k / m.w, y = (-c.y / FT - m.y0) * m.k / m.h; $('me').style.transform = `translate(${x * $('plan').clientWidth}px,${y * $('plan').clientHeight}px)`; $('eye').setAttribute('transform', `rotate(${c.h})`);
     const d = Math.hypot(c.x - lx, c.y - ly); lx = c.x; ly = c.y; if (d > 0.5) return; gait = d > 1e-4 ? gait + d * 5 : 0; const a = Math.sin(gait) * 4; $('leg1').setAttribute('d', `M-4-20V${-1 - Math.max(0, a)}`); $('leg2').setAttribute('d', `M4-20V${-1 - Math.max(0, -a)}`);

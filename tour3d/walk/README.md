@@ -2,7 +2,7 @@
 
 The camera moves through the furnished apartments and over the rooftop at eye level, and the visitor watches. Played by `tour-player.js`, which is the owner's file and is used unchanged.
 **Nothing in this folder is used by the live website.** The finished clips are only on the test page (`test-page/`).
-The same model as a place where the visitor walks by himself: `free/` (see `free/README.md`).
+The same model as a place where visitors choose the way themselves: `free/` (see `free/README.md`).
 
 ## Sets
 | set | places (first one = where the visitor starts) | film |

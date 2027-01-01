@@ -155,6 +155,9 @@
   uniform mat4 uVP; uniform vec4 uLo; uniform vec3 uCam, uAmb; uniform vec2 uRow; uniform float uFlat, uFloorZ; out vec3 vCol; out vec4 vBark;
   void main() {
     float big = 1.0; vec3 st = aStep * uLo.w / 65535.0; if (gl_VertexID >= int(uRow.x)) { float turn = float((gl_VertexID - int(uRow.x)) >> 2) / uRow.y; big = clamp((iFew.x - turn) / (0.2 * iFew.x), 0.0, 1.0) * iFew.y; } st *= uFlat > 0.5 ? vec3(big, big, min(big, 1.0)) : vec3(big);
+#ifndef DEPTH
+    if (uFlat < 0.5 && gl_VertexID >= int(uRow.x)) { vec3 f = aFoot * uLo.w + uLo.xyz; f = vec3(dot(f.xy, iTurn.xz), dot(f.xy, iTurn.yw), f.z * iAt.w) + iAt.xyz; if (f.z > uCam.z - 0.3) st *= smoothstep(0.5, 1.3, distance(f, uCam)); }      // a twig right before the eyes would only be a dark patch: its leaves shrink away
+#endif
     vec3 q = aFoot * uLo.w + uLo.xyz + st; vec3 p = vec3(dot(q.xy, iTurn.xz), dot(q.xy, iTurn.yw), q.z * iAt.w) + iAt.xyz; gl_Position = uVP * vec4(p, 1.0);
 #ifndef DEPTH
     vec3 n = vec3(aNor, 1.0 - abs(aNor.x) - abs(aNor.y)); float t = max(-n.z, 0.0); n.xy += vec2(n.x >= 0.0 ? -t : t, n.y >= 0.0 ? -t : t); n = normalize(vec3(dot(n.xy, iTurn.xz), dot(n.xy, iTurn.yw), n.z));
