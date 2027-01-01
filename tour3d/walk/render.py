@@ -38,7 +38,8 @@ def setup(blend, final=False):
     scn.render.engine = "CYCLES"; c.device = "CPU"; c.samples = E("SAMPLES", 8 if final else 16); c.use_denoising = not final; c.caustics_reflective = c.caustics_refractive = False; c.glossy_bounces = 2
     scn.render.resolution_x, scn.render.resolution_y, scn.render.resolution_percentage = E("RES_X", 1920 if final else 640), E("RES_Y", 1080 if final else 360), 100
     if final and E("CLEAN", 1): clean_shine(scn)
-    if final and scn.get("sun"): c.diffuse_bounces = 0; c.transparent_max_bounces = 24
+    if final: c.transparent_max_bounces = c.min_transparent_bounces = 24                # rays that go through glass are never dropped by chance: that was grain behind two panes
+    if final and scn.get("sun"): c.diffuse_bounces = 0
     if final: c.use_adaptive_sampling = False; c.max_bounces = 2; c.sample_clamp_indirect = 2.5; scn.view_settings.look = os.environ.get("LOOK", "AgX - Medium High Contrast")
     else: c.max_bounces = b + 2; c.diffuse_bounces = b; c.sample_clamp_indirect = 6.0
     scn.view_settings.exposure = E("EXPOSURE", -0.6 if final else -0.9); scn.render.use_persistent_data = True

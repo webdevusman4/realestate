@@ -23,7 +23,19 @@ def leafy(name, dark, light, shine=0.02, through=0.42, warm=(1.05, 1.0, 0.75)):
 GREENS = dict(tree=((0.030, 0.075, 0.018), (0.110, 0.205, 0.045)), palm=((0.045, 0.095, 0.028), (0.150, 0.225, 0.065)), box=((0.036, 0.092, 0.024), (0.125, 0.235, 0.055)), shrub=((0.040, 0.090, 0.030), (0.140, 0.215, 0.080)), grass=((0.050, 0.110, 0.022), (0.150, 0.250, 0.055)),
               boug=((0.42, 0.018, 0.120), (0.78, 0.075, 0.300)), white=((0.62, 0.60, 0.50), (0.88, 0.87, 0.80)), gold=((0.62, 0.26, 0.02), (0.85, 0.50, 0.05)), coral=((0.60, 0.10, 0.05), (0.85, 0.26, 0.13)))
 def green(k): return leafy("leaf_" + k, *GREENS[k], shine=0.0 if k in ("grass", "boug", "white", "gold", "coral") else 0.028, through=0.5 if k in ("boug", "white", "gold", "coral") else 0.4)
-def bark(name="leaf_bark", c=((0.16, 0.12, 0.085), (0.30, 0.245, 0.185))): return leafy(name, *c, shine=0, through=0.0)
+def bark(name="leaf_bark", c=((0.16, 0.12, 0.085), (0.30, 0.245, 0.185))): return fibres(leafy(name, *c, shine=0, through=0.0))
+def fibres(m):
+    """bark: fine lines along the trunk, short cracks across it and some blotches, multiplied into the colour"""
+    nt = m.node_tree; n, l = nt.nodes, nt.links
+    if "fibres" in n: return m
+    r = next(x for x in n if x.type == "VALTORGB"); goal = [k.to_socket for k in r.outputs["Color"].links]; tc = n.new("ShaderNodeTexCoord"); last = r.outputs["Color"]
+    for size, detail, lo, hi, dark, bright in (((95, 95, 5), 4.0, .36, .64, .50, 1.22), ((14, 14, 75), 3.0, .30, .52, .58, 1.06), ((7, 7, 4), 2.0, .30, .70, .80, 1.14)):
+        mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = size; l.new(tc.outputs["Object"], mp.inputs["Vector"]); no = n.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.0; no.inputs["Detail"].default_value = detail; l.new(mp.outputs[0], no.inputs["Vector"])
+        mr = n.new("ShaderNodeMapRange"); mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = lo, hi, dark, bright; l.new(no.outputs[0], mr.inputs[0])
+        mu = n.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1.0; l.new(last, mu.inputs[6]); l.new(mr.outputs[0], mu.inputs[7]); last = mu.outputs[2]
+    mu.name = "fibres"
+    for g in goal: l.new(last, g)
+    return m
 
 def mesh(name, V, F, mats, attrs, idx=None, smooth=True, flat=0):
     """quads or triangles from arrays, quickly. attrs: name -> one number per face; the first `flat` faces keep hard edges"""
