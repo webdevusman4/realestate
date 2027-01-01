@@ -1,6 +1,6 @@
 """
 One picture of the whole roof from above with the sizes measured in the 3D model (by check_roof.py). There is no roof drawing: everything on it is a proposal, and the sheet says so.
-  python roof_sheet.py top LIT.blend TOP.png [px_per_foot]        (Blender's Python)
+  python roof_sheet.py top ROOF.blend TOP.png [px_per_foot]        (Blender's Python)
   python check_roof.py ROOF.blend > SIZES.txt
   python roof_sheet.py sheet TOP.png SIZES.txt OUT.png
 """
@@ -8,7 +8,9 @@ import sys, os, re; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[
 X0, Y0, X1, Y1 = -2.0, -10.0, 158.0, 98.0; M = 1 / 0.3048                     # the cut-out in plan feet
 if sys.argv[1] == "top":
     os.environ.update(CLEAN="0"); os.environ.setdefault("SAMPLES", "48"); import render as R, bpy
-    scn, co = R.setup(sys.argv[2], True); k = float(sys.argv[4]) if len(sys.argv) > 4 else 12; c = co.data; c.type = "ORTHO"; c.shift_y = 0; c.ortho_scale = (X1 - X0) * R.FT; c.clip_start = 0.1; co.location = ((X0 + X1) / 2 * R.FT, -(Y0 + Y1) / 2 * R.FT, 60); co.rotation_euler = (0, 0, 0)
+    scn, co = R.setup(sys.argv[2], True); scn.cycles.use_denoising = True
+    if not scn.get("lm_rows"): scn.cycles.max_bounces, scn.cycles.diffuse_bounces = 6, 3                 # a model without stored light
+    k = float(sys.argv[4]) if len(sys.argv) > 4 else 12; c = co.data; c.type = "ORTHO"; c.shift_y = 0; c.ortho_scale = (X1 - X0) * R.FT; c.clip_start = 0.1; co.location = ((X0 + X1) / 2 * R.FT, -(Y0 + Y1) / 2 * R.FT, 60); co.rotation_euler = (0, 0, 0)
     for o in scn.objects:
         if o.name.split(".")[0] in ("city", "ground") or o.get("asis") == "city" or (o.type == "MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith("city")): o.hide_render = True
     scn.render.film_transparent = True; r = scn.render; r.resolution_x, r.resolution_y = round((X1 - X0) * k), round((Y1 - Y0) * k); scn.view_settings.exposure += 0.45; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"; r.filepath = os.path.abspath(sys.argv[3]); bpy.ops.render.render(write_still=True); print("top", r.resolution_x, r.resolution_y); sys.exit()
