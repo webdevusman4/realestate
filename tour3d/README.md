@@ -26,7 +26,7 @@ Single views: `python build_apt.py a persp out.jpg bed1` (test view), `... a pan
 - `step3/`: a few sample stills; `step2/`: grey layout checks against the plans; `test-page/media/`: the finished clips and panoramas (about 9 MB for all three types).
 
 - `walk/`: the filmed walk at eye level through Type A, B, C and over the rooftop (see `walk/README.md`). For it all three types were corrected against the printed plans (`check_sizes.py` measures them); the published dollhouse and 360 media are from before that.
-- `build_roof.py`, `garden.py`: the rooftop with the four outdoor areas (garden, padel court, jogging track, children's play area) and the plants. `check_roof.py` measures it.
+- `build_roof.py`, `garden.py`: the rooftop with the four outdoor areas (garden, padel court, jogging track, children's play area) and the plants. `check_roof.py` measures it, `roof_sheet.py` draws the sheet with the sizes.
 - `size_sheet.py`: picture of an apartment from above with the printed and the measured size in every room.
 
 ## Facts used vs assumptions

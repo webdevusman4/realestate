@@ -72,9 +72,14 @@ def ribbon(P, lo, hi, z, mat, name="floor", closed=True, dash=None, thick=0.0):
     o = S._new(name, bm, (0, 0, 0)); o.data.materials.append(mat); return o
 
 # ------------------------------------------------------------------ the jogging track: one loop over both towers
-KNOTS = [(3.9, 14, 0), (3.9, 45, 0), (3.9, 76, 0), (13, 85.6, 0), (40, 85.6, 0), (53, 78.5, 0), (66, 67.6, 0), (78, 64.2, 0), (90, 67.6, 0), (103, 78.5, 0), (116, 85.6, 0), (143, 85.6, 0), (152.1, 76, 0), (152.1, 45, 0), (152.1, 14, 0), (143, 4.4, 0), (110, 4.4, 0), (78, 4.4, 0), (46, 4.4, 0), (13, 4.4, 0)]
+CORNERS = [(4.1, 4.4, 12), (4.1, 85.4, 12), (43.5, 85.4, 20), (70.0, 64.2, 20), (86.0, 64.2, 20), (112.5, 85.4, 20), (151.9, 85.4, 12), (151.9, 4.4, 12)]      # middle of the track: x, y, radius of the bend. Its edge stays 10 cm clear of the parapet
 def track_line(step=1.0):
-    from scipy.interpolate import splprep, splev; P = np.array([k[:2] for k in KNOTS] + [KNOTS[0][:2]], float); tck, _ = splprep(P.T, s=6.0, per=1, k=3); u = np.linspace(0, 1, 4000); X = np.stack(splev(u, tck), 1); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))]; n = round(L[-1] / step); s = np.arange(n) * L[-1] / n; return np.stack([np.interp(s, L, X[:, 0]), np.interp(s, L, X[:, 1])], 1), L[-1]
+    """straight pieces joined by round bends, one point every `step` feet; and the length of a lap"""
+    C = np.array([c[:2] for c in CORNERS], float); X = []
+    for i, (x, y, r) in enumerate(CORNERS):
+        p = C[i]; a, b = C[i - 1] - p, C[(i + 1) % len(C)] - p; a, b = a / np.linalg.norm(a), b / np.linalg.norm(b); half = math.acos(np.clip(a @ b, -1, 1)) / 2; t = r / math.tan(half); m = p + (a + b) / np.linalg.norm(a + b) * r / math.sin(half); q0, q1 = p + a * t - m, p + b * t - m; w = math.pi - 2 * half
+        X += [m + (math.sin((1 - u) * w) * q0 + math.sin(u * w) * q1) / math.sin(w) for u in np.linspace(0, 1, 60)]
+    X = np.array(X + X[:1]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))]; n = round(L[-1] / step); s = np.arange(n) * L[-1] / n; return np.stack([np.interp(s, L, X[:, 0]), np.interp(s, L, X[:, 1])], 1), L[-1]
 HALF = 2.55                                                        # half width of the track: two narrow lanes, 1.55 m together
 def track():
     P, L = track_line(0.5); ribbon(P, -HALF, HALF, 0.035, RED()); [ribbon(P, a - .085, a + .085, 0.048, LINE()) for a in (-HALF + .12, HALF - .12)]; ribbon(P, -.07, .07, 0.048, LINE(), dash=(7,)); ribbon(P, -HALF - .28, -HALF, 0.05, S.principled("kerb", (0.62, 0.56, 0.47), 0.7)); ribbon(P, HALF, HALF + .28, 0.05, S.principled("kerb", (0.62, 0.56, 0.47), 0.7)); return L
@@ -90,9 +95,9 @@ def edge(x0, y0, x1, y1):
         rbox(0, l, -.10, .10, 4.6, 4.74, STEELM(), 0.03, "railtop")
 def below():
     """what one sees of the building when looking over the edge: sand coloured walls with white floor slabs"""
-    for (x0, x1), (y0, y1) in ((T1, (Y0, Y1)), (MID, (J0, J1)), (T2, (Y0, Y1))):
+    for (x0, x1), (y0, y1), dz in ((T1, (Y0, Y1), 0), (MID, (J0, J1), .02), (T2, (Y0, Y1), 0)):
         rbox(x0, x1, y0, y1, -150, -1.2, S.FACADE(), 0, "wallfacade")
-        for k in range(1, 13): rbox(x0 - .5, x1 + .5, y0 - .5, y1 + .5, -10.5 * k - .5, -10.5 * k + .1, WHITEW(), 0, "wallslab")
+        for k in range(1, 13): rbox(x0 - .5, x1 + .5, y0 - .5, y1 + .5, -10.5 * k - .5 - dz, -10.5 * k + .1 - dz, WHITEW(), 0, "wallslab")
 def crown():
     """lift lobby in the shape that stands on the picture: white crown, sand coloured fins, red louvres, spire"""
     x0, x1, y0, y1 = CROWN; c = (x0 + x1) / 2; rbox(x0, x1, y0 + .6, y1, 0, 11.0, WHITEW(), .02, "wall"); rbox(x0 - 1.0, x1 + 1.0, y0 - 1.8, y1 + .8, 11.0, 12.4, WHITEW(), .03, "crowntop")
@@ -275,25 +280,26 @@ def bushes(pts, rnd, kinds, size=(.8, 1.15), z=0.0):
     for x, y in pts: k = rnd.choice(kinds); G.put(P(G.shrub, **dict(k)), x, y, z, rnd.uniform(0, 360), rnd.uniform(*size), "bush")
 GREENB, BOUG, WHITEB, GOLDB, CORALB = dict(seed=1), dict(seed=2, flower="boug", share=.5, r0=.5, h=.85), dict(seed=4, flower="white", share=.14, r0=.32, h=.42), dict(seed=3, flower="gold", share=.16, r0=.28, h=.34, leaf=.045), dict(seed=5, flower="coral", share=.16, r0=.30, h=.38, leaf=.045)
 HUB = (77.0, 43.0)
+def lawns(): return dict(nw=blob(57.1, 24.5, 8.6, 13.2, 4, wave=.04, k=3, ph=1), ne=blob(96.9, 24.5, 8.6, 13.2, -4, wave=.04, k=3, ph=.4), sw=blob(57.9, 59.0, 8.7, 6.5, -26, wave=.05, k=3, ph=2), se=blob(96.1, 59.0, 8.7, 6.5, 26, wave=.05, k=3, ph=.2))
 
 def build(blades=True):
     rnd = random.Random(7); below(); pv = pavers()
     for (x0, x1), (y0, y1) in ((T1, (Y0, Y1)), (MID, (J0, J1)), (T2, (Y0, Y1))): flat(rect(x0, y0, x1, y1), 0, pv, thick=1.2)
-    x0, x1 = T1; edge(0.35, Y1, 0.35, Y0); edge(0, Y0 + .35, x1, Y0 + .35); edge(x1, Y1 - .35, 0, Y1 - .35); edge(x1 - .35, Y0, x1 - .35, J0); edge(x1 - .35, J1, x1 - .35, Y1); edge(MID[0], J0 + .35, MID[1], J0 + .35); edge(CROWN[0], J1 - .35, MID[0], J1 - .35); edge(MID[1], J1 - .35, CROWN[1], J1 - .35)
-    x0, x1 = T2; edge(x1 - .35, Y0, x1 - .35, Y1); edge(x0, Y0 + .35, x1, Y0 + .35); edge(x1, Y1 - .35, x0, Y1 - .35); edge(x0 + .35, J0, x0 + .35, Y0); edge(x0 + .35, Y1, x0 + .35, J1)
+    x0, x1 = T1; edge(0.35, Y1, 0.35, Y0); edge(0, Y0 + .35, x1, Y0 + .35); edge(x1, Y1 - .35, 0, Y1 - .35); edge(x1 - .35, Y0, x1 - .35, J0 + .35); edge(x1 - .35, J1 - .35, x1 - .35, Y1); edge(x1 - .35, J0 + .35, T2[0] + .35, J0 + .35); edge(CROWN[0], J1 - .35, x1 - .35, J1 - .35); edge(T2[0] + .35, J1 - .35, CROWN[1], J1 - .35)
+    x0, x1 = T2; edge(x1 - .35, Y0, x1 - .35, Y1); edge(x0, Y0 + .35, x1, Y0 + .35); edge(x1, Y1 - .35, x0, Y1 - .35); edge(x0 + .35, J0 + .35, x0 + .35, Y0); edge(x0 + .35, Y1, x0 + .35, J1 - .35)
     loop = track(); crown(); padel()
     # ---- roof garden: four lawns, the ways between them lead to the court, the play area, the pergola and the lift
-    L = dict(nw=blob(58.6, 24.5, 9.6, 13.2, 8, wave=.05, k=3, ph=1), ne=blob(96.4, 24.5, 9.6, 13.2, -8, wave=.05, k=3, ph=.4), sw=blob(60.0, 58.0, 9.2, 6.6, -26, wave=.05, k=3, ph=2), se=blob(94.0, 58.0, 9.2, 6.6, 26, wave=.05, k=3, ph=.2))
+    L = lawns()
     for q in L.values(): lawn(q, rnd, blades)
-    flat(rect(64.5, 9.0, 89.5, 24.5), .22, DECK(), "floor", .22); frame_red(66.6, 87.4, 11.0, 22.4, 9.6, .95)
+    flat(rect(66.0, 9.0, 88.0, 24.5), .22, DECK(), "floor", .22); frame_red(66.6, 87.4, 11.0, 22.4, 9.6, .95)
     with Frame(67.5, 21.6, 270): long_seat(9.4)
     with Frame(86.5, 12.2, 90): long_seat(9.4, -1)
     for x, y in ((65.2, 10.4), (88.8, 10.4)): G.put(P(G.shrub, seed=2, flower="boug", share=.5, r0=.5, h=.85), x, y, .1, rnd.uniform(0, 360), (1.0, 1.0, 2.2), "bush"); G.put(P(G.shrub, seed=2, flower="boug", share=.5, r0=.5, h=.85), x + (1.4 if x < 77 else -1.4), y + .4, 9.4, rnd.uniform(0, 360), (1.5, 1.2, .75), "bush")
-    G.put(P(G.tree, 1, n=17000), 57.0, 21.5, .1, 20, 1.0, "tree"); G.put(P(G.tree, 2, h=3.5, crown=1.35, flower="white", n=12000), 98.5, 20.5, .1, 0, 1.0, "tree"); G.put(P(G.tree, 2, h=3.5, crown=1.35, flower="white", n=12000), 59.0, 59.5, .1, 130, .98, "tree"); G.put(P(G.tree, 1, n=17000), 96.0, 58.8, .1, 200, .88, "tree")
-    for x, y, k, t, s in ((51.5, 12.5, 1, 30, 1.05), (103.0, 12.0, 2, 80, 1.0), (50.6, 37.0, 3, 0, 1.0), (103.5, 35.0, 1, 200, .92), (54.5, 71.0, 2, 120, .95), (99.8, 71.5, 3, 60, 1.0)): G.put(P(G.palm, **{1: dict(seed=1, h=3.6), 2: dict(seed=2, h=2.7, fronds=20, length=1.9), 3: dict(seed=3, h=1.5, fronds=18, length=1.7, trunk=.10)}[k]), x, y, .05, t, s, "palm")
-    flat(blob(51.6, 13.0, 4.2, 3.6, wave=.08), .10, SOIL(), "soilbed"); flat(blob(103.0, 12.4, 4.0, 3.4, wave=.08), .10, SOIL(), "soilbed"); flat(blob(50.6, 37.2, 2.6, 5.4, wave=.05), .10, SOIL(), "soilbed"); flat(blob(103.4, 35.2, 2.4, 4.6, wave=.05), .10, SOIL(), "soilbed"); flat(blob(54.0, 71.4, 3.6, 2.6, -35, wave=.05), .10, SOIL(), "soilbed"); flat(blob(100.0, 71.8, 3.6, 2.6, 35, wave=.05), .10, SOIL(), "soilbed")
+    G.put(P(G.tree, 1, n=17000), 57.0, 21.5, .1, 20, 1.0, "tree"); G.put(P(G.tree, 2, h=3.5, crown=1.35, flower="white", n=12000), 98.5, 20.5, .1, 0, 1.0, "tree"); G.put(P(G.tree, 2, h=3.5, crown=1.35, flower="white", n=12000), 57.2, 60.2, .1, 130, .98, "tree"); G.put(P(G.tree, 1, n=17000), 97.4, 59.6, .1, 200, .88, "tree")
+    for x, y, k, t, s in ((51.5, 12.5, 1, 30, 1.05), (103.0, 12.0, 1, 80, 1.0), (50.6, 37.0, 3, 0, 1.0), (103.5, 35.0, 1, 200, .92), (52.6, 70.2, 1, 120, .96), (102.0, 70.2, 1, 250, 1.02)): G.put(P(G.palm, **{1: dict(seed=1, h=3.6), 2: dict(seed=2, h=2.7, fronds=20, length=1.9), 3: dict(seed=3, h=1.5, fronds=18, length=1.7, trunk=.10)}[k]), x, y, .05, t, s, "palm")
+    flat(blob(51.6, 13.0, 4.2, 3.6, wave=.08), .10, SOIL(), "soilbed"); flat(blob(103.0, 12.4, 4.0, 3.4, wave=.08), .10, SOIL(), "soilbed"); flat(blob(50.6, 37.2, 2.6, 5.4, wave=.05), .10, SOIL(), "soilbed"); flat(blob(103.4, 35.2, 2.4, 4.6, wave=.05), .10, SOIL(), "soilbed"); flat(blob(52.2, 70.5, 3.5, 2.5, -38, wave=.05), .10, SOIL(), "soilbed"); flat(blob(103.0, 70.5, 3.5, 2.5, 38, wave=.05), .10, SOIL(), "soilbed")
     ring = lambda cx, cy, a, b, n, s=0.0: [(cx + a * math.cos(2 * math.pi * (i + s) / n), cy + b * math.sin(2 * math.pi * (i + s) / n)) for i in range(n)]; low = [tuple(k.items()) for k in (WHITEB, GOLDB, CORALB)]; high = [tuple(k.items()) for k in (GREENB, GREENB, BOUG)]
-    for cx, cy, a, b, n in ((51.6, 13.0, 3.0, 2.5, 7), (103.0, 12.4, 2.8, 2.3, 7), (50.6, 37.2, 1.5, 4.1, 8), (103.4, 35.2, 1.4, 3.4, 7), (54.0, 71.4, 2.4, 1.5, 6), (100.0, 71.8, 2.4, 1.5, 6)): bushes(ring(cx, cy, a, b, n, .3), rnd, low + high[:1], (.8, 1.1), .08)
+    for cx, cy, a, b, n in ((51.6, 13.0, 3.0, 2.5, 7), (103.0, 12.4, 2.8, 2.3, 7), (50.6, 37.2, 1.5, 4.1, 8), (103.4, 35.2, 1.4, 3.4, 7), (52.2, 70.5, 2.1, 1.5, 6), (103.0, 70.5, 2.1, 1.5, 6)): bushes(ring(cx, cy, a, b, n, .3), rnd, low + high[:1], (.8, 1.1), .08)
     for c, sgn in ((L["nw"], 1), (L["ne"], -1)):                    # flower band on the inner side of the two big lawns
         for x, y in c[::2]:
             if (x - sum(p[0] for p in c) / len(c)) * sgn > 3.2 and y > 15: bushes([(x - sgn * 1.0 + rnd.uniform(-.3, .3), y + rnd.uniform(-.3, .3))], rnd, low, (.75, 1.0), .15)
@@ -313,7 +319,7 @@ def build(blades=True):
     for x, y, r in ((20.4, -4.0, 0), (130.4, -4.0, 0), (25.6, 94.0, 180), (135.6, 94.0, 180)):
         with Frame(x, y, r): bench_back(5.2)
     # ---- children's play area
-    flat(blob(130.0, 32.0, 18.6, 25.0, wave=.035, k=4, ph=.6), .03, RUBBER("sand"), "floor")
+    flat(blob(129.8, 32.6, 18.1, 23.6, wave=.035, k=4, ph=.6), .03, RUBBER("sand"), "floor")
     for k, (cx, cy, rx, ry, t, c, w) in enumerate(((139.0, 40.5, 8.2, 10.0, -15, "coral", .05), (134.5, 21.0, 6.4, 7.6, 10, "coral", .05), (121.5, 24.0, 8.4, 11.0, 20, "teal", .06), (120.0, 44.6, 6.2, 5.8, 0, "gold", .04), (132.0, 50.6, 5.6, 3.9, 15, "teal", .05), (141.6, 16.5, 3.2, 3.2, 0, "gold", 0))): flat(blob(cx, cy, rx, ry, t, wave=w, k=3, ph=cx), .040 + .012 * k, RUBBER(c), "floor")
     with Frame(122.6, 17.0, 0): play_tower()
     with Frame(143.4, 32.0, 90): swings()
@@ -324,12 +330,12 @@ def build(blades=True):
     for pts, col in (([(113.2, 54.4, 12.6), (130.4, 55.2, 10.4), (129.6, 36.4, 13.0)], (.80, .70, .54)), ([(133.0, 9.8, 12.8), (146.2, 23.0, 10.2), (133.6, 30.6, 12.4)], (.56, .17, .09))):      # two shade sails
         for x, y, h in pts: bar3((x, y, 0), (x, y, h + .3), .13, STEELM(), "mast", 16)
         sail(pts, S.principled("sailcloth" + str(int(col[0] * 100)), col, .9))
-    frame_red(116.8, 145.2, 63.2, 76.6, 9.8, 1.0); flat(rect(114.8, 61.2, 147.2, 78.4), .12, DECK(), "floor", .12)
+    frame_red(116.8, 145.2, 63.2, 76.6, 9.8, 1.0); flat(rect(114.8, 61.2, 146.8, 78.0), .12, DECK(), "floor", .12)
     for x, y, r in ((119.0, 66.0, 0), (128.2, 66.0, 0), (137.4, 66.0, 0), (124.4, 75.4, 180), (133.6, 75.4, 180), (142.8, 75.4, 180)):
         with Frame(x, y, r): bench_back(5.4)
-    for x in (112.0, 146.6):
-        with Frame(x, 59.6, 0): planter(2.6, 2.6, 1.7); G.put(P(G.palm, seed=3, h=1.5, fronds=18, length=1.7, trunk=.10), 1.3, 1.3, 1.2, rnd.uniform(0, 360), .8, "palm")
-    hedge_line(115.6, 59.6, 145.6, 59.6, .45, .55); hedge_line(149.0 - 2.0, 10.0, 149.0 - 2.0, 54.0, .40, .5)
+    for x in (112.0, 146.0):
+        with Frame(x, 59.6, 0): planter(2.6, 2.6, 1.7); G.put(P(G.palm, seed=3, h=1.5, fronds=18, length=1.7, trunk=.10), 1.3, 1.3, 1.2, rnd.uniform(0, 360), .8, "palm") if x < 130 else bushes([(1.1, 1.3)], rnd, high[2:], (.85, .9), 1.25)
+    hedge_line(115.6, 59.6, 145.6, 59.6, .45, .55); hedge_line(147.0, 16.0, 147.0, 54.0, .40, .5)
     for x, y in ((112.6, 10.6), (146.0, 57.0), (111.6, 57.2)): bushes([(x + rnd.uniform(-1, 1), y + rnd.uniform(-1, 1)) for _ in range(3)], rnd, high + low, (.8, 1.1), .04)
     S.smooth_all(); return loop
 
