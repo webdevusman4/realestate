@@ -1,0 +1,91 @@
+{
+ "ids": [
+  "garden",
+  "padel",
+  "track",
+  "play"
+ ],
+ "stops": [
+  {
+   "stage": 0,
+   "from": 0,
+   "to": 13.4
+  },
+  {
+   "stage": 1,
+   "from": 22.83,
+   "to": 29.23
+  },
+  {
+   "stage": 3,
+   "from": 46.3,
+   "to": 52.7
+  },
+  {
+   "stage": 2,
+   "from": 69.17,
+   "to": 75.17
+  }
+ ],
+ "clips": {
+  "garden-loop": {
+   "seconds": 12.0,
+   "kb1080": 4421,
+   "kb720": 973,
+   "still": 187
+  },
+  "padel-loop": {
+   "seconds": 11.0,
+   "kb1080": 4305,
+   "kb720": 971,
+   "still": 114
+  },
+  "track-loop": {
+   "seconds": 12.0,
+   "kb1080": 4112,
+   "kb720": 979,
+   "still": 136
+  },
+  "play-loop": {
+   "seconds": 11.0,
+   "kb1080": 4110,
+   "kb720": 979,
+   "still": 85
+  },
+  "padel-in": {
+   "seconds": 9.43,
+   "kb1080": 4517,
+   "kb720": 965
+  },
+  "padel-out": {
+   "seconds": 9.43,
+   "kb1080": 4517,
+   "kb720": 959
+  },
+  "track-in": {
+   "seconds": 8.83,
+   "kb1080": 4493,
+   "kb720": 960
+  },
+  "track-out": {
+   "seconds": 8.83,
+   "kb1080": 4538,
+   "kb720": 955
+  },
+  "play-in": {
+   "seconds": 7.63,
+   "kb1080": 4496,
+   "kb720": 959
+  },
+  "play-out": {
+   "seconds": 7.63,
+   "kb1080": 4337,
+   "kb720": 957
+  },
+  "tour": {
+   "seconds": 83.37,
+   "kb1080": 29691,
+   "kb720": 10225
+  }
+ }
+}

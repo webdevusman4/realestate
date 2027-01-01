@@ -28,7 +28,8 @@ $PY $T/walk/bake.py mask   work.blend work_inside.npy
 ROUND1=48 ROUND2=128 $PY $T/walk/bake.py light work.blend light.exr    # about 25 minutes on 4 CPU cores
 $PY $T/walk/bake.py film   work.blend light.exr lit.blend
 $PY $T/walk/make_clips.py holes  a lit.blend                           # any surface in the picture without light?
-PY=$PY $T/walk/render_all.sh a lit.blend frames                        # one process per core, about an hour; can be stopped and started again
+PY=$PY $T/walk/render_all.sh a lit.blend frames                        # one process per core, about an hour (rooftop: almost three); can be stopped and started again
+$PY $T/walk/shutter.py roof lit.blend frames                           # rooftop only: distances for the film shutter, about a second per picture (env SHARE: several processes)
 $PY $T/walk/make_clips.py build  a frames test-page/media/type-a       # cuts, encodes, and compares every joint
 node walk/check_page.mjs type-a                                        # uses the test page like a visitor would (needs Playwright)
 ```
@@ -42,12 +43,14 @@ A set appears on the test page when its name is in `READY` (`test-page/walk.js`)
 - `../check_roof.py`: measures the rooftop in the 3D model.
 - `../size_sheet.py`: one picture per apartment for the owner: the furnished model from above with the printed and the measured size in every room. `../roof_sheet.py`: the same for the rooftop, marked as a proposal because there is no drawing.
 - `render.py`: lens, frames, wide pictures, cleaning of the reflections. `make_clips.py`: plan of all pictures, encoding, comparison of the joints.
+- `shutter.py`: the rooftop only. Sharp pictures of thousands of leaves and a wire mesh flicker and need several times the bytes, so what moves gets soft along its way, as in a film camera whose shutter is open for half of the time between two pictures. Worked out from the known camera movement and the distance of every point; at a standstill nothing changes.
 - `test-page/`: the page with the buttons. `serve.mjs`, `check_page.mjs`: local server and page test.
 - History of step 1 (rough film of 31 December 2026): `clips.py`, `make_rough.py`, `pathmap.py`, `run_rough.sh`, `step1/`. They belong to the earlier version of `path.py`.
 
 ## Why the joints match
 When the camera stands still, every frame is an exact cut-out of one wide picture taken from that point, so a look around is seamless. The first and last picture of a walk are cut out of the same wide pictures.
 `-out` is `-in` played backwards: the camera backs out while still facing the room; turning round twice within five seconds would be a fast turn.
+H.264 changes every picture a little, and differently in every file. So the loops are encoded first, and every other clip starts and ends with the picture that the finished loop really shows, stored almost without loss. (Type A, B and C were made before this; their rooms are smooth enough without it.)
 The film is put together from the same walks, so only a few of its frames are its own. `make_clips.py check` reads the finished files back and compares the last picture of each clip with the first of the next.
 
 ## Results
@@ -56,6 +59,7 @@ The film is put together from the same walks, so only a few of its frames are it
 | Type A | 16 | 77 s | 22.4 / 8.3 MB | 0.97 MB | 39.5 / 37.6 dB |
 | Type B | 13 | 65 s | 18.4 / 6.7 MB | 0.97 MB | 39.6 / 38.0 dB |
 | Type C | 10 | 44 s | 12.8 / 4.8 MB | 0.98 MB | 41.0 / 39.1 dB |
+| Rooftop | 10 | 83 s | 29.7 / 10.2 MB | 0.98 MB | 37.1 / 36.8 dB |
 
 Joints: the last picture of a clip against the first picture of the next, read back from the finished files (from about 36 dB on nobody can see a difference). `check_page.mjs` passes for every set at desktop and phone size in Chromium; a real iPhone or Safari was not tested.
 

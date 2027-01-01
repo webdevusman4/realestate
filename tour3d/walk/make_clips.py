@@ -4,10 +4,12 @@ Final clips of one set (an apartment or the rooftop), made from the scene with s
   python make_clips.py build  KEY DIR OUT           OUT/1080 and OUT/720 (H.264, 30 FPS), OUT/still (WebP), OUT/tour.json, and then compares every joint
   python make_clips.py check  KEY OUT               only the comparison: last frame of a clip against the first frame of the next one, read back from the finished files
   python make_clips.py holes  KEY LIT.blend         looks for surfaces that are in the picture but got no stored light (bake.py left them out)
-Env: WIDTH (1920) SAMPLES (8) PANO_SAMPLES (64) EXPOSURE LOOK ONLY (names of clips, comma) SHARE (an empty folder: several processes share the work)
+Env: WIDTH (1920) SAMPLES (8) PANO_SAMPLES (64) EXPOSURE LOOK ONLY (names of clips, comma) SHARE (an empty folder: several processes share the work) KEEP (build again without working out the walks again)
 
 Where the pictures come from: when the camera stands still, every frame is an exact cut-out of one wide picture. The first and last picture of a walk are cut out of the same
 wide pictures, so a clip ends on the very same picture the next one starts with. "out" is "in" played backwards, the film is put together from the finished walks.
+H.264 changes every picture a little, and not in the same way in two files. So the loops are made first, and every other clip starts and ends with the picture that the finished loop really shows.
+Sets with "shutter" in path.py (the rooftop) get the softness of a moving film camera, see shutter.py.
 """
 import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import json, math, subprocess, time
@@ -85,10 +87,11 @@ def holes(key, blend):
 G = {}
 def load(key, src):
     import cv2, render as R
-    cv2.setNumThreads(1); wide, walks, film = plan(key); G.update(cv2=cv2, R=R, src=src, wide=wide, walks=walks, film=film, img={}, box={n: R.pano_box(ps, WIDTH, HEIGHT) for n, ps in wide.items()}, rays={})
-def cut(n, p):
-    """the frame that a camera at this standing point would take, out of the wide picture"""
-    cv2, R = G["cv2"], G["R"]
+    cv2.setNumThreads(1); wide, walks, film = plan(key); G.update(cv2=cv2, R=R, src=src, wide=wide, walks=walks, film=film, img={}, box={n: R.pano_box(ps, WIDTH, HEIGHT) for n, ps in wide.items()}, rays={}, open=W.TOURS[key].get("shutter", 0.0), loop={n: len(W.clip_loop(key, n)) for n in [W.TOURS[key]["hub"]["id"], *W.TOURS[key]["rooms"]]})
+def cut(n, p, turn=0.0):
+    """the frame that a camera at this standing point would take, out of the wide picture. turn: how far it turns from one frame to the next (degrees); with a film shutter (shutter.py) that makes the frame a little soft"""
+    cv2, R = G["cv2"], G["R"]; far = abs(turn) * G["open"] * WIDTH / 66
+    if far > 0.6: k = math.ceil(far / 1.8) | 1; return np.clip(sum(cut(n, dict(p, h=p["h"] + ((j + 0.5) / k - 0.5) * G["open"] * turn)).astype(np.float32) for j in range(k)) / k + 0.5, 0, 255).astype(np.uint8)
     if n not in G["img"]: G["img"][n] = cv2.imread(f"{G['src']}/{n}.png")
     src = G["img"][n]; k = round(p["p"], 4); a0, a1, e0, e1 = G["box"][n]; H, W_ = src.shape[:2]
     if k not in G["rays"]:
@@ -99,60 +102,96 @@ def cut(n, p):
 def step(name, i):
     """frame i of a walk. Its first and last frames fade out of / into the wide picture, so the grain does not jump"""
     ps, a, b = G["walks"][name]; n = len(ps) - 1
-    if i == 0: return cut(a, ps[0])
-    if i == n: return cut(b, ps[n])
+    if i == 0: return cut(a, ps[0], ps[1]["h"] - ps[0]["h"])
+    if i == n: return cut(b, ps[n], ps[n]["h"] - ps[n - 1]["h"])
     f = G["cv2"].imread(f"{G['src']}/{name}/{i:04d}.jpg"); assert f is not None, f"{name}/{i:04d}.jpg is missing"
     for pt, k in ((a, i), (b, n - i)):
         if k < SOFT: q = k / SOFT; f = np.clip(cut(pt, ps[i]) * (1 - q) + f * q + 0.5, 0, 255).astype(np.uint8)
+    if G["open"]: import shutter; z = G["cv2"].imread(f"{G['src']}/{name}/{i:04d}.z.png", G["cv2"].IMREAD_UNCHANGED); assert z is not None, f"{name}/{i:04d}.z.png is missing (shutter.py)"; f = shutter.expose(f, z, ps[i - 1], ps[i], ps[i + 1], G["open"])
     return f
 def frame(job):
     what, name, i = job
-    if what == "loop": return cut(name, G["wide"][name][i])
+    if what == "loop": ps = G["wide"][name][:G["loop"][name]]; return cut(name, ps[i], (ps[(i + 1) % len(ps)]["h"] - ps[i - 1]["h"]) / 2)      # a loop is a closed circle
     if what == "walk": return step(name, i)
-    k, n, x = G["film"][i]; f = cut(n, x) if k == "wide" else step(n, x); left = len(G["film"]) - 1 - i
-    if left < FADE: q = 1 - left / FADE; hub = next(iter(G["wide"])); f = np.clip(cut(hub, G["wide"][hub][0]) * q + f * (1.0 - q) + 0.5, 0, 255).astype(np.uint8)      # soft end on the first frame of the hub loop
-    return f
+    F = G["film"]; k, n, x = F[i]
+    if k != "wide": return step(n, x)
+    hs = [F[j][2]["h"] for j in (i - 1, i, i + 1) if 0 <= j < len(F) and F[j][:2] == (k, n)]; return cut(n, x, (hs[-1] - hs[0]) / max(1, len(hs) - 1))
 
 small = lambda f: G["cv2"].resize(f, (HEIGHT * 2 // 3 * 16 // 9, HEIGHT * 2 // 3), interpolation=G["cv2"].INTER_AREA)
-def room(f, n, h, w): return np.memmap(f, np.uint8, "r+" if os.path.exists(f) and os.path.getsize(f) == n * h * w * 3 else "w+", shape=(n, h, w, 3))
+def room(f, n): return np.memmap(f, np.uint8, "r+" if os.path.exists(f) and os.path.getsize(f) == n * HEIGHT * WIDTH * 3 else "w+", shape=(n, HEIGHT, WIDTH, 3))
 def fill(job):
-    """one frame of a clip in both sizes, written straight into the files that hold all frames of the clip (a clip of 12 seconds is 2 GB: too much to keep in memory)"""
-    tmp, n, i, j = job; f = frame(j); room(f"{tmp}/_big.raw", n, *f.shape[:2])[i] = f; f = small(f); room(f"{tmp}/_low.raw", n, *f.shape[:2])[i] = f
+    """one frame, written straight into the file that holds all frames of a clip (12 seconds are 2 GB: too much to keep in memory)"""
+    f, n, i, j = job; room(f, n)[i] = frame(j)
 
-def encoder(dst, w, h, crf, n, preset="slow"):
-    """bt709 colours, as every browser expects of HD video. The frames at both ends get more bits, so the joints stay clean"""
-    z = f"zones=0,2,b=1.5/{n - 6},{n - 1},b=1.8"
-    return subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", "30", "-i", "-", "-an", "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int", "-c:v", "libx264", "-preset", preset, "-crf", f"{crf:.1f}",
-                             "-pix_fmt", "yuv420p", "-profile:v", "high", "-x264-params", z, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", dst], stdin=subprocess.PIPE)
-def encode(frames, dst, limit, crf=21.0):
-    """best quality that stays below the size limit (bytes)"""
-    h, w = frames[0].shape[:2]
-    for _ in range(7):
-        p = encoder(dst, w, h, crf, len(frames)); [p.stdin.write(f) for f in frames]; p.stdin.close(); assert p.wait() == 0; s = os.path.getsize(dst)
-        if s <= limit: return s, crf
-        crf += max(0.5, 6.2 * math.log2(s / limit) + 0.15)
-    raise SystemExit(f"{dst}: still {s / 1e6:.2f} MB")
+def encoder(dst, w, h, crf, n, kind):
+    """bt709 colours, as every browser expects of HD video. kind: clip, loop or film. The three pictures at a joint are stored almost without loss, so nothing jumps there. Settings for fine, moving detail (leaves, wire mesh); clips are always played from the start: one key frame"""
+    a = 24 if h > 720 else 25; b = 22 if h > 720 else 21 if kind == "clip" else 23; keys = "infinite" if kind != "film" else next(k for k in (250, 240, 230) if (n - 1) % k > 30)      # no new key frame right at the end of the film
+    x = f"zones=0,2,{f'q={a}' if kind == 'clip' else 'b=1.5'}/{n - 3},{n - 1},q={b}:aq-mode=3:psy-rd=0.4,0:deblock=0,0:ref={4 if h > 720 else 5}:keyint={keys}:scenecut=0"
+    return subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", "30", "-i", "-", "-an", "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int", "-c:v", "libx264", "-preset", "slow" if h > 720 else "veryslow", "-crf", f"{crf:.1f}",
+                             "-pix_fmt", "yuv420p", "-profile:v", "high", "-x264-params", x, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", dst], stdin=subprocess.PIPE)
+def first(path):
+    """the first picture of a finished clip, as a browser shows it"""
+    h = int(path.split("/")[-2]); r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE, check=True).stdout; return np.frombuffer(r, np.uint8).reshape(h, h * 16 // 9, 3)
+def mixed(f, e, q): return np.clip(f * q + e * (1 - q) + 0.5, 0, 255).astype(np.uint8)
+def write(dst, frames, a, b, crf):
+    """a = the picture that the clip before it ends with, b = the picture that the next clip starts with (both read back from the finished files). The clip comes out of a and runs into b"""
+    h = int(dst.split("/")[-2]); n = len(frames); p = encoder(dst, h * 16 // 9, h, crf, n, "loop" if dst.endswith("-loop.mp4") else "clip")
+    for i, f in enumerate(frames):
+        if h < HEIGHT: f = small(f)
+        for e, k in ((a, i), (b, n - 1 - i)):
+            if e is not None and k < 5: f = mixed(f, e, (0.0, 0.0, 0.0, 0.35, 0.7)[k])      # the camera stands still here
+        p.stdin.write(np.ascontiguousarray(f))
+    p.stdin.close(); assert p.wait() == 0; return os.path.getsize(dst)
+def encode(dst, frames, a, b, limit, crf, best):
+    """the best quality that stays below the size limit (bytes). best: finer than this is of no use"""
+    seen = {}
+    while len(seen) < 8:
+        crf = round(max(best, crf), 1)
+        if crf in seen: crf += 0.1
+        s = write(dst, frames, a, b, crf); seen[round(crf, 1)] = s
+        if s <= limit and (crf <= best or s > 0.94 * limit): return s, crf
+        t = math.log2(0.975 * limit); near = sorted(seen.items(), key=lambda q: abs(math.log2(q[1]) - t))[:2]; k = (math.log2(near[1][1]) - math.log2(near[0][1])) / (near[1][0] - near[0][0]) if len(near) > 1 else -0.2; crf = near[0][0] + (t - math.log2(near[0][1])) / min(k, -0.08)
+    crf = min(c for c, s in seen.items() if s <= limit); return write(dst, frames, a, b, crf), crf
 
 def build(key, src, out):
-    import cv2
     from multiprocessing import Pool
     from PIL import Image
-    load(key, src); T = W.TOURS[key]; hub = T["hub"]["id"]; rooms = list(T["rooms"]); only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None; info = {}; [os.makedirs(f"{out}/{d}", exist_ok=True) for d in ("1080", "720", "still")]; raws = [f"{src}/_big.raw", f"{src}/_low.raw"]
-    jobs = {f"{n}-loop": [("loop", n, i) for i in range(len(W.clip_loop(key, n)))] for n in [hub] + rooms}
-    for r in rooms: n = len(G["walks"][r][0]); jobs[f"{r}-in"] = [("walk", r, i) for i in range(n)]; jobs[f"{r}-out"] = jobs[f"{r}-in"][::-1]
+    load(key, src); T = W.TOURS[key]; hub = T["hub"]["id"]; rooms = list(T["rooms"]); only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None; info = {}; [os.makedirs(f"{out}/{d}", exist_ok=True) for d in ("1080", "720", "still")]; t0 = time.time(); want = lambda c: not only or c in only
+    SIZES = {"1080": (T.get("mb", (2.9, 0.98))[0] * 1e6, 20.5), "720": (T.get("mb", (2.9, 0.98))[1] * 1e6, 21.5)}; guess = {d: 26.0 + 6 * (d == "720") if "mb" in T else q for d, (_, q) in SIZES.items()}; raw = lambda n: f"{src}/_{n}.raw"
+    def done(name, n, r):
+        info[name] = dict(seconds=round(n / 30, 2), kb1080=round(r["1080"][0] / 1000), kb720=round(r["720"][0] / 1000)); print(f"  {name:16s} {n / 30:5.1f} s   1080p {r['1080'][0] / 1e6:4.2f} MB (crf {r['1080'][1]:.1f})   720p {r['720'][0] / 1e6:4.2f} MB ({r['720'][1]:.1f})   {(time.time() - t0) / 60:.0f} min", flush=True)
     with Pool(4, load, (key, src)) as pool:
-        for name, js in jobs.items():
-            if only and name not in only: continue
-            [os.path.exists(f) and os.remove(f) for f in raws]; n = len(js); big, low = room(raws[0], n, HEIGHT, WIDTH), room(raws[1], n, HEIGHT * 2 // 3, HEIGHT * 2 // 3 * 16 // 9); pool.map(fill, [(src, n, i, j) for i, j in enumerate(js)], 4); a, qa = encode(big, f"{out}/1080/{name}.mp4", 2.9e6, 20.5); b, qb = encode(low, f"{out}/720/{name}.mp4", 0.98e6, 21.5); info[name] = dict(seconds=round(len(js) / 30, 2), kb1080=round(a / 1000), kb720=round(b / 1000))
-            print(f"  {name:16s} {len(js) / 30:5.1f} s   1080p {a / 1e6:4.2f} MB (quality {qa:.1f})   720p {b / 1e6:4.2f} MB ({qb:.1f})", flush=True)
-            if name.endswith("-loop"): im = Image.fromarray(big[0][..., ::-1]).resize((1600, 900), Image.LANCZOS); im.save(f"{out}/still/{name[:-5]}.webp", quality=80, method=6); info[name]["still"] = round(os.path.getsize(f"{out}/still/{name[:-5]}.webp") / 1000)
-        if G["film"] and (not only or "tour" in only):
-            n = len(G["film"]); e = [encoder(f"{out}/1080/tour.mp4", WIDTH, HEIGHT, 22.5, n), encoder(f"{out}/720/tour.mp4", HEIGHT * 2 // 3 * 16 // 9, HEIGHT * 2 // 3, 24.5, n)]
-            for k in range(0, n, 40):                                # in portions: the encoder is slower than the workers, and 77 seconds do not fit into memory
-                for f in pool.map(frame, [("film", None, i) for i in range(k, min(n, k + 40))], 5): e[0].stdin.write(f); e[1].stdin.write(small(f))
-            for p in e: p.stdin.close(); assert p.wait() == 0
-            a, b = (os.path.getsize(f"{out}/{d}/tour.mp4") for d in ("1080", "720")); info["tour"] = dict(seconds=round(n / 30, 2), kb1080=round(a / 1000), kb720=round(b / 1000)); print(f"  {'tour':16s} {n / 30:5.1f} s   1080p {a / 1e6:4.2f} MB   720p {b / 1e6:4.2f} MB", flush=True)
-    [os.path.exists(f) and os.remove(f) for f in raws]; f = f"{out}/tour.json"; old = json.load(open(f)) if os.path.exists(f) else {}; json.dump(dict(ids=[hub] + rooms, stops=stops(key), clips={**old.get("clips", {}), **info}), open(f, "w"), indent=1); return check(key, out)
+        for r in [hub] + rooms:                                         # the loops first: every other clip starts and ends with the first picture of one of them
+            name = f"{r}-loop"
+            if not want(name): continue
+            n = len(W.clip_loop(key, r)); big = room(raw(name), n); pool.map(fill, [(raw(name), n, i, ("loop", r, i)) for i in range(n)], 4); res = {}
+            for d, (limit, best) in SIZES.items():
+                f = f"{out}/{d}/{name}.mp4"; s, crf = encode(f, big, None, None, limit, guess[d], best)
+                while True:                                            # again with its own first picture at the end
+                    s = write(f, big, None, first(f), crf)
+                    if s <= limit: break
+                    crf += 0.3
+                res[d] = s, crf
+            done(name, n, res); im = Image.fromarray(big[0][..., ::-1]).resize((1600, 900), Image.LANCZOS); im.save(f"{out}/still/{r}.webp", quality=80, method=6); info[name]["still"] = round(os.path.getsize(f"{out}/still/{r}.webp") / 1000); del big; os.remove(raw(name))
+        film = G["film"] if G["film"] and want("tour") else []; walks = [w for w in G["walks"] if film or any(want(f"{w}-{k}") for k in ("in", "out"))]; big = {}
+        for w in walks:
+            n = len(G["walks"][w][0]); old = os.environ.get("KEEP") and os.path.exists(raw(w)) and os.path.getsize(raw(w)) == n * HEIGHT * WIDTH * 3; big[w] = room(raw(w), n)      # KEEP: the finished pictures of the walks stay and are used again
+            if not old: pool.map(fill, [(raw(w), n, i, ("walk", w, i)) for i in range(n)], 4)
+        print(f"  pictures of the walks ready, {(time.time() - t0) / 60:.0f} min", flush=True)
+        for r in rooms:
+            for name, frames, ends in ((f"{r}-in", lambda: big[r], (hub, r)), (f"{r}-out", lambda: big[r][::-1], (r, hub))):
+                if want(name): done(name, len(frames()), {d: encode(f"{out}/{d}/{name}.mp4", frames(), *(first(f"{out}/{d}/{e}-loop.mp4") for e in ends), limit, guess[d], best) for d, (limit, best) in SIZES.items()})
+        if film:
+            n = len(film); q = T.get("film_crf", (22.5, 24.5)); e = {"1080": encoder(f"{out}/1080/tour.mp4", WIDTH, HEIGHT, q[0], n, "film"), "720": encoder(f"{out}/720/tour.mp4", HEIGHT * 2 // 3 * 16 // 9, HEIGHT * 2 // 3, q[1], n, "film")}; end = {d: first(f"{out}/{d}/{hub}-loop.mp4") for d in e}
+            for k in range(0, n, 40):
+                part = range(k, min(n, k + 40)); wide = dict(zip([i for i in part if film[i][0] == "wide"], pool.map(frame, [("film", None, i) for i in part if film[i][0] == "wide"], 2)))
+                for i in part:
+                    f = wide[i] if i in wide else big[film[i][1]][film[i][2]]
+                    for d, p in e.items(): g = f if d == "1080" else small(f); left = n - 1 - i; p.stdin.write(np.ascontiguousarray(mixed(g, end[d], max(0, left - 2) / FADE) if left < FADE + 2 else g))      # soft end on the first picture of the hub loop
+            for p in e.values(): p.stdin.close(); assert p.wait() == 0
+            a, b = (os.path.getsize(f"{out}/{d}/tour.mp4") for d in ("1080", "720")); info["tour"] = dict(seconds=round(n / 30, 2), kb1080=round(a / 1000), kb720=round(b / 1000)); print(f"  {'tour':16s} {n / 30:5.1f} s   1080p {a / 1e6:4.2f} MB   720p {b / 1e6:4.2f} MB   {(time.time() - t0) / 60:.0f} min", flush=True)
+    if not os.environ.get("KEEP"): big.clear(); [os.path.exists(raw(w)) and os.remove(raw(w)) for w in walks]
+    f = f"{out}/tour.json"; old = json.load(open(f)) if os.path.exists(f) else {}; json.dump(dict(ids=[hub] + rooms, stops=stops(key), clips={**old.get("clips", {}), **info}), open(f, "w"), indent=1); return check(key, out)
 
 def stops(key):
     """seconds in the film at which each room is on screen: stage 0 = hub"""
