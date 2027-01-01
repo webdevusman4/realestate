@@ -109,6 +109,7 @@
     else {                                                          // stored light: how bright (steps of equal ratio), and the shares of red and blue
       float y = exp2((float(vKind.y) - 128.0 - float(vKind.z) * (1.0 - texture(uLight, vLm).r)) / 12.0); vec2 h = vec2(texture(uHue, vec2(vLm.x, vLm.y * 0.5)).r, texture(uHue, vec2(vLm.x, vLm.y * 0.5 + 0.5)).r) * 0.5 + 0.1; col = own * y * 3.0 * vec3(h.x, 1.0 - h.x - h.y, h.y);
 #ifdef SUN
+      if (k == 13 && p.z > 0.5) col *= 2.0 + 0.6 * clamp((length(toCam) - uLawnFar.w) / uLawn.w, 0.0, 1.0);
       if (nl > 0.0) sh = sunlit(vP + N * 0.022 + uSun * 0.008); if (metal < 0.5) { if (nl > 0.0) col += own * uSunCol * (nl * sh * 0.3183); else if (k == 15) col += own * uSunCol * (-nl * p.x * 0.3183 * sunlit(vP - N * 0.022 + uSun * 0.02)); }
 #endif
     }
@@ -144,27 +145,35 @@
     bool both = vKind.y > 0u; if (!gl_FrontFacing) { if (!both) discard; N = -N; }                                      // clear pane: the view goes through, and the sky is mirrored more at flat angles
     float F = 0.034 + 0.966 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); vec3 r = reflect(-V, N);
     float t = clamp((r.z + 0.12) / 0.42, 0.0, 1.0); vec3 s = t < 0.36 ? mix(vec3(0.34, 0.33, 0.31), vec3(0.78, 0.82, 0.85), t / 0.36) : mix(vec3(0.78, 0.82, 0.85), vec3(0.52, 0.66, 0.84), (t - 0.36) / 0.64);
-    vec4 c = screen(s * 2.4, gl_FragCoord.xy); float a = 1.0 - (1.0 - F) * (both ? 0.977 : 0.955); oCol = vec4(mix(vec3(0.03, 0.07, 0.06), c.rgb, clamp(F / a, 0.0, 1.0)), a);
+    F = F * (2.0 - F); float g = (1.0 - F) * (both ? 0.055 : 0.13), a = g + F; oCol = vec4((vec3(0.12, 0.39, 0.315) * g + screen(s * 2.4, gl_FragCoord.xy).rgb * F) / a, a);      // light is added, colours on the screen are not: hence the larger share. Glass is a little green, twice as much where a pane has two sides
   }`;
 
   // leaves, flowers, blades of grass, trunks. One plant is stored once and drawn in many places. Every leaf has a fixed turn in the row: far away only the first ones are drawn, a little larger, and the last of them shrink away softly
   const LEAFV = HEAD + `
   #define SUN` + SUN + COLOUR + `
   layout(location=0) in vec3 aFoot; layout(location=1) in vec3 aStep; layout(location=2) in vec2 aNor; layout(location=3) in vec4 aCol; layout(location=4) in vec2 aSoft; layout(location=5) in vec4 iAt; layout(location=6) in vec4 iTurn; layout(location=7) in vec2 iFew;
-  uniform mat4 uVP; uniform vec4 uLo; uniform vec3 uCam, uAmb; uniform vec2 uRow; uniform float uFlat, uFloorZ; out vec3 vCol;
+  uniform mat4 uVP; uniform vec4 uLo; uniform vec3 uCam, uAmb; uniform vec2 uRow; uniform float uFlat, uFloorZ; out vec3 vCol; out vec4 vBark;
   void main() {
-    float big = 1.0; vec3 st = aStep * uLo.w; if (gl_VertexID >= int(uRow.x)) { float turn = float((gl_VertexID - int(uRow.x)) >> 2) / uRow.y; big = clamp((iFew.x - turn) / (0.2 * iFew.x), 0.0, 1.0) * iFew.y; } st *= uFlat > 0.5 ? vec3(big, big, min(big, 1.0)) : vec3(big);
+    float big = 1.0; vec3 st = aStep * uLo.w / 65535.0; if (gl_VertexID >= int(uRow.x)) { float turn = float((gl_VertexID - int(uRow.x)) >> 2) / uRow.y; big = clamp((iFew.x - turn) / (0.2 * iFew.x), 0.0, 1.0) * iFew.y; } st *= uFlat > 0.5 ? vec3(big, big, min(big, 1.0)) : vec3(big);
     vec3 q = aFoot * uLo.w + uLo.xyz + st; vec3 p = vec3(dot(q.xy, iTurn.xz), dot(q.xy, iTurn.yw), q.z * iAt.w) + iAt.xyz; gl_Position = uVP * vec4(p, 1.0);
 #ifndef DEPTH
     vec3 n = vec3(aNor, 1.0 - abs(aNor.x) - abs(aNor.y)); float t = max(-n.z, 0.0); n.xy += vec2(n.x >= 0.0 ? -t : t, n.y >= 0.0 ? -t : t); n = normalize(vec3(dot(n.xy, iTurn.xz), dot(n.xy, iTurn.yw), n.z));
     vec3 V = normalize(uCam - p), C = aCol.rgb * aCol.rgb; if (dot(n, V) < 0.0) n = -n; float l = dot(n, uSun), sh = sunlit(p + n * 0.012 + uSun * 0.02); if (uFlat > 0.5) sh *= uFlat * (0.35 + 0.65 * clamp(st.z / 0.035, 0.0, 1.0));
     vec3 c = C * uAmb * aCol.a + C * uSunCol * sh * 0.3183 * (l > 0.0 ? vec3((1.0 - aSoft.x) * l) : vec3(1.05, 1.0, 0.75) * (-l * aSoft.x));
-    if (aSoft.y > 0.0) { float F = min(aSoft.y + (1.0 - aSoft.y) * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0), 0.16); vec3 r = reflect(-V, n); float h = max(dot(n, normalize(uSun + V)), 0.0), d = h * h * (0.01336 - 1.0) + 1.0; c = mix(c, mix(vec3(0.20, 0.22, 0.16), vec3(0.95, 1.10, 1.35), clamp(r.z * 0.9 + 0.35, 0.0, 1.0)) * aCol.a + (l > 0.0 ? uSunCol * min(sh * l * 0.00425 / (d * d) * 0.5, 3.0) : vec3(0.0)), F); }
+    if (aSoft.y > 0.0) { float F = min(aSoft.y + (1.0 - aSoft.y) * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0), 0.16); vec3 r = reflect(-V, n); float h = max(dot(n, normalize(uSun + V)), 0.0), d = h * h * (0.01336 - 1.0) + 1.0; c = mix(c, mix(vec3(0.20, 0.22, 0.16), vec3(0.95, 1.10, 1.35), clamp(r.z * 0.9 + 0.35, 0.0, 1.0)) * aCol.a * aCol.a * 0.85 + (l > 0.0 ? uSunCol * min(sh * l * 0.00425 / (d * d) * 0.5, 3.0) : vec3(0.0)), F); }
     vCol = screen(c, vec2(gl_VertexID & 255, gl_VertexID >> 8)).rgb;
+    vBark = vec4(p, aSoft.x == 0.0 && gl_VertexID < int(uRow.x) ? 1.0 : 0.0);
 #endif
   }`;
   const LEAF = HEAD + `
-  in vec3 vCol; out vec4 oCol; void main() { oCol = vec4(vCol, 1.0); }`;
+  in vec3 vCol; in vec4 vBark; out vec4 oCol; uniform sampler2DArray uPat;
+  float cloud(vec2 uv, vec2 gx, vec2 gy, float lo, float hi) { return clamp((0.3 + 0.4 * textureGrad(uPat, vec3(uv, 0.0), gx, gy).r - lo) / (hi - lo), 0.0, 1.0); }
+  void main() {
+    vec3 c = vCol, dx = dFdx(vBark.xyz), dy = dFdy(vBark.xyz), n = abs(cross(dx, dy));                // bark: fine lines along the trunk, short cracks across it
+    vec2 q = n.x > n.y ? vBark.yz : vBark.xz, gx = n.x > n.y ? dx.yz : dx.xz, gy = n.x > n.y ? dy.yz : dy.xz, s = vec2(95.0, 5.0) / 128.0, t = vec2(14.0, 75.0) / 128.0;
+    float f = mix(0.50, 1.22, cloud(q * s, gx * s, gy * s, 0.36, 0.64)) * mix(0.58, 1.06, cloud(q * t + 0.37, gx * t, gy * t, 0.30, 0.52)); if (vBark.w > 0.5) c *= pow(f, 0.5);
+    oCol = vec4(c, 1.0);
+  }`;
   const DARK = HEAD + `
   void main() {}`;
   // what the sun loses in glass and wire netting on its way
@@ -262,6 +271,7 @@
     async setup() {
       const S = this.S, got = this.got; if (!this.canvas) { const c = this.canvas = document.createElement('canvas'); c.className = 'w3-canvas'; c.setAttribute('aria-hidden', 'true'); this.stage.prepend(c); c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.dead = true; this.tell('lost'); }); c.addEventListener('webglcontextrestored', async () => { await this.setup(); this.dead = false; this.dirty = true; this.tell('back'); }); }
       const gl = this.gl = this.canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!this.opt.keep }); if (!gl) throw new Error('webgl2');
+      const card = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); this.slow = this.opt.slow ?? /swiftshader|llvmpipe|software|basic render/i.test(name); if (this.slow && !this.opt.fixed) this.level = Math.max(this.level, 4);      // no graphics card: start with the light version
       const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), an = gl.getExtension('EXT_texture_filter_anisotropic'), anis = an ? Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0; gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       // --- triangles
       const raw = await unpack(await got.model.arrayBuffer()), n = S.verts, m = S.index, buf = new ArrayBuffer(n * 20), u16 = new Uint16Array(buf), u8 = new Uint8Array(buf); let at = 0;
@@ -329,7 +339,7 @@
         }
         for (let b = 0; b < 8; b++) if (much[b]) {
           jobs.push([g, at, much[b], g.w + 6 * Math.min(g.n, Math.ceil(g.n * 1.25 / 2 ** b))]);
-          for (let i = 0; i < g.N; i++) if (g.row[i] === b) { const o = at * 10, k = i * 12, f = g.few[i]; for (let j = 0; j < 8; j++) I[o + j] = A[k + j]; I[o + 8] = f * 1.25; I[o + 9] = g.flat ? Math.min(2.4, 0.9 / Math.sqrt(f)) : Math.max(1, 1 / Math.sqrt(1.083 * f)); at++; }
+          for (let i = 0; i < g.N; i++) if (g.row[i] === b) { const o = at * 10, k = i * 12, f = g.few[i]; for (let j = 0; j < 8; j++) I[o + j] = A[k + j]; I[o + 8] = f * 1.25; I[o + 9] = g.flat ? Math.min(1.7, 0.9 / Math.sqrt(f)) : Math.max(1, 1 / Math.sqrt(1.083 * f)); at++; }
         }
       }
       if (!at) return 0; gl.bindBuffer(gl.ARRAY_BUFFER, G.buf); gl.bufferData(gl.ARRAY_BUFFER, I.subarray(0, at * 10), gl.STREAM_DRAW); const u = set(dark ? this.P.leafdark : this.P.leaf);
@@ -341,11 +351,11 @@
       const gl = this.gl, S = this.S, D = S.sun.dir, h = Math.hypot(D[0], D[1]), U = [-D[1] / h, D[0] / h, 0], V = [-D[2] * U[1], D[2] * U[0], D[0] * U[1] - D[1] * U[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], b = S.sun.box, all = S.draws.filter((d) => d.box[5] > -0.5), top = Math.max(...all.map((d) => d.box[5]));
       const ends = (A, z0, z1) => { const v = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => dot(A, [b[k & 1 ? 2 : 0], b[k & 2 ? 3 : 1], k & 4 ? z1 : z0])); return [Math.min(...v), Math.max(...v)]; }, [u0, u1] = ends(U, -0.3, 4.5), [v0, v1] = ends(V, -0.3, 4.5), [w0, w1] = ends(D, -1, top + 0.5), E = [1 / (u1 - u0), 1 / (v1 - v0), -1 / (w1 - w0)];
       const M = new Float32Array([0, 1, 2].flatMap((k) => [U[k] * E[0], V[k] * E[1], D[k] * E[2], 0]).concat([-u0 * E[0], -v0 * E[1], -w1 * E[2], 1])), VP = mul(new Float32Array([2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, -1, -1, -1, 1]), M); this.sunM = M;
-      const T = gl.TEXTURE_2D, FB = gl.FRAMEBUFFER, w = Math.min(this.small ? 2048 : 4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = Math.round(w * (v1 - v0) / (u1 - u0)), make = (fmt, a, f, c) => { const t = gl.createTexture(), fb = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, t); gl.texStorage2D(T, 1, fmt, a, f); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(T, q, gl.CLAMP_TO_EDGE); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(T, q, gl.LINEAR); gl.bindFramebuffer(FB, fb); gl.framebufferTexture2D(FB, c, T, t, 0); gl.viewport(0, 0, a, f); return [t, fb]; };
+      const T = gl.TEXTURE_2D, FB = gl.FRAMEBUFFER, w = Math.min(this.slow ? 2048 : this.small ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = Math.round(w * (v1 - v0) / (u1 - u0)), make = (fmt, a, f, c) => { const t = gl.createTexture(), fb = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, t); gl.texStorage2D(T, 1, fmt, a, f); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(T, q, gl.CLAMP_TO_EDGE); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(T, q, gl.LINEAR); gl.bindFramebuffer(FB, fb); gl.framebufferTexture2D(FB, c, T, t, 0); gl.viewport(0, 0, a, f); return [t, fb]; };
       const set = (P) => { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, VP); P.u.uLo && gl.uniform4f(P.u.uLo, ...S.lo, S.ext); return P.u; };
-      const [z, f1] = make(gl.DEPTH_COMPONENT24, w, H, gl.DEPTH_ATTACHMENT); gl.texParameteri(T, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(T, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT);
+      const [z, f1] = make(gl.DEPTH_COMPONENT16, w, H, gl.DEPTH_ATTACHMENT); gl.texParameteri(T, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(T, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 4); set(this.P.dark); gl.bindVertexArray(this.vao); for (const d of all) gl.drawElements(gl.TRIANGLES, d.count, gl.UNSIGNED_INT, d.first * 4); if (this.green) this.flora(VP, [0, 0, 0], set, true); gl.disable(gl.POLYGON_OFFSET_FILL);
-      const [v, f2] = make(gl.R8, w >> 1, H >> 1, gl.COLOR_ATTACHMENT0); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 1); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(T, this.tex.mat); set(this.P.veil); gl.bindVertexArray(this.vao);
+      const [v, f2] = make(gl.R8, Math.min(2048, w >> 1), Math.round(Math.min(2048, w >> 1) * H / w), gl.COLOR_ATTACHMENT0); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 1); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(T, this.tex.mat); set(this.P.veil); gl.bindVertexArray(this.vao);
       for (const g of S.glass) { if (g.both || g.wire) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, g.count, gl.UNSIGNED_INT, g.first * 4); }
       gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(null); gl.bindFramebuffer(FB, null); gl.deleteFramebuffer(f1); gl.deleteFramebuffer(f2); this.tex.shadow = z; this.tex.veil = v;
     }

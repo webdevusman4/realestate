@@ -47,11 +47,11 @@ def sheet(pics, width=2048, pad=8):
     for k, a in items: x, y, w, h = place[k]; im[y - pad:y + h + pad, x - pad:x + w + pad] = np.pad(a, ((pad, pad), (pad, pad), (0, 0)), mode="wrap" if k.startswith("tilewall") else "edge")
     return im, place
 
-def mirrors(P, N, tri, mirror):
-    """flat mirror faces, each with its plane"""
+def mirrors(P, N, tri, mirror, room):
+    """flat mirror faces, each with its plane; two mirrors on one line in two rooms stay two"""
     ids = np.nonzero(mirror[tri])[0]; res = []
     if not len(ids): return res
-    p = P[ids]; n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); ar = np.linalg.norm(n, axis=1) / 2; n /= np.maximum(1e-12, 2 * ar[:, None]); d = (p[:, 0] * n).sum(1); key = np.round(np.c_[n * 50, d * 200]).astype(int); u, g = np.unique(key, axis=0, return_inverse=True); g = g.ravel()
+    p = P[ids]; n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); ar = np.linalg.norm(n, axis=1) / 2; n /= np.maximum(1e-12, 2 * ar[:, None]); d = (p[:, 0] * n).sum(1); key = np.round(np.c_[n * 50, d * 200, room[ids]]).astype(int); u, g = np.unique(key, axis=0, return_inverse=True); g = g.ravel()
     for i in range(len(u)):
         m = g == i
         if ar[m].sum() > 0.1:
@@ -99,7 +99,7 @@ def plants(f, out):
     """plants.bin: for every plant its leaves (foot, then the other three corners as steps from the foot), the corners of its wood, and its copies. Leaves lie in the order of their place, which packs well; the browser shuffles them"""
     z = np.load(f); m = json.loads(str(z["meta"])); data, res = [], []; u16 = lambda a: planes(np.rint(a).astype(np.int64) & 65535, 16)
     for i, name in enumerate(m["plants"]):
-        K, T, Y, I = (z[f"{i}_leaf_{q}"] for q in "KTYI"); P, N, t, y, w = (z[f"{i}_wood_{q}"] for q in "PNTYI"); every = np.concatenate([K.reshape(-1, 3), P]); lo = every.min(0) - 1e-4; ext = float((every.max(0) - lo).max()) + 2e-4; k = (K - lo) / ext * 65535; cell = np.floor(k[:, 0] / 2048).astype(int); o = np.lexsort((k[:, 0, 2], cell[:, 2], cell[:, 1], cell[:, 0], I)); k, T, Y, I = k[o], T[o], Y[o], I[o]
+        K, T, Y, I = (z[f"{i}_leaf_{q}"] for q in "KTYI"); P, N, t, y, w = (z[f"{i}_wood_{q}"] for q in "PNTYI"); every = np.concatenate([K.reshape(-1, 3), P]); lo = every.min(0) - 1e-4; ext = max(float((every.max(0) - lo).max()) + 2e-4, 2.01 * float(np.abs(K[:, 1:] - K[:, :1]).max())); k = (K - lo) / ext * 65535; cell = np.floor(k[:, 0] / 2048).astype(int); o = np.lexsort((k[:, 0, 2], cell[:, 2], cell[:, 1], cell[:, 0], I)); k, T, Y, I = k[o], T[o], Y[o], I[o]
         foot = np.rint(k[:, 0]); data += [u16(foot)] + [u16(np.rint(k[:, j]) - foot) for j in (1, 2, 3)] + [planes((np.c_[T, Y] * 255 + 0.5).astype(int).clip(0, 255), 8)]
         if len(P): data += [u16((P - lo) / ext * 65535), planes(oct8(N) & 255, 8), planes((np.c_[t, y] * 255 + 0.5).astype(int).clip(0, 255), 8)]
         at = z[f"{i}_at"]; at = at[np.lexsort((at[:, 1], np.floor(at[:, 0])))]; data.append(at.astype("<f4").T.tobytes()); parts = [dict(mat=int(q), n=int((I == q).sum())) for q in np.unique(I)]; wood = [dict(mat=int(w[a]), n=int(b - a)) for a, b in zip(np.r_[0, np.nonzero(np.diff(w))[0] + 1], np.r_[np.nonzero(np.diff(w))[0] + 1, len(w)])] if len(w) else []
@@ -111,8 +111,8 @@ def roof_areas(X, Y):
     import build_roof as BR; from scipy.spatial import cKDTree; L = BR.track_line(0.5)[0]; d = cKDTree(L).query(np.c_[X.ravel(), Y.ravel()])[0].reshape(X.shape); a, b = L, np.roll(L, 1, axis=0); inside = np.zeros(X.shape, bool)
     for (x1, y1), (x2, y2) in zip(a, b):
         if y1 != y2: inside ^= ((y1 > Y) != (y2 > Y)) & (X < (x2 - x1) * (Y - y1) / (y2 - y1) + x1)
-    x0, y0, x1, y1 = BR.COURT; r = np.where(inside, np.where(X < 46.5, 2, np.where(X > 108.5, 4, 1)), np.where((X > 52) & (X < 104) & (Y > 60), 5, 3)); r[d <= BR.HALF + 0.3] = 3; return r.astype(np.uint8), BR
-LAWN = [[0.055, 0.105, 0.024, 8.0], [0.085, 0.150, 0.035, 4.0]]        # ground under the grass: colour near by (between the blades) and how slowly it changes; colour far away (blades and ground together) and where the change begins
+    x0, y0, x1, y1 = BR.COURT; r = np.where(inside, np.where(X < 46.5, 2, np.where(X > 106.0, 4, 1)), np.where((X > 52) & (X < 104) & (Y > 60), 5, 3)); r[d <= BR.HALF + 0.3] = 3; return r.astype(np.uint8), BR
+LAWN = [[0.105, 0.185, 0.055, 8.0], [0.098, 0.180, 0.057, 4.0]]        # ground under the grass: colour near by (between the blades) and how slowly it changes; colour far away (blades and ground together) and where the change begins
 AREAS = (("garden", (77.0, 42.0), "garden"), ("padel", (26.9, 45.0), "padel"), ("track", (77.0, 4.4), "track"), ("play", (130.0, 34.0), "play"), ("plaza", (78.0, 78.5), None))
 
 def stand(r, T, C, free, x0, y0, st):
@@ -144,7 +144,7 @@ def main(geo, floor, shots, key, out, green=None):
     os.makedirs(out, exist_ok=True); at, sk, mp = rooms_sheet(key, shots, out), sky_sheet(shots, out), plan(key, shots, out)
     z = np.load(geo); mats = json.loads(str(z["mats"])); P, N, L, U, M, S, H, room = (z[k] for k in ("P", "N", "L", "U", "M", "S", "H", "room")); R = LAYOUTS[key]["rects"]; nT = len(room); tri = np.arange(nT); mt = M[::3]
     kind = np.array([KINDS[m["kind"]] for m in mats]); lo = P.min(0) - 0.001; ext = float((P.max(0) - lo).max()) + 0.001
-    ms = mirrors(P.reshape(-1, 3, 3), N, mt, kind == KINDS["mirror"]); of = z["of"]; nR = int(z["cells"]) * 3; group = room * 3 + H      # per room: closed bodies, sheets seen from both sides, faces nobody sees
+    ms = mirrors(P.reshape(-1, 3, 3), N, mt, kind == KINDS["mirror"], room); of = z["of"]; nR = int(z["cells"]) * 3; group = room * 3 + H      # per room: closed bodies, sheets seen from both sides, faces nobody sees
     t3 = P.reshape(-1, 3, 3); fn = np.cross(t3[:, 1] - t3[:, 0], t3[:, 2] - t3[:, 0]); fn /= np.maximum(1e-12, np.linalg.norm(fn, axis=1, keepdims=True)); mid = t3.mean(1); ax = np.abs(fn).argmax(1); side = np.where(ax == 0, mid[:, 1], mid[:, 0]); clear = np.nonzero(np.isin(kind[mt], (KINDS["glass"], KINDS["wire"])))[0]
     look = np.c_[kind[mt], H, ax, np.rint(mid[np.arange(nT), ax] * 4), np.floor(side / 2.0)][clear].astype(int); panes, which = np.unique(look, axis=0, return_inverse=True); group[clear] = nR + 1 + len(ms) + which.ravel()      # glass and wire: small sheets, drawn from far to near
     for i, m in enumerate(ms): group[m["tris"]] = nR + 1 + i
