@@ -6,8 +6,8 @@ body{background:var(--navy-900);color:var(--ink);font:400 16px/1.5 Inter,system-
 h1,.where b,.room b,.sets button{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;letter-spacing:-.01em}
 button{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
-/* the column is as wide as the film may be, so that film and buttons fit on one screen */
-.page{width:min(100% - 48px,1320px,max(620px,(100svh - 268px)*16/9));margin:0 auto;padding:18px 0 40px}
+/* the column is as wide as the film may be, so that film and buttons fit on one screen, also on a low laptop screen */
+.page{container:page/inline-size;width:min(100% - 48px,1320px,max(720px,(100svh - 190px)*16/9));margin:0 auto;padding:18px 0 40px}
 
 header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px}
 header img{width:30px;height:auto}
@@ -48,6 +48,8 @@ h1{font-size:1.1rem;font-weight:650;line-height:1.2;flex:1 1 auto}
 
 .note{margin-top:16px;max-width:78ch;font-size:.88rem;color:var(--mute)}
 
+@container page (max-width:780px){.sets button{padding:0 13px}}
+@container page (max-width:1060px){.rooms{grid-template-columns:minmax(104px,1.1fr) repeat(var(--n,6),minmax(0,1fr))}.rooms button{padding:12px 9px 11px}.rooms b{font-size:.88rem;letter-spacing:-.01em}.rooms small{font-size:.74rem;letter-spacing:-.01em}}
 @media (max-width:900px){.page{width:min(100% - 32px,760px)}.rooms{grid-template-columns:repeat(var(--m,3),minmax(0,1fr))}.rooms .film{grid-column:1/-1;min-height:58px;display:flex;align-items:baseline;justify-content:space-between}}
 @media (max-width:620px){
   .page{width:100%;padding:12px 0 32px}header,.note{padding:0 16px}header{margin-bottom:12px}
